@@ -1,0 +1,13 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; }
+body { margin: 0; background: #0f1218; color: #f2f4f8; }
+header, main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: 1rem; background: #fff; color: #000; padding: .5rem; }
+.layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.layer { padding: 1rem; border-radius: 12px; border: 2px solid; }
+.layer.fast { border-color: #ff9f43; } .layer.medium { border-color: #54a0ff; } .layer.slow { border-color: #1dd1a1; }
+.agent { margin-top: 1rem; display: grid; gap: .5rem; }
+input, button { font-size: 1rem; padding: .6rem; border-radius: 8px; border: 2px solid #8795a8; background: #1a202b; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; }
+pre { background: #1a202b; padding: 1rem; border-radius: 8px; overflow: auto; min-height: 6rem; white-space: pre-wrap; }
+@media (max-width: 700px) { .layers { grid-template-columns: 1fr; } }

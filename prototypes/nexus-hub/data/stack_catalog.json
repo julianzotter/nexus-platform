@@ -1,0 +1,16 @@
+[
+  {"id": "sqlite-fts5", "pace": "slow", "purpose": "IDs, Hashes, Chunks, Volltextsuche (BM25)", "requires": [], "integrate_when": "Schritt 1 - Fundament"},
+  {"id": "mcp", "pace": "slow", "purpose": "Offenes Tool-Protokoll für Agenten", "requires": [], "integrate_when": "Schritt 5"},
+  {"id": "agent-skills", "pace": "slow", "purpose": "SKILL.md-Standard (agentskills.io)", "requires": [], "integrate_when": "Schritt 2"},
+  {"id": "fastapi", "pace": "medium", "purpose": "Backend/MCP-Hub", "requires": [], "integrate_when": "Schritt 5"},
+  {"id": "adk", "pace": "medium", "purpose": "Google Agent Development Kit", "requires": ["fastapi"], "integrate_when": "nach Gate 4"},
+  {"id": "embedding-model", "pace": "medium", "purpose": "Text -> Vektor", "requires": [], "integrate_when": "wenn FTS5-Recall in Evals < Ziel"},
+  {"id": "chroma", "pace": "medium", "purpose": "Vektor-DB lokal", "requires": ["embedding-model"], "integrate_when": "nach Gate 4, mit Eval-Vergleich FTS5 vs. Vektor"},
+  {"id": "ollama", "pace": "medium", "purpose": "Lokale LLMs (OpenAI-kompatibel)", "requires": [], "integrate_when": "wenn LLM-Zusammenfassung gebraucht wird"},
+  {"id": "langchain", "pace": "fast", "purpose": "Loader/Splitter/Chains (optional)", "requires": [], "integrate_when": "nur wenn Eigenbau unzureichend"},
+  {"id": "gradio", "pace": "fast", "purpose": "Zwischen-UI (Prototyp)", "requires": [], "integrate_when": "Schritt 1"},
+  {"id": "react-ts", "pace": "fast", "purpose": "Ziel-Studio (barrierefrei)", "requires": ["fastapi"], "integrate_when": "Schritt 7"},
+  {"id": "gemini-live", "pace": "fast", "purpose": "Duplex-Voice (Provider A)", "requires": ["mcp"], "integrate_when": "Schritt 6"},
+  {"id": "openai-realtime", "pace": "fast", "purpose": "Duplex-Voice (Provider B)", "requires": ["mcp"], "integrate_when": "Schritt 6 (Alternative)"},
+  {"id": "tauri", "pace": "fast", "purpose": "Desktop-Wrapper", "requires": ["react-ts"], "integrate_when": "Schritt 8"}
+]

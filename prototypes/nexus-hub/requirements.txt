@@ -1,0 +1,5 @@
+gradio>=5
+fastapi
+uvicorn
+pydantic>=2
+# optional: google-adk
