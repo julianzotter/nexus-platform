@@ -13,6 +13,7 @@ import os
 import sys
 import urllib.parse
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
@@ -74,13 +75,18 @@ def poll(reader: Any, state: dict[str, Any], watch: set[str]) -> tuple[list[dict
     if not token:
         return [], {'page_token': reader.start_token(), 'initialized': True}
     events, cache = [], {}
+
+    @lru_cache(maxsize=4096)
+    def parents_of(file_id: str) -> list[str]:
+        return reader.parents(file_id)
+
     while True:
         page = reader.changes(token)
         for ch in page.get('changes', []):
             f = ch.get('file') or {}
             if ch.get('removed') or not f:
                 continue  # removal without parents cannot be scoped; not reported
-            if in_scope(f, watch, reader.parents, cache):
+            if in_scope(f, watch, parents_of, cache):
                 events.append({'file_id': f.get('id'), 'name': f.get('name'), 'mime_type': f.get('mimeType'),
                                'modified_time': f.get('modifiedTime'), 'md5': f.get('md5Checksum'),
                                'size': f.get('size'), 'trashed': bool(f.get('trashed')),

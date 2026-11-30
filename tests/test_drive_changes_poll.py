@@ -80,6 +80,20 @@ class PollTest(unittest.TestCase):
         TREE['loop'] = ['loop']
         self.assertFalse(in_scope({'parents': ['loop']}, {'WORKID'}, FakeReader({}).parents, {}))
 
+    def test_shared_parent_lookups_are_reused_across_pages(self):
+        pages = {
+            't1': {'nextPageToken': 't2', 'changes': [
+                {'file': {'id': 'a', 'name': 'in.md', 'parents': ['deep']}},
+                {'file': {'id': 'b', 'name': 'out.md', 'parents': ['other']}}]},
+            't2': {'newStartPageToken': 't3', 'changes': [
+                {'file': {'id': 'c', 'name': 'in2.md', 'parents': ['deep']}},
+                {'file': {'id': 'd', 'name': 'out2.md', 'parents': ['other']}}]}}
+        reader = FakeReader(pages)
+        events, state = poll(reader, {'page_token': 't1'}, {'WORKID'})
+        self.assertEqual([event['name'] for event in events], ['in.md', 'in2.md'])
+        self.assertEqual(state['page_token'], 't3')
+        self.assertEqual(reader.lookups, 4)
+
 
 if __name__ == '__main__':
     unittest.main()
