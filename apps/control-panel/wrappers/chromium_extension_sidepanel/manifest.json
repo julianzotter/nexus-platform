@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "NEXUS KeyMate Control Panel Review",
+  "version": "2.3.0",
+  "description": "Read-only local control-panel companion; explicit selection capture and JSON export.",
+  "minimum_chrome_version": "116",
+  "permissions": ["sidePanel", "contextMenus", "storage"],
+  "background": {"service_worker": "background.js"},
+  "side_panel": {"default_path": "sidepanel.html"},
+  "action": {"default_title": "NEXUS Review öffnen"},
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'"}
+}
