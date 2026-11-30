@@ -92,6 +92,8 @@ class Tools:
         s = lambda **p: {"type": "object", "properties": p, "additionalProperties": False}  # noqa: E731
         d = {
             "nexus_status": ("Status of the local NEXUS stack (tasks, bridges, model).", s()),
+            "panel_state": ("NEXUS Control Panel live state: overall light, source status (control, github, datapoint, ledger) "
+                            "and blockers with owner + fix. Status projection, not a release.", s()),
             "work_list": ("List entries of a WORK subfolder, newest first.",
                           s(subdir={"type": "string"}, pattern={"type": "string"}, limit={"type": "integer", "minimum": 1, "maximum": 500})),
             "work_read": ("Read a UTF-8 text file from WORK with sha256 provenance (max 200 kB).",
@@ -152,6 +154,10 @@ class Tools:
         return getattr(self, "t_" + name)(**args)
 
     # --------------------------------------------------------------- tools
+    def t_panel_state(self) -> dict:
+        panel = getattr(self.sup, "panel", None) if self.sup is not None else None
+        return panel.summary() if panel is not None else {"overall": "GREY", "reason": "PANEL_NOT_ATTACHED"}
+
     def t_nexus_status(self) -> dict:
         if self.sup is None:
             return {"supervisor": "NOT_ATTACHED"}
