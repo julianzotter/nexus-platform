@@ -156,3 +156,50 @@ class RuntimeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FidelityTests(unittest.TestCase):
+    """CML-RM3 R01 (ID06, AUTHOR_TEST): fidelity is measurement only, never a gate."""
+
+    @staticmethod
+    def every(hours: int, count: int, start_minutes: int = 10) -> list[dict]:
+        return [{"id": 500 + i, "workflow_id": 42, "run_attempt": 1, "event": "schedule",
+                 "head_branch": "main", "head_sha": "b" * 40,
+                 "created_at": (NOW - timedelta(minutes=start_minutes + 60 * hours * i)).isoformat(),
+                 "status": "completed", "conclusion": "success",
+                 "html_url": f"https://github.com/owner/repo/actions/runs/{500+i}"} for i in range(count)]
+
+    def test_three_per_day_over_week_is_measured(self):
+        from scheduler_runtime import schedule_fidelity
+        f = schedule_fidelity(self.every(8, 21), NOW, 60, truncated=False)
+        self.assertEqual((f["observed"], f["expected_nominal"], f["fidelity_permille"]), (21, 168, 125))
+        self.assertEqual((f["gap_minutes_median"], f["gap_minutes_max"]), (480, 480))
+        self.assertEqual(f["observed_initial_success"], 21)
+
+    def test_runs_outside_window_excluded(self):
+        from scheduler_runtime import schedule_fidelity
+        f = schedule_fidelity(self.every(24, 10), NOW, 60, truncated=False)
+        self.assertEqual(f["observed"], 7)  # day 0..6 inside 168 h, day 7..9 outside
+        self.assertEqual(f["coverage"], "FULL")
+
+    def test_truncated_page_is_flagged(self):
+        from scheduler_runtime import schedule_fidelity
+        f = schedule_fidelity(self.every(1, 100), NOW, 60, truncated=True)
+        self.assertEqual(f["coverage"], "TRUNCATED")
+
+    def test_fidelity_never_changes_gate_verdict(self):
+        ok = inspect(runs())
+        self.assertEqual(ok["status"], "PASS")
+        self.assertIn("fidelity", ok)
+        stale = inspect(self.every(8, 3, start_minutes=200))
+        self.assertEqual((stale["status"], stale["reason"]), ("FAIL", "STALE"))
+        self.assertEqual(stale["fidelity"]["observed"], 3)
+
+    def test_workflow_run_and_empty_history(self):
+        from scheduler_runtime import schedule_fidelity
+        delivery = Mock(side_effect=[{**META, "path": ".github/workflows/nexus-delivery.yml"},
+                                     {"workflow_runs": []}])
+        res = inspect_workflow("owner/repo", WORKFLOWS[2], delivery, NOW)
+        self.assertNotIn("fidelity", res)
+        f = schedule_fidelity([], NOW, 30, truncated=False)
+        self.assertEqual((f["observed"], f["expected_nominal"], f["gap_minutes_median"]), (0, 336, None))

@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from statistics import median
 from typing import Any
 
 # Explicit observation tolerances, not a guaranteed GitHub scheduling SLA.
@@ -12,6 +13,8 @@ WORKFLOWS = (
     ("nexus-drive-poll.yml", "schedule", 30, 30),
     ("nexus-delivery.yml", "workflow_run", 60, 30),
 )
+FIDELITY_WINDOW_HOURS = 168  # 7 days; measurement window, not an acceptance threshold
+API_PAGE_LIMIT = 100
 
 
 def timestamp(value: str) -> datetime:
@@ -67,6 +70,34 @@ def assess_runs(runs: list[dict[str, Any]], now: datetime,
     return "PASS", "THREE_RECENT_SUCCESSFUL_TRIGGER_RUNS"
 
 
+def schedule_fidelity(runs: list[dict[str, Any]], now: datetime, interval: int,
+                      truncated: bool, window_hours: int = FIDELITY_WINDOW_HOURS) -> dict[str, Any]:
+    """Observed vs nominal scheduled triggers in a fixed window (CML-RM3 R01, ID06).
+
+    Measurement only: it never changes the gate verdict of assess_runs. GitHub documents
+    that scheduled runs may be delayed or dropped under load, so the nominal cron count is
+    an upper bound. Integer outputs keep the result deterministic and diff-friendly.
+    """
+    start = now - timedelta(hours=window_hours)
+    times = sorted(t for t in (timestamp(r["created_at"]) for r in runs) if start <= t <= now)
+    gaps = [int((b - a).total_seconds() // 60) for a, b in zip(times, times[1:])]
+    expected = window_hours * 60 // interval
+    oldest = min((timestamp(r["created_at"]) for r in runs), default=None)
+    return {
+        "window_hours": window_hours,
+        "window_start": start.isoformat(),
+        "nominal_interval_minutes": interval,
+        "expected_nominal": expected,
+        "observed": len(times),
+        "observed_initial_success": sum(1 for r in runs if start <= timestamp(r["created_at"]) <= now
+                                        and r["conclusion"] == "success" and r["run_attempt"] == 1),
+        "fidelity_permille": len(times) * 1000 // expected if expected else None,
+        "gap_minutes_median": int(median(gaps)) if gaps else None,
+        "gap_minutes_max": max(gaps) if gaps else None,
+        "coverage": "TRUNCATED" if truncated and oldest is not None and oldest > start else "FULL",
+    }
+
+
 def inspect_workflow(repository: str, spec: tuple[str, str, int, int],
                      fetch: Callable[[str], Any], now: datetime) -> dict[str, Any]:
     filename, event, interval, grace = spec
@@ -95,6 +126,9 @@ def inspect_workflow(repository: str, spec: tuple[str, str, int, int],
         runs.sort(key=lambda run: timestamp(run["created_at"]), reverse=True)
         result["status"], result["reason"] = assess_runs(runs, now, interval, grace)
         result["runs"] = runs[:4]
+        if event == "schedule":
+            result["fidelity"] = schedule_fidelity(runs, now, interval,
+                                                   truncated=len(raw_runs) == API_PAGE_LIMIT)
     except (RuntimeError, ValueError, KeyError, TypeError, AttributeError, OSError):
         # Do not emit provider exception text: it may contain credentials.
         result.update(status="ERROR", reason="INVALID_OR_UNAVAILABLE_METADATA")
