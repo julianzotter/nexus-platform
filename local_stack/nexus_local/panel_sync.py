@@ -4,7 +4,7 @@ Collects the panel state from four sources and publishes one hashed snapshot:
   control   control-data JSON of the panel (local repo clone or generated file)
   github    open PRs + check runs, latest workflow run per workflow on main, blocker reason from the job log
   datapoint work-order index of the private Sites data point (GET only, ETag/304)
-  ledger    report files still named *LEDGER-PENDING* in the local repo clone
+  ledger    report files still named *LEDGER-PENDING* in reports/ and WORK/REPORTS/
 
 Rules
 - Every source carries status OK | BLOCKED | UNKNOWN | STALE, reason, checked_at. Missing evidence is UNKNOWN (grey),
@@ -43,7 +43,8 @@ EXPORT_FILES = ("panel.html", "panel.js", "panel.css")
 FIXES = {
     "OAUTH_HTTP_400_INVALID_GRANT": ("ID01", "Drive-OAuth erneuern: python tools/configure_drive_oauth.py --publish, dann Poll-Workflow manuell starten"),
     "DRIVE_POLL_NOT_OPERATIONAL": ("ID01", "Folge der Drive-OAuth-Blockade"),
-    "MONITOR_NOT_COMPLETE": ("ID01", "Folge der Drive-Blockade (coverage INCOMPLETE); löst sich nach OAuth + Inventar"),
+    "MONITOR_NOT_COMPLETE": ("ID06", "Monitor-Evidenz und Coverage prüfen; keine automatische Kausalannahme"),
+    "TARGET_VERSION_CONFLICT": ("ID06", "Metadatenänderung vor/nach Rohbyte-Readback diagnostizieren; Gate beibehalten"),
     "BLOCKED_INTERNAL_DATA_EXPORT_APPROVAL": ("ID01", "Entscheidung: Repo-Variable NEXUS_LLM_EXPORT_APPROVED setzen oder Schritt bewusst aus lassen"),
 }
 
@@ -125,7 +126,7 @@ class GitHub:
 
     def __init__(self, repo: str, token: str, getter: Callable = http_get):
         self.repo, self.token, self.get = repo, token, getter
-        self.reason_cache: dict[int, str] = {}
+        self.reason_cache: dict[tuple[int, int], str] = {}
 
     def api(self, path: str) -> Any:
         hdr = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
@@ -154,14 +155,16 @@ class GitHub:
         out = []
         for name, r in sorted(latest.items()):
             item = {"name": name, "status": r["status"], "conclusion": r.get("conclusion"), "url": r["html_url"],
-                    "created_at": r["created_at"], "run_id": r["id"], "reasons": []}
+                    "created_at": r["created_at"], "run_id": r["id"], "run_attempt": r.get("run_attempt", 1),
+                    "head_sha": r.get("head_sha"), "reasons": []}
             if r.get("conclusion") == "failure":
-                item["reasons"] = self.reasons(r["id"])
+                item["reasons"] = self.reasons(r["id"], r.get("run_attempt", 1))
             out.append(item)
         return out
 
-    def reasons(self, run_id: int) -> list[str]:
-        if run_id not in self.reason_cache:
+    def reasons(self, run_id: int, attempt: int = 1) -> list[str]:
+        key = (run_id, attempt)
+        if key not in self.reason_cache:
             found: list[str] = []
             for job in self.api(f"actions/runs/{run_id}/jobs").get("jobs", []):
                 if job.get("conclusion") != "failure":
@@ -172,8 +175,8 @@ class GitHub:
                 hits = REASON_RE.findall(text) or [  # log needs a token; failed step names are public
                     "STEP: " + s["name"] for s in job.get("steps", []) if s.get("conclusion") == "failure"]
                 found += [m for m in hits if m not in found]
-            self.reason_cache[run_id] = "|".join(found) or "LOG_UNAVAILABLE"
-        return [x for x in self.reason_cache[run_id].split("|") if x]
+            self.reason_cache[key] = "|".join(found) or "LOG_UNAVAILABLE"
+        return [x for x in self.reason_cache[key].split("|") if x]
 
 
 def collect_github(gh: GitHub) -> dict:
@@ -220,12 +223,15 @@ class DataPoint:
 
 # ---------------------------------------------------------------- ledger
 def collect_ledger(repo: Path | None) -> dict:
-    base = repo / "reports" if repo else None
-    if not base or not base.is_dir():
-        return source("UNKNOWN", "REPO_REPORTS_NOT_FOUND", path=str(base or ""))
-    pending = sorted(p.relative_to(repo).as_posix() for p in base.rglob("*LEDGER-PENDING*") if p.is_file())
-    return source("OK" if not pending else "STALE", "" if not pending else "LEDGER_PENDING", path=str(base),
-                  data={"pending": pending, "count": len(pending)})
+    bases = [repo / name for name in ("reports", "WORK/REPORTS")] if repo else []
+    available = [base for base in bases if base.is_dir()]
+    if not available:
+        return source("UNKNOWN", "REPO_REPORTS_NOT_FOUND", path="")
+    pending = sorted({p.relative_to(repo).as_posix() for base in available
+                      for p in base.rglob("*LEDGER-PENDING*") if p.is_file()})
+    return source("OK" if not pending else "STALE", "" if not pending else "LEDGER_PENDING",
+                  path="; ".join(map(str, available)),
+                  data={"pending": pending, "count": len(pending), "scope": "LOCAL_REPO_FILENAMES_ONLY"})
 
 
 # ---------------------------------------------------------------- blockers + state
@@ -275,7 +281,7 @@ class PanelSync:
         pc, rt = cfg.get("panel", {}), Path(cfg["_runtime"])
         repo = expand(cfg.get("paths", {}).get("repo"))
         self.repo = repo
-        self.control_path = expand(pc.get("control_data")) or (repo / "apps/control-panel/data/control-data.base.json" if repo else None)
+        self.control_path = expand(pc.get("control_data"))
         self.stale_after_s = int(pc.get("stale_after_s", 86400))
         self.github_every_s = float(pc.get("github_interval_s", 120))
         gh_token = read_secret(("GITHUB_TOKEN", "GH_TOKEN"), rt / "github_token.txt") or gh_cli_token()
@@ -294,8 +300,15 @@ class PanelSync:
             self._gh_cache, self._gh_at = collect_github(self.gh), time.monotonic()
         return self._gh_cache
 
+    def resolved_control_path(self) -> Path | None:
+        if self.control_path is not None or self.repo is None:
+            return self.control_path
+        base = self.repo / "apps/control-panel"
+        generated = base / "dist/control-data.json"
+        return generated if generated.is_file() else base / "data/control-data.base.json"
+
     def tick(self) -> dict:
-        src = {"control": collect_control(self.control_path, self.stale_after_s), "github": self.github(),
+        src = {"control": collect_control(self.resolved_control_path(), self.stale_after_s), "github": self.github(),
                "datapoint": self.dp.collect(), "ledger": collect_ledger(self.repo)}
         state = build_state(src, {"generated_at": iso(), "writer": "nexus-local-supervisor (single writer)"})
         changed = state["content_sha256"] != self.state.get("content_sha256")

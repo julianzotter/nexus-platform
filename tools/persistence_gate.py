@@ -38,6 +38,9 @@ def verified_file(client: Any, file_id: str, folder: str, name: str,
     raw = client.read(file_id)
     after = client.metadata(file_id)
     if before != after:
+        import sys
+        changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
+        print(json.dumps({'reason': 'TARGET_VERSION_CONFLICT', 'changed_fields': changed}), file=sys.stderr)
         raise DeliveryError('TARGET_VERSION_CONFLICT')
     if not isinstance(raw, bytes) or raw != data:
         raise DeliveryError('READBACK_HASH_MISMATCH')

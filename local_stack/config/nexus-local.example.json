@@ -70,7 +70,7 @@
   "reporter": { "enabled": true, "interval_s": 300, "daily_hour": 18, "publish_to_work": false },
   "search": { "enabled": false, "searxng_url": null },
   "panel": {
-    "_doc": "Control Panel live sync (single writer). Tokens nie hier: GitHub via GITHUB_TOKEN / gh auth token / runtime\\github_token.txt; Datenpunkt-Lesetoken via NEXUS_SITES_READ_TOKEN / runtime\\sites_read_token.txt. control_data null = Repo-Klon apps/control-panel/data/control-data.base.json. export_dir = Ablage im Drive (nur bei Hash-Aenderung beschrieben).",
+    "_doc": "Control Panel live sync (single writer). Tokens nie hier: GitHub via GITHUB_TOKEN / gh auth token / runtime\\github_token.txt; Datenpunkt-Lesetoken via NEXUS_SITES_READ_TOKEN / runtime\\sites_read_token.txt. control_data null = dist/control-data.json bevorzugt, data/control-data.base.json nur Fallback (Zeitstempel unveraendert). export_dir = Ablage im Drive (nur bei Hash-Aenderung beschrieben).",
     "enabled": true,
     "interval_s": 20,
     "github_interval_s": 120,

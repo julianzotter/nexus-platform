@@ -96,7 +96,7 @@ Task `panel_sync` (alle 20 s) sammelt vier Quellen, bildet eine Ampel und schrei
 | control | `control-data` des Panels (Work Orders, Projekte), Ablaufzeit 24 h | Repo-Klon (`paths.repo`) oder `panel.control_data` | Grau |
 | github | offene PRs + CI, letzter Workflow-Lauf je Workflow auf `main`, Grund aus dem Job-Log | `GITHUB_TOKEN` / `gh auth token` / `github_token.txt` (Repo öffentlich: geht auch ohne, 60 Abrufe/h) | Rot bei HTTP-Fehler |
 | datapoint | Work-Order-Index v2 (`/api/v1/work-orders`, ETag/304) | Lesetoken `NEXUS_SITES_READ_TOKEN` oder `sites_read_token.txt` | Grau |
-| ledger | `reports/**/*LEDGER-PENDING*` im Repo-Klon | Repo-Klon | Grau |
+| ledger | `reports/` und `WORK/REPORTS/` im Repo-Klon (Dateinamen, kein Drive-Registry-Nachweis) | Repo-Klon | Grau |
 
 - Anzeige live: `http://127.0.0.1:8770/panel` (Token wie Control Tower). Push per Server-Sent Events bei Inhaltsänderung, sonst Polling 20 s mit ETag.
 - Standalone im Drive: `panel.export_dir` (z. B. `G:\...\USECASES\CONTROL-PANEL`) erhält `NEXUS-CONTROL-PANEL.html`, `panel.js`, `panel.css`, `panel_snapshot.js`, `panel_state.json` + `.sha256`. Die Datei per Doppelklick öffnen: zeigt den letzten Snapshot, lädt alle 30 s neu, Knopf „Live öffnen“.
