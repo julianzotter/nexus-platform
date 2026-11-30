@@ -34,7 +34,10 @@ class Drive:
 
     def metadata(self, file_id):
         meta = dict(self.files[file_id]['meta'])
-        if self.meta_change:
+        if self.meta_change:  # content change: Drive moves modifiedTime
+            self.files[file_id]['meta']['modifiedTime'] = '2026-11-02T18:00:%02dZ' % (int(meta['version']) % 60)
+            self.files[file_id]['meta']['version'] = str(int(meta['version']) + 1)
+        if getattr(self, 'version_drift', False):  # Drive-internal: only version changes
             self.files[file_id]['meta']['version'] = str(int(meta['version']) + 1)
         return meta
 
@@ -110,6 +113,10 @@ class PersistenceTests(unittest.TestCase):
                 with self.assertRaisesRegex(DeliveryError, 'TARGET_IDENTITY_CONFLICT'):
                     self.register()
                 self.drive.files['id-1']['meta'] = before
+
+    def test_drive_internal_version_drift_does_not_block(self):
+        self.drive.version_drift = True
+        self.assertEqual(self.register()['state'], 'PERSISTED_VERIFIED')
 
     def test_changing_version_blocks(self):
         self.drive.meta_change = True

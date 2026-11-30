@@ -132,7 +132,7 @@ class DriveClient:
             # Always verify its identity, parent and content below; never trust 409 alone.
 
     def metadata(self, file_id: str) -> dict:
-        fields = 'id,name,mimeType,size,version,modifiedTime,parents,trashed,appProperties'
+        fields = 'id,name,mimeType,size,md5Checksum,version,modifiedTime,parents,trashed,appProperties'
         return json.loads(self.call(f'/files/{file_id}?supportsAllDrives=true&fields={fields}'))
 
     def replace(self, file_id: str, data: bytes, mime_type: str) -> None:
