@@ -50,3 +50,10 @@
 .proof-grid dt { color: #536078; margin-top: .55rem; font-size: .88rem; }
 .proof-grid dd { margin: 0; overflow-wrap: anywhere; }
 .proof-links { padding: 0 1.2rem; }
+
+/* UI command layer (uicommand.js) + compact density */
+.ui-cmd{display:flex;align-items:center;gap:6px}.ui-cmd input{width:230px;padding:6px 8px}.ui-cmd .btn{padding:6px 9px}
+.ui-cmd #uiStatus{font-size:11px;color:#667085;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-density="compact"] main{padding:18px 20px 30px}body[data-density="compact"] th,body[data-density="compact"] td{padding:6px 9px}
+body[data-density="compact"] .panel-head{padding:9px 12px}body[data-density="compact"] .metrics article{padding:10px}
+@media(max-width:1150px){.ui-cmd input{width:140px}}@media(max-width:800px){.ui-cmd{display:none}}
