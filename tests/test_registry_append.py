@@ -106,3 +106,25 @@ class RegistryAppendTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_conditional_5xx_logs_stage_without_secrets(capsys):
+    import io, urllib.error
+    from unittest.mock import patch
+    from delivery_errors import DeliveryError
+
+    class Client:
+        token = "SECRET-TOKEN"
+    cd = ConditionalDrive(Client())
+    cd.probe_stage = "reject_stale_synthetic_etag"
+    err = urllib.error.HTTPError("u", 500, "boom", {}, None)
+    with patch("drive_conditional.urllib.request.urlopen", side_effect=err):
+        try:
+            cd.request("https://www.googleapis.com/upload/drive/v2/files/1AbCdEfGhIjKlMnOp?uploadType=media", "PUT", b"x", '"e"')
+        except DeliveryError as exc:
+            assert str(exc) == "HTTP_500"
+    out = capsys.readouterr().err
+    line = json.loads(out)
+    assert line == {"drive_v2_call_failed": "PUT", "endpoint": "https://www.googleapis.com/upload/drive/v2/files/<id>",
+                    "if_match": True, "reason": "HTTP_500", "probe_stage": "reject_stale_synthetic_etag"}
+    assert "SECRET" not in out
