@@ -76,3 +76,12 @@ Keine geplante Ausführung als erfolgreiche Durchführung melden. Kein Produktio
 - Neue Quellen: Entwicklungs-Tree Ind01, NEXUS-SSoT-Bericht, Knowledge-System-Implementierungsplan und FT-Träger-Dashboard v1.1. Dokumentaussagen, Metadaten und ausgeführte Tests bleiben getrennt.
 - Refresh: `OAUTH_HTTP_400_INVALID_GRANT`; CI am geprüften Head scheitert an fehlendem `dlubal`; Monitor INCOMPLETE. Kein aktueller konsistenter AnythingSearch-Snapshot und kein SQLite-Zugriff dieses Laufs.
 - Aktuelle WORK-Regel: [Folder.md](https://drive.google.com/file/d/1nDjF78dq3l8PGpXsauzBz1bzHescDSwv/view); frühere Folder-ID ist archiviert. AGB-Rohinhalt v007.1 bestätigt. Registrierung beim benannten Writer offen; kanonische Register und Berechtigungen unverändert.
+
+
+## Delta-Erhebung 30.11.2026
+
+- [Bereinigter Review-Bericht](../docs/infrastructure-status/2026-11-30/DELTA_STATUS.md) und [öffentliche Laufbelege](../docs/infrastructure-status/2026-11-30/DELTA_EVIDENCE.json). Der vollständige Quellenbericht und die Detail-IDs liegen im bestehenden autorisierten WORK.
+- Vergleichbarer Dokumentfilter: 154 Kandidaten, 54 zusätzliche IDs, 0 fehlende Vor-IDs; Masterlisten 86. Breiter Ordnerfilter: 553. Keine Globalinventur.
+- CI, Monitor und WORK-Delivery am geprüften Commit erfolgreich. Poll mit Checkpoint erfolgreich. Frühere OAuth-/dlubal-Fehler nicht als aktuell fortschreiben; ACK, Review, Human Acceptance und aktueller konsistenter AnythingSearch-Snapshot bleiben offen.
+- USECASES-Tree ist ein fehlerhafter 50-Byte-Export. Source Atlas und Mount-Scanner benötigen Abgleich. Historische Prototyppfade wurden teilweise archiviert: [UI-Surface-Vertrag](../registry/ui-surfaces.json) und [Panel-Einstieg](../apps/control-panel/README.md) nutzen.
+- Rollenstand v1.2: dieser Lauf ID03. Kein kanonisches Register verändert, kein Deployment; neue Reportregistrierung pending.
