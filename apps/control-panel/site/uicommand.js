@@ -35,7 +35,19 @@
     try { return patch(DEFAULTS, JSON.parse(raw || '{}')); } catch { return DEFAULTS; }
   }
 
-  const api = { DEFAULTS, COMMANDS, patch, command, restore };
+  // German status texts for internal codes and Web Speech error codes (never show raw codes in the UI).
+  const MESSAGES = Object.freeze({
+    UNKNOWN_COMMAND: 'Unbekannter Befehl', INVALID_PATCH: 'Befehl nicht zulässig (nur Ansicht, Dichte, Ampelfilter)',
+    'no-speech': 'Keine Sprache erkannt', 'audio-capture': 'Kein Mikrofon gefunden',
+    'not-allowed': 'Mikrofonzugriff verweigert', 'service-not-allowed': 'Spracherkennung vom Browser gesperrt',
+    network: 'Spracherkennung: Netzwerkfehler', aborted: 'Spracheingabe abgebrochen',
+    'language-not-supported': 'Sprache de-AT nicht unterstützt'
+  });
+  function message(code) {
+    return Object.hasOwn(MESSAGES, code) ? MESSAGES[code] : 'Fehler: ' + String(code || 'unbekannt');
+  }
+
+  const api = { DEFAULTS, COMMANDS, patch, command, restore, message };
   root.nexusUi = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

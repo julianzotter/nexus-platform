@@ -45,3 +45,15 @@ def test_restore_falls_back_to_defaults() -> None:
 def test_panel_loads_layer_before_app() -> None:
     html = (ROOT / "apps/control-panel/site/index.html").read_text(encoding="utf-8")
     assert html.index("uicommand.js") < html.index("app.js")
+
+
+def test_messages_are_german_and_never_raw() -> None:
+    assert js("ui.message('INVALID_PATCH')") == {"ok": "Befehl nicht zulässig (nur Ansicht, Dichte, Ampelfilter)"}
+    assert js("ui.message('not-allowed')") == {"ok": "Mikrofonzugriff verweigert"}
+    assert js("ui.message('__proto__')") == {"ok": "Fehler: __proto__"}  # own keys only
+
+
+def test_voice_prefers_on_device_recognition() -> None:
+    app = (ROOT / "apps/control-panel/site/app.js").read_text(encoding="utf-8")
+    assert "processLocally: true" in app and "Recognition.available(" in app
+    assert app.index("voiceMode(Recognition)") < app.index("recognition.start()")

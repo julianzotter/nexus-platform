@@ -398,7 +398,7 @@ document.querySelector('#uiCmd').addEventListener('submit', event => {
   try {
     ui.proposal = window.nexusUi.patch({ ...ui.current, view: state.view }, window.nexusUi.command(document.querySelector('#uiCmdText').value));
     uiStatus('Vorschau: ' + Object.entries(ui.proposal).map(([k, v]) => k + '=' + v).join(' · '));
-  } catch (error) { ui.proposal = null; uiStatus(error.message === 'UNKNOWN_COMMAND' ? 'Unbekannter Befehl' : error.message); }
+  } catch (error) { ui.proposal = null; uiStatus(window.nexusUi.message(error.message)); }
   document.querySelector('#uiApply').disabled = !ui.proposal;
 });
 document.querySelector('#uiCmdText').addEventListener('input', () => { ui.proposal = null; document.querySelector('#uiApply').disabled = true; });
@@ -411,14 +411,32 @@ document.querySelector('#uiUndo').addEventListener('click', () => {
   if (!ui.previous) return;
   applyUi(ui.previous); ui.previous = null; document.querySelector('#uiUndo').disabled = true; uiStatus('Ansicht wiederhergestellt');
 });
-document.querySelector('#uiVoice').addEventListener('click', () => {
+// Voice input: prefer on-device recognition (audio stays local, MDN Web Speech API `processLocally`);
+// remote recognition only after explicit consent. `available()`/`install()` need Permissions-Policy
+// `on-device-speech-recognition` if the panel is ever served with a restrictive header.
+async function voiceMode(Recognition) {
+  const options = { langs: ['de-AT'], processLocally: true };
+  if (typeof Recognition.available !== 'function') return 'remote';
+  try {
+    const status = await Recognition.available(options);
+    if (status === 'available') return 'local';
+    if (status === 'downloadable' && typeof Recognition.install === 'function' &&
+        confirm('Lokales Sprachpaket de-AT einmalig herunterladen? Danach bleibt das Audio auf diesem Gerät.') &&
+        await Recognition.install(options)) return 'local';
+  } catch {}
+  return 'remote';
+}
+document.querySelector('#uiVoice').addEventListener('click', async () => {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Recognition) return uiStatus('Spracherkennung nicht verfügbar – Texteingabe nutzen');
-  if (!confirm('Spracherkennung kann Audio an den Dienst des Browserherstellers übertragen. Fortfahren?')) return;
+  const mode = await voiceMode(Recognition);
+  if (mode === 'remote' && !confirm('Lokale Erkennung nicht verfügbar. Der Browser kann das Audio an den Dienst des Herstellers übertragen. Fortfahren?')) return;
   const recognition = new Recognition(); recognition.lang = 'de-AT';
+  if (mode === 'local') recognition.processLocally = true;
   recognition.onresult = event => { document.querySelector('#uiCmdText').value = event.results[0][0].transcript; document.querySelector('#uiCmd').requestSubmit(); };
-  recognition.onerror = event => uiStatus(event.error);
-  try { recognition.start(); } catch (error) { uiStatus(error.message); }
+  recognition.onerror = event => uiStatus(window.nexusUi.message(event.error));
+  try { recognition.start(); uiStatus(mode === 'local' ? 'Spracheingabe aktiv (lokal)' : 'Spracheingabe aktiv (Browserdienst)'); }
+  catch (error) { uiStatus(window.nexusUi.message(error.name || error.message)); }
 });
 document.querySelector('#refresh').addEventListener('click', async () => {
   const [result, connected] = await Promise.all([loadData(), refreshPoint()]);
