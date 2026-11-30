@@ -1,6 +1,8 @@
 'use strict';
 
 let state = { data: null, view: 'overview', team: null, timer: null, checked: null, error: '' };
+// Local presentation state (uicommand.js); safe default if localStorage is unavailable.
+const ui = { current: (() => { try { return window.nexusUi.restore(localStorage.getItem('nexus-panel-ui-v1')); } catch { return window.nexusUi.DEFAULTS; } })(), proposal: null, previous: null };
 const app = document.querySelector('#app');
 const names = {
   overview: 'Übersicht', orders: 'Work Orders', p205: 'P205 · FT-Träger',
@@ -310,6 +312,8 @@ function render() {
   }
   if (state.view === 'orders') {
     ['orderSearch', 'orderState', 'orderProject'].forEach(id => document.querySelector('#' + id).addEventListener(id === 'orderSearch' ? 'input' : 'change', renderOrderRows));
+    applyOrderFilter();
+    document.querySelector('#orderState').addEventListener('change', event => { ui.current = { ...ui.current, orderState: event.target.value }; });
     renderOrderRows();
   }
   document.querySelectorAll('.copy-path').forEach(button => button.addEventListener('click', async () => {
@@ -374,6 +378,48 @@ function downloadEvidence() {
 }
 
 window.addEventListener('hashchange', () => state.data && render());
+
+// UI command layer (uicommand.js): preview -> apply -> undo; presentation only, persisted locally.
+function uiStatus(text) { document.querySelector('#uiStatus').textContent = text; }
+function applyUi(next) {
+  ui.current = next;
+  try { localStorage.setItem('nexus-panel-ui-v1', JSON.stringify(next)); } catch { /* private mode: keep in memory */ }
+  document.body.dataset.density = next.density;
+  if (location.hash.slice(1) !== next.view) location.hash = next.view;
+  else if (state.data) render();
+}
+function applyOrderFilter() {
+  const select = document.querySelector('#orderState');
+  if (select && select.value !== ui.current.orderState) { select.value = ui.current.orderState; renderOrderRows(); }
+}
+document.body.dataset.density = ui.current.density;
+document.querySelector('#uiCmd').addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    ui.proposal = window.nexusUi.patch({ ...ui.current, view: state.view }, window.nexusUi.command(document.querySelector('#uiCmdText').value));
+    uiStatus('Vorschau: ' + Object.entries(ui.proposal).map(([k, v]) => k + '=' + v).join(' · '));
+  } catch (error) { ui.proposal = null; uiStatus(error.message === 'UNKNOWN_COMMAND' ? 'Unbekannter Befehl' : error.message); }
+  document.querySelector('#uiApply').disabled = !ui.proposal;
+});
+document.querySelector('#uiCmdText').addEventListener('input', () => { ui.proposal = null; document.querySelector('#uiApply').disabled = true; });
+document.querySelector('#uiApply').addEventListener('click', () => {
+  if (!ui.proposal) return uiStatus('Vorschau erforderlich');
+  ui.previous = { ...ui.current, view: state.view }; applyUi(ui.proposal); ui.proposal = null;
+  document.querySelector('#uiApply').disabled = true; document.querySelector('#uiUndo').disabled = false; uiStatus('Ansicht aktualisiert');
+});
+document.querySelector('#uiUndo').addEventListener('click', () => {
+  if (!ui.previous) return;
+  applyUi(ui.previous); ui.previous = null; document.querySelector('#uiUndo').disabled = true; uiStatus('Ansicht wiederhergestellt');
+});
+document.querySelector('#uiVoice').addEventListener('click', () => {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) return uiStatus('Spracherkennung nicht verfügbar – Texteingabe nutzen');
+  if (!confirm('Spracherkennung kann Audio an den Dienst des Browserherstellers übertragen. Fortfahren?')) return;
+  const recognition = new Recognition(); recognition.lang = 'de-AT';
+  recognition.onresult = event => { document.querySelector('#uiCmdText').value = event.results[0][0].transcript; document.querySelector('#uiCmd').requestSubmit(); };
+  recognition.onerror = event => uiStatus(event.error);
+  try { recognition.start(); } catch (error) { uiStatus(error.message); }
+});
 document.querySelector('#refresh').addEventListener('click', async () => {
   const [result, connected] = await Promise.all([loadData(), refreshPoint()]);
   const toast = document.querySelector('#toast');
