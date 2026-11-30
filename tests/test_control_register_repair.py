@@ -124,7 +124,7 @@ class ConditionalTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             drive = Drive()
             receipt = deliver(drive, b"fixture", WORK, "source", "fixture.zip", Path(directory) / "journal.json")
-            register_delivery(drive, receipt, b"fixture", "fixture.zip", "application/octet-stream", "WO", "ID02", "exclusive-writer")
+            register_delivery(drive, receipt, b"fixture", "fixture.zip", "application/zip", "WO", "ID02", "exclusive-writer")
             event = json.loads(drive.registry)
             event["operation_id"] = "another-writer-operation"
             event["owner"] = "ID06"
@@ -132,7 +132,7 @@ class ConditionalTests(unittest.TestCase):
             client = ConditionalDrive(drive)
             client.probe_receipt = {"status": "CAS_PROBE_PASS"}
             with patch.object(client, "snapshot", return_value=Snapshot(drive.registry, '"1"')), patch.object(client, "replace_conditional") as replace:
-                result = register_delivery(client, receipt, b"fixture", "fixture.zip", "application/octet-stream", "WO", "ID02", "conditional-cas")
+                result = register_delivery(client, receipt, b"fixture", "fixture.zip", "application/zip", "WO", "ID02", "conditional-cas")
             replace.assert_not_called()
             self.assertEqual(result["registration_status"], "REGISTERED")
 

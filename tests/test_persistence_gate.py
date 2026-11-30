@@ -26,8 +26,9 @@ class Drive:
 
     def create(self, file_id, folder, key, name, data):
         self.creates += 1
+        from deliver_work import mime_for  # Drive derives the MIME type from the name (.zip, .json)
         self.files[file_id] = {'data': data, 'meta': dict(id=file_id, name=name,
-            mimeType='application/octet-stream', size=str(len(data)), version='1',
+            mimeType=mime_for(name), size=str(len(data)), version='1',
             modifiedTime='2026-11-02T18:00:00Z', parents=[folder], trashed=False,
             appProperties={'nexus_delivery_key': key})}
 
@@ -61,7 +62,7 @@ class PersistenceTests(unittest.TestCase):
 
     def register(self, mode='exclusive-writer'):
         return register_delivery(self.drive, self.receipt, self.body, 'file.zip',
-                                 'application/octet-stream', 'WO-TEST', 'ID01', mode)
+                                 'application/zip', 'WO-TEST', 'ID01', mode)
 
     def test_success_requires_file_and_registry_readbacks(self):
         result = self.register()
