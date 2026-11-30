@@ -1,6 +1,6 @@
 window.NEXUS_DESIGNS = {
  "schema": "nexus-design-gallery/1",
- "commit": "3f24eae0ac13295a4c4dd35f03dd8eae7e45f417",
+ "commit": "616eca2486478366ef056ab0fcadf1e71c84bb63",
  "designs": [
   {
    "id": "HTML-2FFBC04F",
@@ -24,8 +24,8 @@ window.NEXUS_DESIGNS = {
    "kind": "html",
    "path": "apps/control-panel/site/index.html",
    "preview": "../../apps/control-panel/site/index.html",
-   "sha256": "2cde1dda8ad5422793624ef180aab9a6e095bc7d8844951330873e0a837d527d",
-   "bytes": 2690,
+   "sha256": "0e3aac6fb5069ece3b9b4e1afed2c7317601a0467aaae6844076aa850728f1aa",
+   "bytes": 2760,
    "status": "prototype_unreviewed",
    "summary": "",
    "tags": [
@@ -204,6 +204,22 @@ window.NEXUS_DESIGNS = {
    "preview": "../../local_stack/nexus_local/static/index.html",
    "sha256": "eddd1ac4f157a9b6577d754f1b4f52a93d3769896dacdd2bc31881f7ff88e1cc",
    "bytes": 2662,
+   "status": "prototype_unreviewed",
+   "summary": "",
+   "tags": [
+    "local_stack",
+    "nexus_local",
+    "static"
+   ]
+  },
+  {
+   "id": "HTML-87074586",
+   "title": "NEXUS · Control Panel (lokal)",
+   "kind": "html",
+   "path": "local_stack/nexus_local/static/panel.html",
+   "preview": "../../local_stack/nexus_local/static/panel.html",
+   "sha256": "b6b4776cb944ab9d8ec137c5c76397273de635c02485fdd75c2ed102e14c6311",
+   "bytes": 1524,
    "status": "prototype_unreviewed",
    "summary": "",
    "tags": [
