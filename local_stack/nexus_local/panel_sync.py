@@ -169,7 +169,9 @@ class GitHub:
                 hdr = {"Authorization": "Bearer " + self.token} if self.token else {}
                 code, _, body = self.get(f"{GH_API}/repos/{self.repo}/actions/jobs/{job['id']}/logs", hdr, 20, 4_000_000)
                 text = body.decode("utf-8", "replace") if code == 200 else ""
-                found += [m for m in REASON_RE.findall(text) if m not in found]
+                hits = REASON_RE.findall(text) or [  # log needs a token; failed step names are public
+                    "STEP: " + s["name"] for s in job.get("steps", []) if s.get("conclusion") == "failure"]
+                found += [m for m in hits if m not in found]
             self.reason_cache[run_id] = "|".join(found) or "LOG_UNAVAILABLE"
         return [x for x in self.reason_cache[run_id].split("|") if x]
 
@@ -238,7 +240,10 @@ def blockers(src: dict) -> list[dict]:
         out.append({"area": f"Workflow · {w['name']}", "light": "RED", "reason": ", ".join(reasons), "owner": owner,
                     "fix": fix, "since": w["created_at"], "url": w["url"]})
     for p in gh.get("pulls", []):
-        if p["ci"] == "GREEN" and not p["draft"]:
+        if p["ci"] == "RED":
+            out.append({"area": f"PR #{p['number']}", "light": "RED", "reason": "CI rot", "owner": "Autor des PR",
+                        "fix": "Fehlgeschlagenen Check prüfen (oft Folge von rotem main)", "since": p["updated_at"], "url": p["url"]})
+        elif p["ci"] == "GREEN" and not p["draft"]:
             out.append({"area": f"PR #{p['number']}", "light": "YELLOW", "reason": "CI grün, wartet auf Merge-Entscheid",
                         "owner": "ID01", "fix": "Review + Merge-Entscheid", "since": p["updated_at"], "url": p["url"]})
     led = src["ledger"].get("data") or {}
