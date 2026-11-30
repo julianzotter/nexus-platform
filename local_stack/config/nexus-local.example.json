@@ -69,9 +69,21 @@
   },
   "reporter": { "enabled": true, "interval_s": 300, "daily_hour": 18, "publish_to_work": false },
   "search": { "enabled": false, "searxng_url": null },
+  "panel": {
+    "_doc": "Control Panel live sync (single writer). Tokens nie hier: GitHub via GITHUB_TOKEN / gh auth token / runtime\\github_token.txt; Datenpunkt-Lesetoken via NEXUS_SITES_READ_TOKEN / runtime\\sites_read_token.txt. control_data null = Repo-Klon apps/control-panel/data/control-data.base.json. export_dir = Ablage im Drive (nur bei Hash-Aenderung beschrieben).",
+    "enabled": true,
+    "interval_s": 20,
+    "github_interval_s": 120,
+    "stale_after_s": 86400,
+    "github_repo": "julianzotter/nexus-platform",
+    "control_data": null,
+    "datapoint_url": "https://nexus-work-sync.julianzotter.chatgpt.site",
+    "export_dir": "G:\\Meine Ablage\\USECASES\\CONTROL-PANEL"
+  },
   "processes": [],
   "links": {
     "NEXUS Control Panel (Cloud)": "https://nexus-sync-diagnose.julianzotter.chatgpt.site",
+    "NEXUS Control Panel (lokal, live)": "http://127.0.0.1:8770/panel",
     "Drive WORK": "https://drive.google.com/drive/folders/1HEcfQaf0JlsMPKXlDOz-z6yrVL72ifgP",
     "GitHub nexus-platform": "https://github.com/julianzotter/nexus-platform"
   }

@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from . import control_tower, git_mirror, gpt_to_skill, gpu, mcp_gateway
+from .panel_sync import PanelSync
 from .bridge import BridgeEngine, Ledger, Rule, validate_rules
 from .reporter import Reporter
 from .supervisor import ExternalMonitorTask, PeriodicTask, ProcessTask, ServerTask, http_json
@@ -60,6 +61,12 @@ def wire(sup) -> None:
     sup.add(PeriodicTask("gpt_to_skill", lambda: gpt_to_skill.run(expand(gs.get("exports_dir")), expand(gs.get("staging_dir"))),
                          float(gs.get("interval_s", 600)), "Custom-GPT-Export -> SKILL.md (lokales Staging)"),
             enabled=bool(gs.get("enabled")))
+
+    pc = cfg.get("panel", {})
+    sup.panel = PanelSync(cfg, expand)
+    sup.add(PeriodicTask("panel_sync", sup.panel.tick, float(pc.get("interval_s", 20)),
+                         "Control Panel live: control-data · GitHub · Datenpunkt · Ledger -> Snapshot (single writer)"),
+            enabled=pc.get("enabled", True))
 
     rep = Reporter(sup, cfg, expand)
     sup.add(PeriodicTask("reporter", rep.tick, float(cfg.get("reporter", {}).get("interval_s", 300)),

@@ -87,6 +87,23 @@ Tools v1: `nexus_status`, `work_list`, `work_read`, `work_search`, `naming_check
 Cloud-Chats (Perplexity, ChatGPT, Claude.ai) erreichen `127.0.0.1` nicht. Ein Tunnel ist bewusst nicht
 eingerichtet und braucht eine eigene ID01-Entscheidung.
 
+## Control Panel lokal (live) · `panel_sync`
+
+Task `panel_sync` (alle 20 s) sammelt vier Quellen, bildet eine Ampel und schreibt als **einziger Schreiber** einen gehashten Snapshot.
+
+| Quelle | Inhalt | Zugang | ohne Zugang |
+|---|---|---|---|
+| control | `control-data` des Panels (Work Orders, Projekte), Ablaufzeit 24 h | Repo-Klon (`paths.repo`) oder `panel.control_data` | Grau |
+| github | offene PRs + CI, letzter Workflow-Lauf je Workflow auf `main`, Grund aus dem Job-Log | `GITHUB_TOKEN` / `gh auth token` / `github_token.txt` (Repo öffentlich: geht auch ohne, 60 Abrufe/h) | Rot bei HTTP-Fehler |
+| datapoint | Work-Order-Index v2 (`/api/v1/work-orders`, ETag/304) | Lesetoken `NEXUS_SITES_READ_TOKEN` oder `sites_read_token.txt` | Grau |
+| ledger | `reports/**/*LEDGER-PENDING*` im Repo-Klon | Repo-Klon | Grau |
+
+- Anzeige live: `http://127.0.0.1:8770/panel` (Token wie Control Tower). Push per Server-Sent Events bei Inhaltsänderung, sonst Polling 20 s mit ETag.
+- Standalone im Drive: `panel.export_dir` (z. B. `G:\...\USECASES\CONTROL-PANEL`) erhält `NEXUS-CONTROL-PANEL.html`, `panel.js`, `panel.css`, `panel_snapshot.js`, `panel_state.json` + `.sha256`. Die Datei per Doppelklick öffnen: zeigt den letzten Snapshot, lädt alle 30 s neu, Knopf „Live öffnen“.
+- Geschrieben wird nur bei geändertem Inhalts-Hash (keine Drive-Last). Änderungen: `logs\panel_changes.ndjson` (append-only).
+- MCP-Tool `panel_state` (nur lesen) liefert Ampel, Quellenstatus und Blocker mit Zuständigkeit und Lösung.
+- Grau = keine Evidenz. Gesamtampel = schlechtester Wert. Statusprojektion, keine Freigabe.
+
 ## GPTs ─► Skills
 
 Je GPT ein Ordner in `gpt-exports\<name>\` mit `gpt.json` (Schema `nexus-skills-factory/schemas/gpt-capture.schema.json`),
