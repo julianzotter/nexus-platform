@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 import os
 import sys
 import urllib.parse
@@ -57,6 +58,8 @@ def in_scope(file: dict[str, Any], watch: set[str], parents_of: Callable[[str], 
     frontier, seen = list(file.get('parents') or []), set()
     for _ in range(MAX_DEPTH):
         if not frontier:
+            for pid in seen:  # fully explored without reaching a watched folder
+                cache[pid] = False
             return False
         nxt = []
         for pid in frontier:
@@ -70,7 +73,10 @@ def in_scope(file: dict[str, Any], watch: set[str], parents_of: Callable[[str], 
     return False
 
 
-def poll(reader: Any, state: dict[str, Any], watch: set[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def poll(reader: Any, state: dict[str, Any], watch: set[str], budget_s: float = 420.0,
+         clock: Callable[[], float] = time.monotonic) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Read changes since the checkpoint. Stops after budget_s with the next page token as checkpoint
+    (backlog=True), so a large backlog is worked off across runs instead of hitting the job timeout."""
     token = state.get('page_token')
     if not token:
         return [], {'page_token': reader.start_token(), 'initialized': True}
@@ -80,7 +86,17 @@ def poll(reader: Any, state: dict[str, Any], watch: set[str]) -> tuple[list[dict
     def parents_of(file_id: str) -> list[str]:
         return reader.parents(file_id)
 
+    events, cache, memo = [], {}, {}
+
+    def parents_of(fid: str) -> list[str]:  # each folder is fetched once per run
+        if fid not in memo:
+            memo[fid] = reader.parents(fid)
+        return memo[fid]
+
+    start = clock()
     while True:
+        if clock() - start > budget_s:
+            return events, {'page_token': token, 'initialized': False, 'backlog': True}
         page = reader.changes(token)
         for ch in page.get('changes', []):
             f = ch.get('file') or {}
@@ -120,7 +136,7 @@ def main() -> int:
     args.state.write_text(json.dumps(new_state))
     report = {'status': 'INITIALIZED' if new_state['initialized'] else 'OK', 'recorded_at': now,
               'watched_folders': sorted(args.watch), 'change_count': len(events),
-              'human_acceptance': 'PENDING'}
+              'backlog': bool(new_state.get('backlog')), 'human_acceptance': 'PENDING'}
     (args.out / 'status.json').write_text(json.dumps(report, indent=2))
     (args.out / 'changes.json').write_text(json.dumps(events, indent=2, ensure_ascii=False))
     print(json.dumps(report))

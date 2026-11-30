@@ -106,3 +106,69 @@ class RegistryAppendTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_conditional_5xx_logs_stage_without_secrets(capsys):
+    import io, urllib.error
+    from unittest.mock import patch
+    from delivery_errors import DeliveryError
+
+    class Client:
+        token = "SECRET-TOKEN"
+    cd = ConditionalDrive(Client())
+    cd.probe_stage = "reject_stale_synthetic_etag"
+    err = urllib.error.HTTPError("u", 500, "boom", {}, None)
+    with patch("drive_conditional.urllib.request.urlopen", side_effect=err):
+        try:
+            cd.request("https://www.googleapis.com/upload/drive/v2/files/1AbCdEfGhIjKlMnOp?uploadType=media", "PUT", b"x", '"e"')
+        except DeliveryError as exc:
+            assert str(exc) == "HTTP_500"
+    out = capsys.readouterr().err
+    line = json.loads(out)
+    assert line == {"drive_v2_call_failed": "PUT", "endpoint": "https://www.googleapis.com/upload/drive/v2/files/<id>",
+                    "if_match": True, "reason": "HTTP_500", "probe_stage": "reject_stale_synthetic_etag"}
+    assert "SECRET" not in out
+
+
+class _V2Like(ConditionalDrive):
+    """In-memory Drive v2: 500 for a foreign If-Match, 412 for a real but stale ETag."""
+
+    def __init__(self):
+        import threading
+        self.files, self.issued, self.lock, self.n = {}, set(), threading.Lock(), 0
+        self.probe_receipt, self.probe_journal = None, None
+
+    def _tag(self):
+        self.n += 1
+        tag = f'"v{self.n}"'
+        self.issued.add(tag)
+        return tag
+
+    def generate_id(self):
+        return "1ProbeFileId0001"
+
+    def create(self, file_id, folder, key, name, data):
+        self.files[file_id] = [data, self._tag()]
+
+    def etag(self, file_id):
+        return self.files[file_id][1]
+
+    def read(self, file_id):
+        return self.files[file_id][0]
+
+    def put(self, file_id, data, mime, etag):
+        from delivery_errors import DeliveryError
+        with self.lock:
+            if etag not in self.issued:
+                raise DeliveryError("HTTP_500")
+            if etag != self.files[file_id][1]:
+                raise DeliveryError("HTTP_412")
+            self.files[file_id] = [data, self._tag()]
+
+
+def test_cas_probe_passes_with_real_stale_etags_only():
+    cd = _V2Like()
+    receipt = cd.probe_run("FOLDER")
+    assert receipt["status"] == "CAS_PROBE_PASS"
+    assert sorted(receipt["outcomes"]) == ["COMMITTED", "HTTP_412"]
+    assert cd.read("1ProbeFileId0001") in (b"conditional-probe-A", b"conditional-probe-B")

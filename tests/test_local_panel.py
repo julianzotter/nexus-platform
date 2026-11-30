@@ -73,6 +73,15 @@ def test_github_reasons_from_log_and_cached():
     assert not any("logs" in u for u, _ in get.calls[n:])  # finished run: log read once
 
 
+def test_github_reason_falls_back_to_failed_step_without_log():
+    routes = gh_routes()
+    routes["actions/runs/7/jobs"] = (200, json.dumps({"jobs": [{"id": 70, "conclusion": "failure", "steps": [
+        {"name": "Run python -m pytest -q tests", "conclusion": "failure"}, {"name": "ok", "conclusion": "success"}]}]}).encode())
+    routes["actions/jobs/70/logs"] = (403, b"")
+    flows = ps.GitHub("o/r", "", FakeGet(routes)).workflows()
+    assert flows[0]["reasons"] == ["STEP: Run python -m pytest -q tests"]
+
+
 def test_github_http_error_is_blocked():
     src = ps.collect_github(ps.GitHub("o/r", "", FakeGet({"pulls": (403, b"")})))
     assert src["status"] == "BLOCKED" and "403" in src["reason"]

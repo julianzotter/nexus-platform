@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
 import urllib.error
 import urllib.request
 import uuid
@@ -37,6 +38,8 @@ def strong_etag(value: Any) -> str:
 
 
 class ConditionalDrive:
+    probe_stage: str | None = None  # diagnostics: last CAS-probe step entered
+
     def __init__(self, client: Any, probe_journal: Path | None = None):
         self.client = client
         self.probe_receipt: dict | None = None
@@ -64,6 +67,10 @@ class ConditionalDrive:
                 raise DeliveryError("PAYLOAD_TOO_LARGE")
             return body
         except urllib.error.HTTPError as exc:
+            if exc.code >= 500:  # diagnostics only: no token, no body, file IDs masked
+                endpoint = re.sub(r"files/[A-Za-z0-9_-]{10,}", "files/<id>", url.split("?")[0])
+                print(json.dumps({"drive_v2_call_failed": method, "endpoint": endpoint, "if_match": etag is not None,
+                                  "reason": f"HTTP_{exc.code}", "probe_stage": self.probe_stage}), file=sys.stderr)
             raise DeliveryError(f"HTTP_{exc.code}") from None
         except (urllib.error.URLError, TimeoutError):
             raise DeliveryError("CONDITIONAL_REQUEST_OUTCOME_UNKNOWN") from None
@@ -120,23 +127,35 @@ class ConditionalDrive:
             return self.probe_run(folder)
         except DeliveryError as exc:
             if self.probe_receipt:
-                self.record_probe(dict(self.probe_receipt, status="CAS_PROBE_FAILED", reason=str(exc)))
+                self.record_probe(dict(self.probe_receipt, status="CAS_PROBE_FAILED", reason=str(exc),
+                                       stage=self.probe_stage))
             raise
 
     def probe_run(self, folder: str) -> dict:
         file_id = self.generate_id()
         key = "nexus-cas-probe-" + uuid.uuid4().hex
         self.record_probe({"file_id": file_id, "key": key, "status": "CAS_PROBE_PENDING"})
+        self.probe_stage = "create"
         self.create(file_id, folder, key, "NEXUS_CAS_PROBE_" + file_id + ".bin", b"initial")
+        self.probe_stage = "snapshot"
         initial = self.snapshot(file_id)
-        self.reject_stale(file_id, '"deliberately-stale-' + uuid.uuid4().hex + '"')
-        if self.read(file_id) != initial.data:
+        # Drive v2 answers a syntactically foreign If-Match with HTTP 500 (observed 2026-11-30,
+        # run 46334985770), so staleness is tested with a real ETag made stale by a valid conditional write.
+        self.probe_stage = "conditional_put_current_etag"
+        self.put(file_id, b"conditional-probe-0", "application/octet-stream", initial.etag)
+        current = self.snapshot(file_id)
+        if current.data != b"conditional-probe-0" or current.etag == initial.etag:
+            raise DeliveryError("BLOCKED_CONDITIONAL_PUT_NOT_APPLIED")
+        self.probe_stage = "reject_stale_real_etag_1"
+        self.reject_stale(file_id, initial.etag)
+        if self.read(file_id) != current.data:
             raise DeliveryError("BLOCKED_STALE_WRITE_CHANGED_CONTENT")
+        self.probe_stage = "concurrent_put"
         payloads = (b"conditional-probe-A", b"conditional-probe-B")
 
         def attempt(data: bytes) -> str:
             try:
-                self.put(file_id, data, "application/octet-stream", initial.etag)
+                self.put(file_id, data, "application/octet-stream", current.etag)
                 return "COMMITTED"
             except DeliveryError as exc:
                 return str(exc)
@@ -146,7 +165,8 @@ class ConditionalDrive:
         if sorted(outcomes) != ["COMMITTED", "HTTP_412"]:
             raise DeliveryError("BLOCKED_CONCURRENT_CAS_PROBE_FAILED")
         winner = payloads[outcomes.index("COMMITTED")]
-        self.reject_stale(file_id, initial.etag)
+        self.probe_stage = "reject_stale_real_etag_2"
+        self.reject_stale(file_id, current.etag)
         if self.read(file_id) != winner:
             raise DeliveryError("BLOCKED_CAS_PROBE_READBACK_FAILED")
         self.record_probe({"file_id": file_id, "status": "CAS_PROBE_PASS",
