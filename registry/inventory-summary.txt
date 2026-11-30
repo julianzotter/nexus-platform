@@ -1,7 +1,9 @@
 Inventory coverage (formula: indexed / accessible)
 Google Drive: discovered=11745, accessible=11745, indexed=11167, skipped=578, error=0, coverage=95.1%
+Google Drive: hashed=11166 / hash_eligible=11167, hash_coverage=99.99%, atlas_gate(>80% SHA-256)=PASS
 Total: indexed=11167 / accessible=11745, coverage=95.1%
+Total: hashed=11166 / hash_eligible=11167, hash_coverage=99.99%, atlas_gate(>80% SHA-256)=PASS
 
 Reproducibility
-Tool: coverage_stats.py v1; Python 3.13.18
-Command: /usr/local/bin/python tools/coverage_stats.py
+Tool: coverage_stats.py v2; Python 3.13.18
+Command: /usr/local/bin/python3 tools/coverage_stats.py

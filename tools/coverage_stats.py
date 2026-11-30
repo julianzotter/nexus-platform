@@ -13,6 +13,41 @@ from typing import Any
 
 SOURCE_NAMES = ("Google Drive",)
 COUNT_FIELDS = ("discovered", "accessible", "indexed", "skipped", "error")
+HASH_FIELDS = ("hash_eligible", "hashed", "hash_skipped")
+ATLAS_GATE_THRESHOLD = 80.0
+ATLAS_GATE_BASIS = "hashed / hash_eligible"
+
+
+def hash_counts(records: list[dict[str, Any]]) -> dict[str, int | None]:
+    """Count SHA-256 evidence separately from inventory coverage (finding F01).
+
+    hash_eligible = FOUND records; hashed = FOUND records with a sha256 value.
+    Returns None values when any FOUND record carries no sha256 field at all,
+    because the hash quote is then not measurable.
+    """
+    found = [record for record in records if record.get("status") == "FOUND"]
+    if any("sha256" not in record for record in found):
+        return {field: None for field in HASH_FIELDS}
+    hashed = sum(record.get("sha256") is not None for record in found)
+    return {"hash_eligible": len(found), "hashed": hashed, "hash_skipped": len(found) - hashed}
+
+
+def hash_metrics(counts: dict[str, int | None]) -> dict[str, Any]:
+    """Hash coverage percent plus the >80 % SHA-256 atlas gate; UNKNOWN when unmeasurable."""
+    eligible, hashed = counts.get("hash_eligible"), counts.get("hashed")
+    percent = hashed / eligible * 100 if eligible and hashed is not None else None
+    if percent is None:
+        status = "UNKNOWN"
+    else:
+        status = "PASS" if percent > ATLAS_GATE_THRESHOLD else "FAIL"
+    return {
+        "hash_coverage_percent": percent,
+        "atlas_gate": {"basis": ATLAS_GATE_BASIS, "threshold_percent": ATLAS_GATE_THRESHOLD, "status": status},
+    }
+
+
+def _empty_hash_entry() -> dict[str, Any]:
+    return {**{field: None for field in HASH_FIELDS}, **hash_metrics({})}
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -41,6 +76,7 @@ def calculate_coverage(
                 "status": "INCOMPLETE",
                 **{field: None for field in COUNT_FIELDS},
                 "coverage_percent": None,
+                **_empty_hash_entry(),
                 "reason": reason,
             }
             continue
@@ -50,6 +86,7 @@ def calculate_coverage(
                 "status": "INCOMPLETE",
                 **{field: None for field in COUNT_FIELDS},
                 "coverage_percent": None,
+                **_empty_hash_entry(),
                 "reason": "Source accessibility was not supplied and no registry records are available.",
             }
             continue
@@ -66,10 +103,13 @@ def calculate_coverage(
             if counts["accessible"]
             else None
         )
+        hashes = hash_counts(source_records)
         sources[source] = {
             "status": "COMPLETE",
             **counts,
             "coverage_percent": coverage,
+            **hashes,
+            **hash_metrics(hashes),
         }
 
     if any(source["status"] == "INCOMPLETE" for source in sources.values()):
@@ -77,6 +117,7 @@ def calculate_coverage(
             "status": "INCOMPLETE",
             **{field: None for field in COUNT_FIELDS},
             "coverage_percent": None,
+            **_empty_hash_entry(),
         }
     else:
         total_counts = {field: sum(source[field] for source in sources.values()) for field in COUNT_FIELDS}
@@ -89,9 +130,20 @@ def calculate_coverage(
                 else None
             ),
         }
+        total_hashes: dict[str, int | None] = {
+            field: (
+                None
+                if any(source[field] is None for source in sources.values())
+                else sum(source[field] for source in sources.values())
+            )
+            for field in HASH_FIELDS
+        }
+        total.update(total_hashes)
+        total.update(hash_metrics(total_hashes))
     return {
         "formula": "indexed / accessible",
         "coverage_unit": "percent",
+        "hash_formula": ATLAS_GATE_BASIS,
         "sources": sources,
         "total": total,
     }
@@ -104,6 +156,16 @@ def write_json_atomic(value: dict[str, Any], path: Path) -> None:
     os.replace(temporary, path)
 
 
+def _hash_line(entry: dict[str, Any]) -> str:
+    percent = entry.get("hash_coverage_percent")
+    shown = "UNKNOWN" if percent is None else f"{percent:.2f}%"
+    gate = entry["atlas_gate"]
+    return (
+        f"hashed={entry.get('hashed')} / hash_eligible={entry.get('hash_eligible')}, "
+        f"hash_coverage={shown}, atlas_gate(>{gate['threshold_percent']:.0f}% SHA-256)={gate['status']}"
+    )
+
+
 def render_summary(stats: dict[str, Any], command: list[str]) -> str:
     lines = ["Inventory coverage (formula: indexed / accessible)"]
     for name, source in stats["sources"].items():
@@ -114,6 +176,7 @@ def render_summary(stats: dict[str, Any], command: list[str]) -> str:
             coverage = source["coverage_percent"]
             shown_coverage = "UNDEFINED (accessible=0)" if coverage is None else f"{coverage:.1f}%"
             lines.append(f"{name}: {counts}, coverage={shown_coverage}")
+            lines.append(f"{name}: {_hash_line(source)}")
     total = stats["total"]
     if total["status"] == "INCOMPLETE":
         lines.append("Total: INCOMPLETE (one or more sources are incomplete)")
@@ -121,10 +184,11 @@ def render_summary(stats: dict[str, Any], command: list[str]) -> str:
         coverage = total["coverage_percent"]
         shown_coverage = "UNDEFINED (accessible=0)" if coverage is None else f"{coverage:.1f}%"
         lines.append(f"Total: indexed={total['indexed']} / accessible={total['accessible']}, coverage={shown_coverage}")
+        lines.append(f"Total: {_hash_line(total)}")
     lines.extend((
         "",
         "Reproducibility",
-        f"Tool: coverage_stats.py v1; Python {sys.version.split()[0]}",
+        f"Tool: coverage_stats.py v2; Python {sys.version.split()[0]}",
         f"Command: {shlex.join(command)}",
     ))
     return "\n".join(lines) + "\n"

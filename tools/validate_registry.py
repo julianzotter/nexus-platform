@@ -10,11 +10,35 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from coverage_stats import COUNT_FIELDS, SOURCE_NAMES
+from coverage_stats import ATLAS_GATE_THRESHOLD, COUNT_FIELDS, HASH_FIELDS, SOURCE_NAMES
 
 REQUIRED_FIELDS = {"id", "root", "path", "name", "ext", "size", "mtime", "sha256", "status"}
 VALID_STATUSES = {"FOUND", "SKIPPED", "ERROR", "INCOMPLETE"}
 LEGACY_SOURCE_NAMES = {"julianzotter", "Obsidian-Vault", "NEXUS-AI-AEC-ENGINEERIN-KNOWLEDGE-GRAPH"}
+
+
+def _check_hash_entry(label: str, entry: dict) -> list[str]:
+    """Validate optional SHA-256 evidence fields (F01); absent fields are tolerated for older reports."""
+    if "atlas_gate" not in entry:
+        return []
+    counts = [entry.get(field) for field in HASH_FIELDS]
+    gate = (entry.get("atlas_gate") or {}).get("status")
+    percent = entry.get("hash_coverage_percent")
+    if all(value is None for value in counts):
+        return [] if gate == "UNKNOWN" and percent is None else [f"{label}: unmeasured hash quote must give atlas_gate UNKNOWN"]
+    if any(not isinstance(value, int) or isinstance(value, bool) or value < 0 for value in counts):
+        return [f"{label}: hash counts must be non-negative integers or all null"]
+    eligible, hashed, skipped = counts
+    errors = []
+    if hashed + skipped != eligible:
+        errors.append(f"{label}: hashed + hash_skipped must equal hash_eligible")
+    expected = hashed / eligible * 100 if eligible else None
+    if percent != expected:
+        errors.append(f"{label}: hash_coverage_percent does not match hashed / hash_eligible")
+    expected_gate = "UNKNOWN" if expected is None else ("PASS" if expected > ATLAS_GATE_THRESHOLD else "FAIL")
+    if gate != expected_gate:
+        errors.append(f"{label}: atlas_gate status must be {expected_gate}")
+    return errors
 
 
 def validate_registry(registry_path: Path, coverage_path: Path) -> list[str]:
@@ -102,6 +126,7 @@ def validate_registry(registry_path: Path, coverage_path: Path) -> list[str]:
             actual = source.get("coverage_percent")
             if (expected is not None and (not isinstance(actual, (int, float)) or isinstance(actual, bool))) or actual != expected:
                 errors.append(f"{name}: coverage_percent does not match indexed / accessible")
+            errors.extend(_check_hash_entry(name, source))
         else:
             errors.append(f"{name}: status must be COMPLETE or INCOMPLETE")
 
@@ -128,6 +153,7 @@ def validate_registry(registry_path: Path, coverage_path: Path) -> list[str]:
             actual = total.get("coverage_percent")
             if (expected is not None and (not isinstance(actual, (int, float)) or isinstance(actual, bool))) or actual != expected:
                 errors.append("total coverage_percent does not match indexed / accessible")
+            errors.extend(_check_hash_entry("total", total))
     else:
         errors.append("total status must be COMPLETE or INCOMPLETE")
     return errors
