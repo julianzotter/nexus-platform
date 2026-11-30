@@ -26,6 +26,15 @@ def records(raw: bytes) -> list[dict]:
         raise DeliveryError('REGISTRY_INVALID_JSONL') from None
 
 
+# Drive raises `version` on its own after an upload (observed 2026-11-30, run 46337707442: receipt file
+# with modifiedTime == createdTime, yet TARGET_VERSION_CONFLICT). Content and identity are compared instead.
+STABLE_FIELDS = ('id', 'name', 'mimeType', 'size', 'md5Checksum', 'modifiedTime', 'parents', 'trashed', 'appProperties')
+
+
+def stable(meta: dict) -> dict:
+    return {k: meta.get(k) for k in STABLE_FIELDS}
+
+
 def verified_file(client: Any, file_id: str, folder: str, name: str,
                   mime_type: str, data: bytes) -> dict:
     before = client.metadata(file_id)
@@ -37,7 +46,7 @@ def verified_file(client: Any, file_id: str, folder: str, name: str,
         raise DeliveryError('TARGET_IDENTITY_CONFLICT')
     raw = client.read(file_id)
     after = client.metadata(file_id)
-    if before != after:
+    if stable(before) != stable(after):
         raise DeliveryError('TARGET_VERSION_CONFLICT')
     if not isinstance(raw, bytes) or raw != data:
         raise DeliveryError('READBACK_HASH_MISMATCH')
@@ -134,7 +143,7 @@ def register_delivery(client: Any, receipt: dict, data: bytes, name: str,
     try:
         registry_sha = append_event(client, event, write_mode)
         # Do not confirm an event for a file changed while registering it.
-        if client.metadata(receipt['file_id']) != meta:
+        if stable(client.metadata(receipt['file_id'])) != stable(meta):
             raise DeliveryError('TARGET_VERSION_CONFLICT')
         final_raw = client.read(REGISTRY_ID)
         latest = [r for r in records(final_raw)
