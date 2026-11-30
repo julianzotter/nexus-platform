@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
 import urllib.error
 import urllib.request
 import uuid
@@ -37,6 +38,8 @@ def strong_etag(value: Any) -> str:
 
 
 class ConditionalDrive:
+    probe_stage: str | None = None  # diagnostics: last CAS-probe step entered
+
     def __init__(self, client: Any, probe_journal: Path | None = None):
         self.client = client
         self.probe_receipt: dict | None = None
@@ -64,6 +67,10 @@ class ConditionalDrive:
                 raise DeliveryError("PAYLOAD_TOO_LARGE")
             return body
         except urllib.error.HTTPError as exc:
+            if exc.code >= 500:  # diagnostics only: no token, no body, file IDs masked
+                endpoint = re.sub(r"files/[A-Za-z0-9_-]{10,}", "files/<id>", url.split("?")[0])
+                print(json.dumps({"drive_v2_call_failed": method, "endpoint": endpoint, "if_match": etag is not None,
+                                  "reason": f"HTTP_{exc.code}", "probe_stage": self.probe_stage}), file=sys.stderr)
             raise DeliveryError(f"HTTP_{exc.code}") from None
         except (urllib.error.URLError, TimeoutError):
             raise DeliveryError("CONDITIONAL_REQUEST_OUTCOME_UNKNOWN") from None
@@ -120,16 +127,21 @@ class ConditionalDrive:
             return self.probe_run(folder)
         except DeliveryError as exc:
             if self.probe_receipt:
-                self.record_probe(dict(self.probe_receipt, status="CAS_PROBE_FAILED", reason=str(exc)))
+                self.record_probe(dict(self.probe_receipt, status="CAS_PROBE_FAILED", reason=str(exc),
+                                       stage=self.probe_stage))
             raise
 
     def probe_run(self, folder: str) -> dict:
         file_id = self.generate_id()
         key = "nexus-cas-probe-" + uuid.uuid4().hex
         self.record_probe({"file_id": file_id, "key": key, "status": "CAS_PROBE_PENDING"})
+        self.probe_stage = "create"
         self.create(file_id, folder, key, "NEXUS_CAS_PROBE_" + file_id + ".bin", b"initial")
+        self.probe_stage = "snapshot"
         initial = self.snapshot(file_id)
+        self.probe_stage = "reject_stale_synthetic_etag"
         self.reject_stale(file_id, '"deliberately-stale-' + uuid.uuid4().hex + '"')
+        self.probe_stage = "concurrent_put"
         if self.read(file_id) != initial.data:
             raise DeliveryError("BLOCKED_STALE_WRITE_CHANGED_CONTENT")
         payloads = (b"conditional-probe-A", b"conditional-probe-B")
@@ -146,6 +158,7 @@ class ConditionalDrive:
         if sorted(outcomes) != ["COMMITTED", "HTTP_412"]:
             raise DeliveryError("BLOCKED_CONCURRENT_CAS_PROBE_FAILED")
         winner = payloads[outcomes.index("COMMITTED")]
+        self.probe_stage = "reject_stale_real_etag"
         self.reject_stale(file_id, initial.etag)
         if self.read(file_id) != winner:
             raise DeliveryError("BLOCKED_CAS_PROBE_READBACK_FAILED")
