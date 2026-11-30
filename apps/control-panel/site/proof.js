@@ -29,6 +29,10 @@ function orderEvidenceView() {
   const dash = 'Ungeprüft';
   const drive = r ? 'https://drive.google.com/file/d/'+r.drive.id+'/view' : '';
   const pr = r ? 'https://github.com/'+r.git.repo+'/pull/'+r.git.pr : '';
+  // Without a receipt the 13 fields would all read "Ungeprüft": show one compact state row instead.
+  if (!r) return '<section class="panel proof proof-empty"><div class="panel-head"><div><h2>Quellenprüfung und Work Order</h2><p>'+
+    esc(receiptError || 'Kein Prüfbeleg geladen: Drive, Git und Prozessschritte sind ungeprüft, nichts davon gilt als bestätigt.')+
+    (pointError ? ' '+esc(pointError) : '')+'</p></div><button id="connectPoint" class="btn">Privaten Datenpunkt öffnen</button></div></section>';
   return '<section class="panel proof"><div class="panel-head"><div><h2>Quellenprüfung und Work Order</h2><p>'+
     (r ? esc(r.order)+' · Beleg vom '+localTime(r.checkedAt) : esc(receiptError || 'Kein persönlicher Prüfbeleg im Browser geladen.'))+
     '</p></div><button id="connectPoint" class="btn">Privaten Datenpunkt öffnen</button></div><div class="proof-grid">'+

@@ -50,3 +50,12 @@
 .proof-grid dt { color: #536078; margin-top: .55rem; font-size: .88rem; }
 .proof-grid dd { margin: 0; overflow-wrap: anywhere; }
 .proof-links { padding: 0 1.2rem; }
+
+/* 2026-11-30 review: gate is locked, so the dot is amber (waiting on ID01), not green. */
+.side-foot i { background: #e3a72c; box-shadow: 0 0 0 4px #4a3b17; }
+/* Heading pill follows monitor freshness. */
+.snapshot.fresh-fresh i { background: var(--green); }
+.snapshot.fresh-stale i, .snapshot.fresh-no_data i { background: #df9c13; }
+.snapshot.fresh-conflict i { background: var(--red); }
+.snapshot.fresh-stale, .snapshot.fresh-conflict { border-color: #f0d595; color: #6d5523; }
+.proof-empty .panel-head { border-bottom: 0; }
