@@ -31,7 +31,16 @@ const localTime = value => {
 function heading(title, description, tone = '') {
   return `<div class="page-heading ${tone}"><div><span class="eyebrow">NEXUS / AEC ENGINEERING CONTROL</span>
     <h1>${esc(title)}</h1><p>${esc(description)}</p></div>
-    <div class="snapshot"><i></i>Datenstand ${localTime(state.data.asOf)} · Wien</div></div>`;
+    <div class="snapshot ${freshClass()}"><i></i>Datenstand ${localTime(state.data.asOf)} · Wien${freshLabel()}</div></div>`;
+}
+
+// Heading pill follows the monitor observation age (freshness.js), not the browser fetch time.
+function freshClass() {
+  return 'fresh-' + window.nexusFreshness(state.data, Date.now()).state.toLowerCase();
+}
+function freshLabel() {
+  const f = window.nexusFreshness(state.data, Date.now());
+  return f.state === 'FRESH' ? '' : f.state === 'NO_DATA' ? ' · Monitor: keine Beobachtung' : ' · Monitor ' + f.state + (f.ageHours !== null ? ' (' + f.ageHours + ' h)' : '');
 }
 
 function statusPolicy() {
@@ -45,9 +54,9 @@ function metricCards() {
   const orders = state.data.orders;
   const count = color => orders.filter(item => item[6] === color).length;
   const running = orders.filter(row => row[6] === 'YELLOW' && ['RUN','RUNNING','ACTIVE'].includes(row[7])).length;
-  const percent = n => new Intl.NumberFormat('de-AT', {style:'percent', maximumFractionDigits:2}).format(orders.length ? n / orders.length : 0);
-  const mix = [[running,'RUN'],[count('YELLOW')-running,'Pending'],[count('RED'),'Problem'],[count('GREEN'),'Fertig']]
-    .map(([n,label]) => percent(n) + ' ' + label).join(' · ');
+  // Counts, not percentages: with n=16, "68,75 %" suggests a precision the data does not have.
+  const mix = [[running,'aktiv'],[count('YELLOW')-running,'wartend'],[count('RED'),'Problem'],[count('GREEN'),'fertig']]
+    .map(([n,label]) => n + ' ' + label).join(' · ');
   const keywords = {'P205-R02':'Excel-Neuberechnung','P205-R10':'ID01-Freigabe','L1-P5':'Durchstanzen BT2C'};
   const problems = orders.filter(row => row[6] === 'RED').map(row => esc(keywords[row[0]] || row[3])).join(' · ');
   return `<section class="metrics">
