@@ -120,7 +120,13 @@ class PersistenceTests(unittest.TestCase):
 
     def test_changing_version_blocks(self):
         self.drive.meta_change = True
-        with self.assertRaisesRegex(DeliveryError, 'TARGET_VERSION_CONFLICT'): self.register()
+        from contextlib import redirect_stderr
+        from io import StringIO
+        log = StringIO()
+        with redirect_stderr(log), self.assertRaisesRegex(DeliveryError, 'TARGET_VERSION_CONFLICT'):
+            self.register()
+        self.assertEqual(json.loads(log.getvalue())['changed_fields'], ['version'])
+        self.assertNotIn('id-1', log.getvalue())
 
     def test_corrupt_bytes_block(self):
         self.drive.corrupt = True
@@ -184,3 +190,4 @@ class PersistenceTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

@@ -187,3 +187,31 @@ def test_mcp_panel_state_tool(tmp_path):
     assert "panel_state" in [t["name"] for t in tools.list()]
     res = tools.call("panel_state", {})
     assert res["overall"] == "RED" and res["blockers"]
+
+
+def test_ledger_scans_work_reports(tmp_path):
+    base = tmp_path / "WORK" / "REPORTS"
+    base.mkdir(parents=True)
+    (base / "x_LEDGER-PENDING.md").write_text("x")
+    assert ps.collect_ledger(tmp_path)["data"]["pending"] == ["WORK/REPORTS/x_LEDGER-PENDING.md"]
+
+
+def test_control_prefers_generated_when_no_explicit_path(tmp_path):
+    sync = make_sync(tmp_path)
+    sync.control_path = None
+    base = tmp_path / "apps/control-panel"
+    assert sync.resolved_control_path() == base / "data/control-data.base.json"
+    generated = base / "dist/control-data.json"
+    generated.parent.mkdir(parents=True)
+    generated.write_text("{}")
+    assert sync.resolved_control_path() == generated
+    sync.control_path = tmp_path / "explicit.json"
+    assert sync.resolved_control_path() == tmp_path / "explicit.json"
+
+
+def test_github_reason_cache_distinguishes_rerun_attempt():
+    get = FakeGet(gh_routes())
+    gh = ps.GitHub("o/r", "", get)
+    assert gh.reasons(7, 1)[0] == "OAUTH_HTTP_400_INVALID_GRANT"
+    get.routes["actions/jobs/70/logs"] = (200, b'{"reason":"TARGET_VERSION_CONFLICT"}')
+    assert gh.reasons(7, 2) == ["TARGET_VERSION_CONFLICT"]
