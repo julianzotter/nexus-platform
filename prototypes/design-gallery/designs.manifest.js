@@ -1,6 +1,6 @@
 window.NEXUS_DESIGNS = {
  "schema": "nexus-design-gallery/1",
- "commit": "616eca2486478366ef056ab0fcadf1e71c84bb63",
+ "commit": "482813a6733507e5c02399713ecdc82db118cf19",
  "designs": [
   {
    "id": "HTML-2FFBC04F",
