@@ -1,0 +1,104 @@
+{
+ "decision": "Ledger-Schreiber Claude (ID01 2026-11-17, _AGBS.md v007.2 Abschnitt 6.6)",
+ "date": "2026-11-30",
+ "agent": "ID06",
+ "note": "Drive-Dateien behalten ihre ID; Umbenennung in Drive durch ID01 (Move-only). Repo-Spiegel unter WORK/REPORTS mit Nummer. Renummeriert 0255-0266 -> 0258-0269: 0255-0257 im Drive-Ledger 00_ID_LEDGER.csv (1Qso4VQE…) bereits belegt; 0258-0269 in beiden Ledgern frei. SHA-256 je Datei = Drive-Readback.",
+ "renames": [
+  {
+   "nr": "0258",
+   "drive_id": "1eRk3hv3fNemxsILuM89Hx5q8VZMP4qYJ",
+   "old_name": "26_11_30_0204_ID06_STAND-ALONE-CONTROL-PANEL_V01_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0204_ID06_STAND-ALONE-CONTROL-PANEL_V01_0258.md",
+   "sha256": "ea530ce41648ff9b0ee0f37a789a0a61f6b463d49a202a681d39be392d6183e2",
+   "size_bytes": 8545
+  },
+  {
+   "nr": "0259",
+   "drive_id": "12pg9IL_voSyjsNSKUifrqSVSkx126prM",
+   "old_name": "26_11_30_0224_ID06_STAND-ALONE-CONTROL-PANEL_V02_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0224_ID06_STAND-ALONE-CONTROL-PANEL_V02_0259.md",
+   "sha256": "66f5ded6d19b0e22e7ab389b951eeedb89bc0bb6f02b5f1bc85e97c462fe70e1",
+   "size_bytes": 5562
+  },
+  {
+   "nr": "0260",
+   "drive_id": "1sByhYTkk69zMuURZ3Ja43qWmhvbnuzet",
+   "old_name": "26_11_30_0240_ID06_STAND-ALONE-CONTROL-PANEL_V03_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0240_ID06_STAND-ALONE-CONTROL-PANEL_V03_0260.md",
+   "sha256": "ee130aa035acb1aa232eccd1d77d2221d240fdec7a5608bb1a6aaa8864993562",
+   "size_bytes": 2079
+  },
+  {
+   "nr": "0261",
+   "drive_id": "1Ztaf4omGXWcx47Zt_hO6cA3PrpT5XaqD",
+   "old_name": "26_11_30_0255_ID06_STAND-ALONE-CONTROL-PANEL_V04_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0255_ID06_STAND-ALONE-CONTROL-PANEL_V04_0261.md",
+   "sha256": "18a4f4df8e8d8be4e6e8cb7b3861dc0236d0a3798fa020d2ce444e51f65f5e75",
+   "size_bytes": 3148
+  },
+  {
+   "nr": "0262",
+   "drive_id": "1XPsMB1KFVi3VB7BL3QUefnRy4GT7lUnv",
+   "old_name": "26_11_30_0305_ID06_STAND-ALONE-CONTROL-PANEL_V05_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0305_ID06_STAND-ALONE-CONTROL-PANEL_V05_0262.md",
+   "sha256": "78897b52fb625ad07790be2177a972569f88efe5cf219c17cc583092c8bd4560",
+   "size_bytes": 2188
+  },
+  {
+   "nr": "0263",
+   "drive_id": "1dQpl3dzofE_xu53fJ8GuPhDVBCLxzn2n",
+   "old_name": "26_11_30_0345_ID06_STAND-ALONE-CONTROL-PANEL_V06_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0345_ID06_STAND-ALONE-CONTROL-PANEL_V06_0263.md",
+   "sha256": "6f049083b4edb61167332afe045a92dcb4b85fff1100e6f7d10875681b3a4058",
+   "size_bytes": 1127
+  },
+  {
+   "nr": "0264",
+   "drive_id": "1fZfeoqKLr_LV67jQAXs8hvGYVqcRbIM7",
+   "old_name": "26_11_30_0720_ID06_CHATPROTOKOLL_NEXUS-CONTROL-PANEL_LEDGER-PENDING.pdf",
+   "new_name": "26_11_30_0720_ID06_CHATPROTOKOLL_NEXUS-CONTROL-PANEL_0264.pdf",
+   "sha256": "8cc14ae8d95ec6c2fe64d52a49c4282accdb4cfbab8ece825f8ef48e72b1b203",
+   "size_bytes": 53040
+  },
+  {
+   "nr": "0265",
+   "drive_id": "1kDqklLgstJAbDdV-MHAXrttTYMHgw1Mh",
+   "old_name": "26_11_30_0728_ID06_SOURCE-INVENTAR-ATLAS_CHRONOLOGIE_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0728_ID06_SOURCE-INVENTAR-ATLAS_CHRONOLOGIE_0265.md",
+   "sha256": "422984342e89d6ca192c86936ae6a171e512f7560bf888c8a24959a69caf3555",
+   "size_bytes": 4428
+  },
+  {
+   "nr": "0266",
+   "drive_id": "1_JHgV4_vqA1zP1WaSW6-aEyjhREsndyq",
+   "old_name": "26_11_30_0728_ID06_SOURCE-INVENTAR-ATLAS_WEGWEISER_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0728_ID06_SOURCE-INVENTAR-ATLAS_WEGWEISER_0266.md",
+   "sha256": "ad7829ff27a9f370fc70ecb9a24f6aed26efe941c0643673b65576657b13527a",
+   "size_bytes": 655
+  },
+  {
+   "nr": "0267",
+   "drive_id": "18FYP3kRA49OTJeSYZIOpPY5gwr12jXu2",
+   "old_name": "26_11_30_0730_ID06_SOURCE-INVENTAR-ATLAS_CHRONOLOGIE_V02_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0730_ID06_SOURCE-INVENTAR-ATLAS_CHRONOLOGIE_V02_0267.md",
+   "sha256": "78021c4906440a1ed78a28d11025efdde1bcf79843a28f2b51e0d7a82829d70f",
+   "size_bytes": 3561
+  },
+  {
+   "nr": "0268",
+   "drive_id": "1gsMUQeZhhkt3ACoBuItKWwoBK_1VR060",
+   "old_name": "26_11_30_0749_ID06_SOURCE-INVENTAR-ATLAS_CHRONOLOGIE_V03_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0749_ID06_SOURCE-INVENTAR-ATLAS_CHRONOLOGIE_V03_0268.md",
+   "sha256": "60ef193e03a0fd6316ce321ccd2bf910ad099ef3f89dfdfc2e692ca920484e89",
+   "size_bytes": 5188
+  },
+  {
+   "nr": "0269",
+   "drive_id": "1ppd6vSSOoO1E4-7bzInrK18BTTTthdT5",
+   "old_name": "26_11_30_0826_ID06_SOURCE-KNOWLEDGE-REPOSITORY_CHRONOLOGIE_LEDGER-PENDING.md",
+   "new_name": "26_11_30_0826_ID06_SOURCE-KNOWLEDGE-REPOSITORY_CHRONOLOGIE_0269.md",
+   "sha256": "cd44694cbc1a0547b921fac2dacc00d3d74bf3845f752d2b6b0a2145164edbe5",
+   "size_bytes": 9457
+  }
+ ]
+}
