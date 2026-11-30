@@ -3,23 +3,22 @@
   "coverage_unit": "percent",
   "sources": {
     "Google Drive": {
-      "status": "INCOMPLETE",
-      "discovered": null,
-      "accessible": null,
-      "indexed": null,
-      "skipped": null,
-      "error": null,
-      "coverage_percent": null,
-      "reason": "No authenticated Drive mount was present."
+      "status": "COMPLETE",
+      "discovered": 11747,
+      "accessible": 11177,
+      "indexed": 11169,
+      "skipped": 8,
+      "error": 570,
+      "coverage_percent": 99.9284244430527
     }
   },
   "total": {
-    "status": "INCOMPLETE",
-    "discovered": null,
-    "accessible": null,
-    "indexed": null,
-    "skipped": null,
-    "error": null,
-    "coverage_percent": null
+    "status": "COMPLETE",
+    "discovered": 11747,
+    "accessible": 11177,
+    "indexed": 11169,
+    "skipped": 8,
+    "error": 570,
+    "coverage_percent": 99.9284244430527
   }
 }
