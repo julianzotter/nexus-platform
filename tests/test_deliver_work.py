@@ -184,3 +184,19 @@ class DriveCallDiagnosticsTests(unittest.TestCase):
         line = json.loads(buf.getvalue())
         self.assertEqual(line, {'drive_call_failed': 'GET', 'endpoint': '/files/<id>', 'upload': False, 'reason': 'HTTP_500'})
         self.assertNotIn('SECRET', buf.getvalue())
+
+
+class MimeConsistencyTests(unittest.TestCase):
+    def test_mime_for_matches_drive_inference(self):
+        from deliver_work import mime_for
+        self.assertEqual(mime_for('NEXUS_1_1_2.zip'), 'application/zip')
+        self.assertEqual(mime_for('NEXUS_1_1_2.zip.receipt.json'), 'application/json')
+        self.assertEqual(mime_for('NEXUS_CAS_PROBE_x.bin'), 'application/octet-stream')
+
+    def test_create_sends_explicit_mime_type(self):
+        sent = {}
+        client = DriveClient('t', sleep=lambda s: None)
+        client.call = lambda path, method='GET', data=None, content_type='', upload=False: sent.update(body=data) or b'{}'
+        client.create('1AbCdEfGhIjK', 'FOLDER', 'k', 'x.zip', b'PK')
+        self.assertIn(b'"mimeType": "application/zip"', sent['body'])
+        self.assertIn(b'Content-Type: application/zip', sent['body'])

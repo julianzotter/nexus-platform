@@ -31,6 +31,16 @@ REPO = 'julianzotter/nexus-platform'
 MAX_BYTES = 20 * 1024 * 1024
 
 
+# Drive derives the MIME type from the file name; delivery and verification must use the same value.
+# Observed 2026-11-30 (run 46336941352): '.zip' stored as application/zip, while the gate expected
+# application/octet-stream -> TARGET_IDENTITY_CONFLICT although the bytes were delivered.
+MIME_BY_SUFFIX = {'.zip': 'application/zip', '.json': 'application/json'}
+
+
+def mime_for(name: str) -> str:
+    return MIME_BY_SUFFIX.get(Path(name).suffix.lower(), 'application/octet-stream')
+
+
 def retry(operation: Callable[[], Any], sleep: Callable[[float], None] = time.sleep) -> Any:
     for attempt in range(3):
         try:
@@ -107,10 +117,10 @@ class DriveClient:
 
     def create(self, file_id: str, folder: str, key: str, name: str, data: bytes) -> None:
         boundary = 'nexus_' + uuid.uuid4().hex
-        metadata = {'id': file_id, 'name': name, 'parents': [folder], 'appProperties': {'nexus_delivery_key': key, 'sha256': hashlib.sha256(data).hexdigest()}}
+        metadata = {'id': file_id, 'name': name, 'mimeType': mime_for(name), 'parents': [folder], 'appProperties': {'nexus_delivery_key': key, 'sha256': hashlib.sha256(data).hexdigest()}}
         body = (f'--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'.encode()
                 + json.dumps(metadata).encode()
-                + f'\r\n--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n'.encode()
+                + f'\r\n--{boundary}\r\nContent-Type: {mime_for(name)}\r\n\r\n'.encode()
                 + data + f'\r\n--{boundary}--\r\n'.encode())
         try:
             self.call('/files?uploadType=multipart&supportsAllDrives=true&fields=id', 'POST', body,
@@ -249,7 +259,7 @@ def execute(args: argparse.Namespace, output: Path) -> dict:
         delivery_receipt = {k: v for k, v in receipt.items() if k != 'reused'}
         if getattr(args, 'register', False):
             from persistence_gate import register_delivery
-            receipt = register_delivery(client, receipt, body, name, 'application/octet-stream',
+            receipt = register_delivery(client, receipt, body, name, mime_for(name),
                                         args.ticket_id, args.owner, args.registry_write_mode)
         receipts.append(receipt)
         save_json(output / f"receipt-{artifact['id']}.json", receipt)
@@ -259,7 +269,7 @@ def execute(args: argparse.Namespace, output: Path) -> dict:
                                    output / 'state' / f"receipt-{artifact['id']}.json", source)
         if getattr(args, 'register', False):
             receipt_delivery = register_delivery(client, receipt_delivery, encoded, name + '.receipt.json',
-                                                 'application/octet-stream', args.ticket_id, args.owner,
+                                                 mime_for(name + '.receipt.json'), args.ticket_id, args.owner,
                                                  args.registry_write_mode)
         save_json(output / f"receipt-evidence-{artifact['id']}.json", receipt_delivery)
         receipts.append(receipt_delivery)
