@@ -342,3 +342,23 @@ regel: Tabellenformat ab hier wie ID03-Nachtrag §4 (8 Spalten); vorangehende By
 | G42 | P1 | OPEN | VERIFIED | Ergänzung ID06: Erster Bridge-Write von _GAP.md (Ziel 7120 B) schrieb veraltete 5833 B, weil die neue Fassung im Ablagespeicher noch nicht lesbar war; per Readback erkannt, zweiter Write korrekt (sha256 881f9cb0…). | ID06-Lauf 2026-11-23 ~19:12Z | ID06 Writer-Vertrag | Write gilt erst nach Readback mit Soll-Hash; Pflicht in Writer-Vertrag aufnehmen. |
 | G51 | P2 | IN_PROGRESS | VERIFIED | ID06 übernimmt Nachführung des tatsächlichen Merge-Umfangs 0212-0256 + 0257 in den bestehenden Merge-Auftrag (Receipt). | Report 26_11_23_1940_ID06_REPORT_LEDGER-MERGE | ID06 | Receipt im WO v0.2 mit Umfang, Kollisionsgrund, Hashes. |
 | G52 | P2 | OPEN | VERIFIED | _GAP.md enthält zwei Tabellenformate (ID06 7 Spalten bis G37, ID03 8 Spalten ab §4) und doppelte GAP-IDs je Ereignis. Auswertung nur über "jüngstes Ereignis je ID" eindeutig. | diese Datei | ID01 Freigabe Format | Ein Format (8 Spalten) als verbindlich erklärt; Regel "jüngstes Ereignis gilt" im Kopf. |
+
+## ID06-Nachtrag r4 — Wiederaufnahme 2026-11-30
+
+```yaml
+append_version: v0.1-ID06-r4
+role_id: ID06
+provider: Anthropic (Claude Opus 5.5, claude.ai + Desktop-Bridge)
+observed_at: "2026-11-30T12:43:50Z"
+previous_bytes: 58809
+previous_sha256: d67a5783cf0a33732db3aec79b76c489c55c17d611a62acf866ae87c7256d664
+```
+
+| GAP | Prio | Status | Evidenz | Aktueller Befund | Quellen | Nächste Zuständigkeit | Schließkriterium |
+|---|---|---|---|---|---|---|---|
+| G01 | P0 | CLOSED | VERIFIED | Drive↔GitHub-Workflows wieder grün: "NEXUS GitHub to WORK" success 2026-11-30T11:01:56Z, "NEXUS Drive to GitHub" success 12:10:07Z | GH REST actions/runs | – | erfüllt |
+| G02 | P1 | CLOSED | VERIFIED | NEXUS Monitor success auf main 9c245c7, 2026-11-30T11:01:14Z | GH REST | – | erfüllt |
+| G53 | P0 | OPEN | VERIFIED | Zwei Nummernregister mit Kollisionen: GitHub registry/report-ledger.jsonl (laut tools/report_ledger.py "single source", ID01-Entscheid 2026-11-27) und Drive 00_ID_LEDGER.csv (gdrive:1Qso4VQE…, max 0257, ID06-Merge 2026-11-23). 56 Nummern überlappen, 44 bezeichnen verschiedene Artefakte (0211–0254). | 26_11_30_1343_ID06_LEDGER-KOLLISIONSMAP_DRIVE-vs-GITHUB_LEDGER-PENDING.csv | ID01 Entscheid | Ein Register kanonisch; anderes als HISTORICAL mit Mapping markiert; keine Neuvergabe aus dem nicht-kanonischen Register. |
+| G54 | P2 | OPEN | VERIFIED | PR #180 (claude/ledger-id06-26-11-30): Beschreibung nennt 0255–0266, Dateien tragen 0258–0270 | GH PR #180 body/files | Autor PR #180 | Beschreibung an Dateien angeglichen. |
+| G05 | P1 | BLOCKED | DERIVED | Registrierung der ID06-Artefakte vom 2026-11-23 wartet auf G53 und Merge PR #180 (sonst Nummernkonflikt bei 0271+) | dieser Nachtrag | ID06 nach G53/#180 | Nummern via tools/report_ledger.py allocate vergeben, Dateien umbenannt (Move-only). |
+| G30 | P2 | OPEN | VERIFIED | Branch id06/baseline-eval-20261123 (d8b00f2) weiter ohne PR; main seitdem weiterentwickelt | GH REST | ID01 | PR-Entscheid. |
