@@ -71,6 +71,12 @@ jobs:
           pip install -r cplm-implementation/requirements.txt
           PYTHONPATH=cplm-implementation python -m unittest discover -s cplm-implementation/tests -v
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Work-order data point v2 (mocked R2, no network)
+        run: node --test apps/control-panel/workorder-api/server/index.test.mjs
+
       - name: PR69 skill packages structure and hashes
         run: |
           python tools/skill_inventory.py --strict --strict-scope authoring --out "$RUNNER_TEMP/pr69-skill-inventory"
