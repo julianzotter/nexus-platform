@@ -168,3 +168,19 @@ class FailureClassificationTests(unittest.TestCase):
         for reason, expected in [('HTTP_403', 'BLOCKED'), ('READBACK_HASH_MISMATCH', 'INTEGRITY_FAILED'),
                                  ('JOURNAL_SOURCE_CONFLICT', 'CONFLICT'), ('NETWORK_RETRY_EXHAUSTED', 'RETRY_REQUIRED')]:
             self.assertEqual(failure_status(reason), expected)
+
+
+class DriveCallDiagnosticsTests(unittest.TestCase):
+    def test_failed_drive_call_names_operation_without_secrets(self):
+        import io
+        from contextlib import redirect_stderr
+        err = urllib.error.HTTPError('u', 500, 'boom', {}, None)
+        client = DriveClient('SECRET-TOKEN', sleep=lambda s: None)
+        buf = io.StringIO()
+        with patch('deliver_work.request_bytes', side_effect=err), redirect_stderr(buf):
+            with self.assertRaises(DeliveryError) as ctx:
+                client.call('/files/1AbCdEfGhIjKlMnOp?alt=media&supportsAllDrives=true')
+        self.assertEqual(str(ctx.exception), 'HTTP_500')
+        line = json.loads(buf.getvalue())
+        self.assertEqual(line, {'drive_call_failed': 'GET', 'endpoint': '/files/<id>', 'upload': False, 'reason': 'HTTP_500'})
+        self.assertNotIn('SECRET', buf.getvalue())

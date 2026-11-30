@@ -12,6 +12,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -78,7 +79,14 @@ class DriveClient:
         prefix = 'https://www.googleapis.com/upload/drive/v3' if upload else DRIVE
         req = urllib.request.Request(prefix + path, data=data, method=method,
                                      headers={'Authorization': 'Bearer ' + self.token, 'Content-Type': content_type})
-        return retry(lambda: request_bytes(req), self.sleep)
+        try:
+            return retry(lambda: request_bytes(req), self.sleep)
+        except DeliveryError as exc:
+            # Diagnostics only: which Drive operation failed (no token, no query values, no body).
+            endpoint = re.sub(r'/files/[A-Za-z0-9_-]{10,}', '/files/<id>', path.split('?')[0])
+            print(json.dumps({'drive_call_failed': method, 'endpoint': endpoint, 'upload': upload,
+                              'reason': str(exc)}), file=sys.stderr)
+            raise
 
     def find(self, folder: str, key: str) -> list[dict]:
         query = f"'{folder}' in parents and trashed=false and appProperties has {{ key='nexus_delivery_key' and value='{key}' }}"
