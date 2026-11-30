@@ -14,6 +14,7 @@ import os
 import sys
 import urllib.parse
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
@@ -79,6 +80,12 @@ def poll(reader: Any, state: dict[str, Any], watch: set[str], budget_s: float = 
     token = state.get('page_token')
     if not token:
         return [], {'page_token': reader.start_token(), 'initialized': True}
+    events, cache = [], {}
+
+    @lru_cache(maxsize=4096)
+    def parents_of(file_id: str) -> list[str]:
+        return reader.parents(file_id)
+
     events, cache, memo = [], {}, {}
 
     def parents_of(fid: str) -> list[str]:  # each folder is fetched once per run
