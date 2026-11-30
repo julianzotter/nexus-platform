@@ -1,0 +1,29 @@
+{
+  "schema": "nexus-review-test-report/1",
+  "run": "CP32-01",
+  "version": "2.3.0",
+  "timestamp": "2026-11-30T10:46:45+01:00",
+  "source_commit": "d412f931c2202ef8d10156261a06fd4d5e4cbb9f",
+  "status": "LOCAL_TESTED_REVIEW_ONLY",
+  "python_http": {
+    "passed": 32,
+    "failed": 0,
+    "scope": "real loopback HTTP, synthetic upstream MCP JSON-RPC contract fixture, temp files"
+  },
+  "node": {
+    "passed": 21,
+    "failed": 0,
+    "scope": "inline script syntax, pure helper functions via VM, manifest and mocked extension capture"
+  },
+  "browser": {
+    "status": "BLOCKED",
+    "reason": "ERR_BLOCKED_BY_ADMINISTRATOR",
+    "scope": "real Chromium file navigation; no E2E pass"
+  },
+  "windows": "NOT_TESTED",
+  "extension_install": "NOT_TESTED",
+  "actual_mcp_gateway": "NOT_TESTED",
+  "docker": "NOT_RUN",
+  "independent_review": "PENDING",
+  "release": "NO_RELEASE"
+}
