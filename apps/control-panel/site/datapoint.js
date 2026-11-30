@@ -45,6 +45,8 @@ function pointIndexView() {
 }
 function repaintIndex() {
   const view = document.querySelector('.point-index');
+  // No index yet: the compact source-check panel already says "open the private data point"; no second empty panel.
+  if (!pointIndex) { view?.remove(); return; }
   if (view) view.outerHTML = pointIndexView();
   else document.querySelector('.proof')?.insertAdjacentHTML('afterend', pointIndexView());
 }

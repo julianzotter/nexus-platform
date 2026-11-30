@@ -28,12 +28,12 @@
       <a href="#live" data-view="live">↻ Live-Meldungen</a>
       <a href="./work-sync-inspector.html" target="_blank" rel="noopener noreferrer">◇ WORK Sync Inspector</a>
     </nav>
-    <div class="side-foot"><i></i><div>Fail-closed<small>Human Gate · ID01</small></div></div>
+    <div class="side-foot" title="Technische Freigaben nur mit ID01-Nachweis"><i></i><div>Freigaben gesperrt<small>Fail-closed · Human Gate ID01</small></div></div>
   </aside>
   <div class="shell">
     <header class="topbar">
       <div>NEXUS <span>/</span> <b id="crumb">Kontrollpanel</b></div>
-      <div class="top-actions"><span class="private">Veröffentlichte Ansicht</span><button id="refresh" class="icon-btn" aria-label="Veröffentlichten Datenstand prüfen" title="Veröffentlichten Datenstand prüfen">↻</button><span class="avatar">JZ</span></div>
+      <div class="top-actions"><form id="uiCmd" class="ui-cmd" autocomplete="off" title="Befehle: zeige nur blocker · zeige work orders · zeige system · kompakt · normal · zeige alles"><input id="uiCmdText" aria-label="Ansichtsbefehl" placeholder="Ansicht: z. B. zeige nur blocker"><button type="button" id="uiVoice" class="btn" title="Spracheingabe">🎤</button><button type="submit" class="btn">Vorschau</button><button type="button" id="uiApply" class="btn" disabled>Anwenden</button><button type="button" id="uiUndo" class="btn" disabled>Undo</button><span id="uiStatus" role="status"></span></form><span class="private">Veröffentlichte Ansicht</span><button id="refresh" class="icon-btn" aria-label="Veröffentlichten Datenstand prüfen" title="Veröffentlichten Datenstand prüfen">↻</button><span class="avatar">JZ</span></div>
     </header>
     <p id="publication" role="status">Veröffentlichten Datenstand laden …</p>
     <main id="app"><div class="loading">Kontrolldaten werden geprüft …</div></main>
@@ -43,6 +43,7 @@
   <script src="proof.js" defer></script>
   <script src="datapoint.js" defer></script>
   <script src="freshness.js" defer></script>
+  <script src="uicommand.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

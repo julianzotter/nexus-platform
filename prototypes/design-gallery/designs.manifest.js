@@ -1,6 +1,6 @@
 window.NEXUS_DESIGNS = {
  "schema": "nexus-design-gallery/1",
- "commit": "3f24eae0ac13295a4c4dd35f03dd8eae7e45f417",
+ "commit": "255eae47f4e04112121418f40943c73c6697ea78",
  "designs": [
   {
    "id": "HTML-2FFBC04F",
@@ -24,8 +24,8 @@ window.NEXUS_DESIGNS = {
    "kind": "html",
    "path": "apps/control-panel/site/index.html",
    "preview": "../../apps/control-panel/site/index.html",
-   "sha256": "2cde1dda8ad5422793624ef180aab9a6e095bc7d8844951330873e0a837d527d",
-   "bytes": 2690,
+   "sha256": "347caea45edb59b06a9a8949e2cc8c1bcc61dda3603e4dc79fb132b765d14c5e",
+   "bytes": 3383,
    "status": "prototype_unreviewed",
    "summary": "",
    "tags": [
@@ -48,6 +48,22 @@ window.NEXUS_DESIGNS = {
     "apps",
     "control-panel",
     "site"
+   ]
+  },
+  {
+   "id": "HTML-153CB1EC",
+   "title": "NEXUS Adaptive Control Panel",
+   "kind": "html",
+   "path": "archive/prototypes/adaptive-control-panel/index.html",
+   "preview": "../../archive/prototypes/adaptive-control-panel/index.html",
+   "sha256": "b03b5db043de7ccf03ab1449468c3091dee05fa76047e37fcd4b18bf3253cbdb",
+   "bytes": 1645,
+   "status": "prototype_unreviewed",
+   "summary": "> Abgelöst (`registry/ui-surfaces.json` UI-04). Ins kanonische Panel `apps/control-panel` übernommen: > Befehlsschicht `site/uicommand.js` (Whitelist, Vorschau → Anwenden → Undo, lokale Speicherung, Spracheingabe > nur mit Zustimmung) + Dichte „kompakt\". Nicht übernommen: eigenes Snapshot-Schema/`accept`/`runRequest` > (das Panel liest nur das generierte `control-data.json`, Schema `schemas/control-data.schema.json`)",
+   "tags": [
+    "archive",
+    "prototypes",
+    "adaptive-control-panel"
    ]
   },
   {
@@ -213,18 +229,19 @@ window.NEXUS_DESIGNS = {
    ]
   },
   {
-   "id": "HTML-E4CB17BB",
-   "title": "NEXUS Adaptive Control Panel",
+   "id": "HTML-87074586",
+   "title": "NEXUS · Control Panel (lokal)",
    "kind": "html",
-   "path": "prototypes/adaptive-control-panel/index.html",
-   "preview": "../../prototypes/adaptive-control-panel/index.html",
-   "sha256": "b03b5db043de7ccf03ab1449468c3091dee05fa76047e37fcd4b18bf3253cbdb",
-   "bytes": 1645,
+   "path": "local_stack/nexus_local/static/panel.html",
+   "preview": "../../local_stack/nexus_local/static/panel.html",
+   "sha256": "b6b4776cb944ab9d8ec137c5c76397273de635c02485fdd75c2ed102e14c6311",
+   "bytes": 1524,
    "status": "prototype_unreviewed",
-   "summary": "Run `python -m http.server 8080 --bind 127.0.0.1` in this directory, then open http://localhost:8080. Node 22: `node --test state.test.mjs`. Voice: browser-dependent speech recognition with explicit consent, preview then apply; no OpenAI Realtime connection. Local UI settings only persisted. Snapshot import uses independent schema, not live feed mapping. runRequest is tested pure logic, not wired to a real transport.",
+   "summary": "",
    "tags": [
-    "prototypes",
-    "adaptive-control-panel"
+    "local_stack",
+    "nexus_local",
+    "static"
    ]
   },
   {
