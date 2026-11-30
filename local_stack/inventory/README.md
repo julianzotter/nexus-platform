@@ -1,6 +1,6 @@
 # NEXUS read-only workstation refresh pilot (ID03)
 
-Status: PILOT / NOT INSTALLED. Independent local inventory on each Windows device.
+Status: PILOT v0.2 / NOT INSTALLED (ID06 review #183: lock, FAILED-runs, per-source commits; tests/test_inventory_refresh.py). Independent local inventory on each Windows device.
 Uses only stdlib, local SQLite (WAL), and read-only metadata scanning.
 **Not** an MCP server replacement, OAuth collector, Drive API client or live process detector.
 
@@ -9,7 +9,7 @@ From PowerShell in this directory:
 ```powershell
 .\Start-NexusInventory.ps1 -Once
 ```
-The launcher uses refresh.example.json. Review the actual G: mount and paths on each machine before running.
+The launcher uses `-ConfigPath`, else `refresh.local.json` (gitignored, per host), else refresh.example.json. Exit codes: 0 OK, 2 PARTIAL, 3 FAILED, 4 ALREADY_RUNNING.
 Continuous test: `.\Start-NexusInventory.ps1 -IntervalSeconds 900`.
 This does **not** install Windows Autostart; integrate with existing NEXUS-LocalStack
 after checking scheduled tasks, supervisor ownership and independent review.
