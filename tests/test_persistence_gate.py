@@ -125,7 +125,7 @@ class PersistenceTests(unittest.TestCase):
         log = StringIO()
         with redirect_stderr(log), self.assertRaisesRegex(DeliveryError, 'TARGET_VERSION_CONFLICT'):
             self.register()
-        self.assertEqual(json.loads(log.getvalue())['changed_fields'], ['version'])
+        self.assertEqual(json.loads(log.getvalue())['changed_fields'], ['modifiedTime', 'version'])
         self.assertNotIn('id-1', log.getvalue())
 
     def test_corrupt_bytes_block(self):
