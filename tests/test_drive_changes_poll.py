@@ -76,6 +76,21 @@ class PollTest(unittest.TestCase):
         self.assertEqual([e['name'] for e in events], ['in.md', 'direct.md'])
         self.assertEqual(state['page_token'], 't3')
 
+    def test_parent_lookups_memoized_per_run(self):
+        changes = [{'file': {'id': f'x{i}', 'name': f'{i}.md', 'parents': ['other']}} for i in range(50)]
+        reader = FakeReader({'t1': {'newStartPageToken': 't2', 'changes': changes}})
+        events, _ = poll(reader, {'page_token': 't1'}, {'WORKID'})
+        self.assertEqual(events, [])
+        self.assertLessEqual(reader.lookups, 2)  # 'other' and 'root' once each, not 50x
+
+    def test_time_budget_checkpoints_backlog(self):
+        pages = {'t1': {'nextPageToken': 't2', 'changes': [{'file': {'id': 'a', 'name': 'in.md', 'parents': ['WORKID']}}]},
+                 't2': {'newStartPageToken': 't3', 'changes': []}}
+        ticks = iter([0.0, 0.0, 999.0])
+        events, state = poll(FakeReader(pages), {'page_token': 't1'}, {'WORKID'}, budget_s=10, clock=lambda: next(ticks))
+        self.assertEqual([e['name'] for e in events], ['in.md'])
+        self.assertEqual((state['page_token'], state['initialized'], state['backlog']), ('t2', False, True))
+
     def test_cycle_safe(self):
         TREE['loop'] = ['loop']
         self.assertFalse(in_scope({'parents': ['loop']}, {'WORKID'}, FakeReader({}).parents, {}))
