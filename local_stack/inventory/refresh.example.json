@@ -1,0 +1,10 @@
+{
+  "mode": "read_only",
+  "database": "%LOCALAPPDATA%\\NEXUS\\inventory\\nexus_inventory.sqlite",
+  "max_files_per_source": 100000,
+  "sources": [
+    "G:\\Meine Ablage\\_developement\\LLM-LOCAL-SSOT\\WORK",
+    "G:\\Meine Ablage\\_developement\\LLM-LOCAL-SSOT\\MCP-ACCESS-TOOLS",
+    "%USERPROFILE%\\nexus-platform"
+  ]
+}
