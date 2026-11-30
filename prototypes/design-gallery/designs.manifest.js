@@ -1,7 +1,6 @@
 window.NEXUS_DESIGNS = {
  "schema": "nexus-design-gallery/1",
- "commit": "ae3da1a4675401a231e1c37ac01b4f3dd81bc0dd",
- "commit": "255eae47f4e04112121418f40943c73c6697ea78",
+ "commit": "37409cf18fc2a48264e21f09f10c6ddbf46a2c71",
  "designs": [
   {
    "id": "HTML-2FFBC04F",
@@ -232,22 +231,6 @@ window.NEXUS_DESIGNS = {
   {
    "id": "HTML-87074586",
    "title": "NEXUS · Control Panel (lokal)",
-   "kind": "html",
-   "path": "local_stack/nexus_local/static/panel.html",
-   "preview": "../../local_stack/nexus_local/static/panel.html",
-   "sha256": "b6b4776cb944ab9d8ec137c5c76397273de635c02485fdd75c2ed102e14c6311",
-   "bytes": 1524,
-   "status": "prototype_unreviewed",
-   "summary": "",
-   "tags": [
-    "local_stack",
-    "nexus_local",
-    "static"
-   ]
-  },
-  {
-   "id": "HTML-E4CB17BB",
-   "title": "NEXUS Adaptive Control Panel",
    "kind": "html",
    "path": "local_stack/nexus_local/static/panel.html",
    "preview": "../../local_stack/nexus_local/static/panel.html",

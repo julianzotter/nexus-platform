@@ -30,6 +30,8 @@ from typing import Any, Iterator
 ROOT_NAME = "Google Drive"
 EXCLUDED_DIRS = {"__pycache__", ".git", "node_modules", "$RECYCLE.BIN", "System Volume Information"}
 CREDENTIAL_NAMES = {"token.json", "credentials.json"}
+# Google-native shortcuts (.gdoc ...) and Windows shortcuts cannot be opened as files: SKIPPED, not ERROR.
+SHORTCUT_EXTS = {".gdoc", ".gsheet", ".gslides", ".gform", ".gdraw", ".gmap", ".gsite", ".gjam", ".gscript", ".lnk"}
 RECALL_ATTRIBUTES = 0x00400000 | 0x00040000  # RECALL_ON_DATA_ACCESS | RECALL_ON_OPEN
 CHUNK = 1 << 20
 
@@ -73,6 +75,8 @@ def make_record(path: Path, drive_root: Path, hash_limit: int, hash_cloud: bool)
             record.update(status="SKIPPED", skip_reason="not a regular file")
         elif is_credential(path.name):
             record.update(status="SKIPPED", skip_reason="credential file excluded")
+        elif path.suffix.lower() in SHORTCUT_EXTS:
+            record.update(status="SKIPPED", skip_reason="shortcut (content lives in Google Drive / target)")
         elif info.st_size > hash_limit:
             record["hash_skipped"] = "size limit"
         elif is_cloud_only(info) and not hash_cloud:
@@ -82,6 +86,18 @@ def make_record(path: Path, drive_root: Path, hash_limit: int, hash_cloud: bool)
     except OSError as exc:
         record.update(status="ERROR", error=type(exc).__name__)
     return record
+
+
+def merge_records(existing: list[dict[str, Any]], scanned: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep records of other roots (e.g. GitHub snapshots) and drop duplicate ids (first wins).
+
+    Drive for desktop can list the same name twice in one folder (observed for desktop.ini)."""
+    out, seen = [], set()
+    for record in [r for r in existing if r.get("root") != ROOT_NAME] + scanned:
+        if record["id"] not in seen:
+            seen.add(record["id"])
+            out.append(record)
+    return out
 
 
 def write_jsonl_atomic(records: list[dict[str, Any]], output: Path) -> None:
@@ -110,6 +126,10 @@ def main() -> int:
             return 2
         for path in iter_files(base):
             records.append(make_record(path, drive_root, args.hash_limit_mb << 20, args.hash_cloud_only))
+    existing = []
+    if args.output.is_file():
+        existing = [json.loads(line) for line in args.output.read_text(encoding="utf-8").splitlines() if line.strip()]
+    records = merge_records(existing, records)
     write_jsonl_atomic(records, args.output)
     counts = {s: sum(r["status"] == s for r in records) for s in ("FOUND", "SKIPPED", "ERROR")}
     hashed = sum(r["sha256"] is not None for r in records)

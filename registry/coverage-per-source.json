@@ -4,21 +4,21 @@
   "sources": {
     "Google Drive": {
       "status": "COMPLETE",
-      "discovered": 11747,
-      "accessible": 11177,
-      "indexed": 11169,
-      "skipped": 8,
-      "error": 570,
-      "coverage_percent": 99.9284244430527
+      "discovered": 11745,
+      "accessible": 11745,
+      "indexed": 11167,
+      "skipped": 578,
+      "error": 0,
+      "coverage_percent": 95.07875691783738
     }
   },
   "total": {
     "status": "COMPLETE",
-    "discovered": 11747,
-    "accessible": 11177,
-    "indexed": 11169,
-    "skipped": 8,
-    "error": 570,
-    "coverage_percent": 99.9284244430527
+    "discovered": 11745,
+    "accessible": 11745,
+    "indexed": 11167,
+    "skipped": 578,
+    "error": 0,
+    "coverage_percent": 95.07875691783738
   }
 }
