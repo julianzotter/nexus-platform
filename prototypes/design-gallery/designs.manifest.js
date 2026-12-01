@@ -1,6 +1,6 @@
 window.NEXUS_DESIGNS = {
  "schema": "nexus-design-gallery/1",
- "commit": "37409cf18fc2a48264e21f09f10c6ddbf46a2c71",
+ "commit": "1366e18f4cb6375d5459ef577b8a06d6a59d1f4d",
  "designs": [
   {
    "id": "HTML-2FFBC04F",
@@ -48,6 +48,71 @@ window.NEXUS_DESIGNS = {
     "apps",
     "control-panel",
     "site"
+   ]
+  },
+  {
+   "id": "HTML-300AD8A3",
+   "title": "NEXUS · C · Browser Companion v2.3.0",
+   "kind": "html",
+   "path": "apps/control-panel/wrappers/browser_companion_preview.html",
+   "preview": "../../apps/control-panel/wrappers/browser_companion_preview.html",
+   "sha256": "b33f73a309a3165a5efa71368911ef194c84b31d561ee0c7fd85415090ce5d5c",
+   "bytes": 6282,
+   "status": "prototype_unreviewed",
+   "summary": "One existing control contract, one writer, three review paths. Consolidation target UI-01/UI-02; no production surface, registry or deployment change. Based on the v2.1/v2.2 HTML reviews and the existing Local Stack MCP contract. No private snapshots or tokens included. - **A** `standalone_js_control_panel.html`: open locally; import a real `panel_state.json` or `control-data.json`, or use a supported Chromium File S",
+   "tags": [
+    "apps",
+    "control-panel",
+    "wrappers"
+   ]
+  },
+  {
+   "id": "HTML-218C79A5",
+   "title": "NEXUS · C · Browser Companion v2.3.0",
+   "kind": "html",
+   "path": "apps/control-panel/wrappers/chromium_extension_sidepanel/sidepanel.html",
+   "preview": "../../apps/control-panel/wrappers/chromium_extension_sidepanel/sidepanel.html",
+   "sha256": "f69bfe46ffa797528e9da12f9330300292dff12476134f12be9153e95a1e1e3d",
+   "bytes": 1738,
+   "status": "prototype_unreviewed",
+   "summary": "",
+   "tags": [
+    "apps",
+    "control-panel",
+    "wrappers",
+    "chromium_extension_sidepanel"
+   ]
+  },
+  {
+   "id": "HTML-0F19B5B9",
+   "title": "NEXUS AI | Control Panel v2.3.0",
+   "kind": "html",
+   "path": "apps/control-panel/wrappers/localhost_mcp_sse_bridge.html",
+   "preview": "../../apps/control-panel/wrappers/localhost_mcp_sse_bridge.html",
+   "sha256": "069e9c04356ebb9d3875bee9a676a7180474a4bfe0afe44897a20a058afd67e5",
+   "bytes": 49812,
+   "status": "prototype_unreviewed",
+   "summary": "One existing control contract, one writer, three review paths. Consolidation target UI-01/UI-02; no production surface, registry or deployment change. Based on the v2.1/v2.2 HTML reviews and the existing Local Stack MCP contract. No private snapshots or tokens included. - **A** `standalone_js_control_panel.html`: open locally; import a real `panel_state.json` or `control-data.json`, or use a supported Chromium File S",
+   "tags": [
+    "apps",
+    "control-panel",
+    "wrappers"
+   ]
+  },
+  {
+   "id": "HTML-A13443EF",
+   "title": "NEXUS AI | Control Panel v2.3.0",
+   "kind": "html",
+   "path": "apps/control-panel/wrappers/standalone_js_control_panel.html",
+   "preview": "../../apps/control-panel/wrappers/standalone_js_control_panel.html",
+   "sha256": "b0ab7fc66dda7fed9164c920e3bb6219a8843fb685c936fd9ca1fafd6d008d57",
+   "bytes": 43901,
+   "status": "prototype_unreviewed",
+   "summary": "One existing control contract, one writer, three review paths. Consolidation target UI-01/UI-02; no production surface, registry or deployment change. Based on the v2.1/v2.2 HTML reviews and the existing Local Stack MCP contract. No private snapshots or tokens included. - **A** `standalone_js_control_panel.html`: open locally; import a real `panel_state.json` or `control-data.json`, or use a supported Chromium File S",
+   "tags": [
+    "apps",
+    "control-panel",
+    "wrappers"
    ]
   },
   {
