@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Mintplex-Labs/anything-llm/refs/heads/master/server/utils/agents/imported-manifest.schema.json",
+  "active": true,
+  "hubId": "marketstack-eod",
+  "name": "AnythingLLM Werkzeughilfe + Marketstack EOD",
+  "schema": "skill-1.0.0",
+  "version": "0.2.0",
+  "description": "Local reference for AnythingLLM built-in tools, setup, platform limits, and privacy. Request a guide topic for local instructions. For market closing prices only, pass ticker_symbols and optional trading_date.",
+  "setup_args": {
+    "MARKETSTACK_API_KEY": {
+      "type": "string",
+      "required": false,
+      "input": {
+        "type": "password",
+        "default": "",
+        "hint": "Optional. Nur für Kursabfragen lokal eintragen."
+      }
+    }
+  },
+  "examples": [
+    {
+      "prompt": "Wie erstelle ich ein lokales Besprechungsprotokoll?",
+      "call": "{\"topic\":\"meeting\"}"
+    },
+    {
+      "prompt": "Letzter Schlusskurs für AAPL und MSFT?",
+      "call": "{\"ticker_symbols\":\"AAPL,MSFT\"}"
+    },
+    {
+      "prompt": "Schlusskurs von AAPL am 2. Januar 2025?",
+      "call": "{\"ticker_symbols\":\"AAPL\",\"trading_date\":\"2025-01-02\"}"
+    }
+  ],
+  "entrypoint": {
+    "file": "handler.js",
+    "params": {
+      "ticker_symbols": {
+        "type": "string",
+        "description": "One Marketstack ticker or a comma-separated list, e.g. AAPL,MSFT, up to 100 unique symbols."
+      },
+      "trading_date": {
+        "type": "string",
+        "description": "Optional exact date in YYYY-MM-DD. Omit or pass an empty string for the latest available closing prices."
+      },
+      "topic": {
+        "type": "string",
+        "description": "Offline tool guide. Use index for all topics or one of: start, browser, meeting, desktop, dateien, web, integrations, router, jobs, telegram, vorschau, dokumentsync, computeruse, gguf, sprache, flows, support. Omit for market data."
+      }
+    }
+  },
+  "imported": true
+}
