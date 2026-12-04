@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parents[1] / "archive" / "prototypes" / "data-dashboard"
 sys.path.insert(0, str(HERE))
@@ -19,6 +20,24 @@ def embedded() -> dict:
 
 
 class DataDashboardTests(unittest.TestCase):
+    def test_commit_rows_normalizes_equivalent_utc_formats(self):
+        rows = []
+        for timestamp in ("2026-12-04T10:00:00Z", "2026-12-04T10:00:00+00:00"):
+            output = (f"\x1eabc123\x1f{timestamp}\x1fExample Author\x1fparent\x1fExample commit\n"
+                      " 1 file changed, 2 insertions(+), 1 deletion(-)\n").encode()
+            with patch.object(build_data, "git", return_value=output):
+                rows.append(build_data.commit_rows("HEAD"))
+        self.assertEqual(rows[0], rows[1])
+        self.assertEqual(rows[0][0]["datum"], "2026-12-04T10:00:00Z")
+
+    def test_commit_rows_preserves_non_utc_offsets(self):
+        for timestamp in ("2026-12-04T11:00:00+01:00", "2026-12-04T05:00:00-05:00"):
+            with self.subTest(timestamp=timestamp):
+                output = f"\x1eabc123\x1f{timestamp}\x1fExample Author\x1fparent\x1fExample commit\n".encode()
+                with patch.object(build_data, "git", return_value=output):
+                    rows = build_data.commit_rows("HEAD")
+                self.assertEqual(rows[0]["datum"], timestamp)
+
     def test_embedded_data_matches_rebuild_at_its_revision(self):
         data = embedded()
         self.assertEqual(data, build_data.build(data["revision"]))
