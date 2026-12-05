@@ -80,10 +80,15 @@ def commit_rows(rev: str) -> list[dict]:
         head, _, stat = block.partition("\n")
         short, date, author, parents, subject = head.split("\x1f")
         num = lambda word: int(m.group(1)) if (m := re.search(r"(\d+) " + word, stat)) else 0
-        rows.append({"hash": short, "datum": date, "autor": author,
+        rows.append({"hash": short, "datum": _utc_z(date), "autor": author,
                      "art": "Merge" if len(parents.split()) > 1 else "Commit",
                      "dateien": num("file"), "plus": num("insertion"), "minus": num("deletion"), "betreff": subject})
     return rows
+
+
+def _utc_z(ts: str) -> str:
+    """Normalize Git's alternate UTC suffix without changing other offsets."""
+    return ts[:-6] + "Z" if ts.endswith("+00:00") else ts
 
 
 def build(rev: str = "HEAD") -> dict:
