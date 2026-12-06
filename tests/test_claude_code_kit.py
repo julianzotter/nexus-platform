@@ -48,6 +48,14 @@ class DoneGateTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0)
         self.assertIn("not done yet", r.stderr)
 
+    def test_installed_kit_files_are_ignored(self) -> None:
+        (self.repo / ".claude" / "hooks").mkdir(parents=True)
+        (self.repo / ".claude" / "hooks" / "nexus_done_gate.py").write_text("x = 1\n")
+        (self.repo / "tests" / "test_bad.py").write_text("def test_bad():\n    assert 1 == 2\n")
+        git(self.repo, "add", "tests/test_bad.py")
+        git(self.repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "bad")
+        self.assertEqual(self.hook({}).returncode, 0)
+
     def test_passing_change_allows_stop(self) -> None:
         (self.repo / "tests" / "test_more.py").write_text("def test_more():\n    assert 2 == 2\n")
         self.assertEqual(self.hook({}).returncode, 0)
