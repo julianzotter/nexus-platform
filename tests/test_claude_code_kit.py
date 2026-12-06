@@ -56,6 +56,18 @@ class DoneGateTests(unittest.TestCase):
         git(self.repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "bad")
         self.assertEqual(self.hook({}).returncode, 0)
 
+    def test_baseline_known_failure_does_not_block(self) -> None:
+        (self.repo / "tests" / "test_old.py").write_text("def test_old():\n    assert 1 == 2\n")
+        git(self.repo, "add", "tests/test_old.py")
+        git(self.repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "old")
+        rec = subprocess.run([sys.executable, str(HOOK), "--record-baseline"], cwd=self.repo,
+                             capture_output=True, text=True, timeout=120)
+        self.assertIn("1 known failures", rec.stdout)
+        (self.repo / "tests" / "test_more.py").write_text("def test_more():\n    assert True\n")
+        self.assertEqual(self.hook({}).returncode, 0)
+        (self.repo / "tests" / "test_new.py").write_text("def test_new():\n    assert 1 == 3\n")
+        self.assertEqual(self.hook({}).returncode, 2)
+
     def test_passing_change_allows_stop(self) -> None:
         (self.repo / "tests" / "test_more.py").write_text("def test_more():\n    assert 2 == 2\n")
         self.assertEqual(self.hook({}).returncode, 0)
