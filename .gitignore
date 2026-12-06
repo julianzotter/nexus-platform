@@ -231,6 +231,7 @@ audit/
 # Local credentials must never enter source control
 .env
 .env.*
+!.env.example
 
 .nexus-credentials/
 .nexus-state/

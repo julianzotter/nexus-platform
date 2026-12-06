@@ -1,0 +1,21 @@
+name: nexus-api-key-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that API_KEY_NEXUS is set (value is never printed)
+        env:
+          NEXUS_API_KEY: ${{ secrets.API_KEY_NEXUS }}
+        run: |
+          if [ -z "$NEXUS_API_KEY" ]; then
+            echo "::error::Secret API_KEY_NEXUS is not set or not accessible"
+            exit 1
+          fi
+          echo "API_KEY_NEXUS is set (length: ${#NEXUS_API_KEY})"
