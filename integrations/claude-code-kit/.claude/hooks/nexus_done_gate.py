@@ -23,10 +23,10 @@ ROOT = Path.cwd()
 KNOWN_SHALLOW_FAILS = ("tests/test_data_dashboard.py",)  # need full git history
 KIT_PATHS = (".claude/", "CLAUDE.md", "_ALT/")  # installed kit files are not work to check
 BASELINE = ROOT / ".claude" / "nexus_known_failures.txt"
-# Own temp base: the shared %TEMP%/pytest-of-<user> can be locked by interrupted runs (WinError 5).
-# One new subfolder per run: Windows refuses to empty a folder a leftover test process still holds (WinError 5)
-BASETEMP = Path(tempfile.gettempdir()) / "nexus-done-gate" / f"run-{os.getpid()}-{int(time.time())}"
-BASETEMP.parent.mkdir(parents=True, exist_ok=True)  # pytest creates only the last level
+# Own pytest temp folder per run, directly in %TEMP% (never nested). Likely cause on Windows, Python 3.12.4+:
+# pytest creates basetemp with mode 0o700 = restrictive ACL, and such a folder from an earlier run
+# refuses new subfolders later (WinError 5). A fresh top-level folder per run avoids both lock cases.
+BASETEMP = Path(tempfile.gettempdir()) / f"nexus-done-gate-{os.getpid()}-{int(time.time())}"
 PYTEST = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--basetemp={BASETEMP}"]
 
 
