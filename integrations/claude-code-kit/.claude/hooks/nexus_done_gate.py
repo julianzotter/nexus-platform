@@ -14,12 +14,16 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path.cwd()
 KNOWN_SHALLOW_FAILS = ("tests/test_data_dashboard.py",)  # need full git history
 KIT_PATHS = (".claude/", "CLAUDE.md", "_ALT/")  # installed kit files are not work to check
 BASELINE = ROOT / ".claude" / "nexus_known_failures.txt"
+# Own temp base: the shared %TEMP%/pytest-of-<user> can be locked by interrupted runs (WinError 5)
+BASETEMP = Path(tempfile.gettempdir()) / "nexus-done-gate"
+PYTEST = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--basetemp={BASETEMP}"]
 
 
 def run(cmd: list[str], timeout: int = 150, tail: int = 1500) -> tuple[int, str]:
@@ -43,7 +47,7 @@ def checks(files: list[str]) -> list[str]:
     """Return failure messages; empty list = done."""
     errors: list[str] = []
     if any(f.endswith(".py") for f in files):
-        cmd = [sys.executable, "-m", "pytest", "-q", "-x", "tests"]
+        cmd = PYTEST + ["-x", "tests"]
         cmd += [f"--deselect={t}" for t in KNOWN_SHALLOW_FAILS if is_shallow()]
         cmd += [f"--deselect={t}" for t in known_failures()]
         code, out = run(cmd)
@@ -65,10 +69,16 @@ def known_failures() -> list[str]:
 
 
 def record_baseline() -> int:
-    """Run the full suite once and store the failing node ids as known failures."""
-    _, out = run([sys.executable, "-m", "pytest", "-q", "-rf", "-p", "no:cacheprovider", "tests"], 900, 10**7)
+    """Run the full suite once (live output) and store failing/erroring node ids as known failures."""
+    proc = subprocess.Popen(PYTEST + ["-rfE", "tests"], cwd=ROOT, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    lines: list[str] = []
+    for line in proc.stdout or []:
+        print(line, end="", flush=True)
+        lines.append(line.rstrip("\n"))
+    proc.wait()
     failed = sorted({ln.split(" ", 1)[1].split(" - ")[0].strip()
-                     for ln in out.splitlines() if ln.startswith("FAILED ")} if out else set())
+                     for ln in lines if ln.startswith(("FAILED ", "ERROR "))})
     _, head = run(["git", "rev-parse", "--short", "HEAD"], 10)
     BASELINE.parent.mkdir(parents=True, exist_ok=True)
     header = f"# NEXUS known failures on this machine, HEAD {head.strip()}; one pytest node id per line\n"
