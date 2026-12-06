@@ -1,2 +1,31 @@
 # IOD.01: Hashes muessen byte-genau bleiben (keine CRLF-Konvertierung unter Windows)
 runs/** -text
+
+# Design gallery: designs.manifest.js stores SHA-256 of these files; keep bytes identical on Windows.
+USECASES/P205_EISTEICHE/FT_TRAEGER_MATRIX/26_11_23_FT_Traeger_Matrix_VersD-RevE_Dashboard_v1.1.html -text
+apps/control-panel/site/index.html -text
+apps/control-panel/site/work-sync-inspector.html -text
+apps/control-panel/wrappers/browser_companion_preview.html -text
+apps/control-panel/wrappers/chromium_extension_sidepanel/sidepanel.html -text
+apps/control-panel/wrappers/localhost_mcp_sse_bridge.html -text
+apps/control-panel/wrappers/standalone_js_control_panel.html -text
+archive/prototypes/adaptive-control-panel/index.html -text
+archive/prototypes/data-dashboard/index.html -text
+archive/prototypes/nexus-control-tower-draft-v1/index.html -text
+archive/prototypes/nexus-control-tower-draft-v1/live/index.html -text
+archive/prototypes/nexus-control-tower-draft-v1/releases/26_11_25_1603_ID03_NEXUS-CONTROL-PANEL_DRAFT-v1.0.1.html -text
+archive/prototypes/nexus-control-tower-draft-v1/releases/26_11_25_1623_ID03_NEXUS-CONTROL-PANEL_DRAFT-v1.1.0.html -text
+docs/concepts/2026-10-13/catalog.json -text
+docs/dashboards/ai-stack-teil2/index.html -text
+docs/dashboards/google-ai-stack-serie/index.html -text
+docs/dossiers/2026-10-26-system-design-signalmatrix-v1.0.0/HTML-MANUAL_NEXUS-System-Design-Signalmatrix_2026-10-26_v1.0.0.html -text
+docs/manuals/26_10_26_NEXUS-AI-AEC-ECOSYSTEM_Standalone-Dashboard_v1.0.html -text
+local_stack/nexus_local/static/index.html -text
+local_stack/nexus_local/static/panel.html -text
+prototypes/gemini-chat/index.html -text
+prototypes/nexus-dashboard-v3/ec5_solver.js -text
+prototypes/nexus-dashboard-v3/osr9_mmr.js -text
+prototypes/vibe-coder-v2.3/index.html -text
+reports/2026-10-13_parsing-pipeline/NEXUS_PARSE_DASHBOARD_v1.0.html -text
+reports/2026-10-13_parsing-pipeline/NEXUS_PARSE_DASHBOARD_v1.1.html -text
+usecases/control-panel/26_11_27_ID03_NEXUS_ID01_DECISION_PANEL_v0.1.0.html -text
