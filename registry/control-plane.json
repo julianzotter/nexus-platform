@@ -1,0 +1,610 @@
+{
+  "name": "NEXUS_CONTROL_PLANE_REGISTRY",
+  "version": "0.1.0",
+  "status": "ENTWURF",
+  "as_of": "2026-12-07T00:20:00Z",
+  "author": "ID06",
+  "run_id": "ID06-AUDIT-12cb08dfc4d3",
+  "rule": "Steuer- und Einstellungsregister fuer UI-01 (#control). Nur Referenzen, nie Geheimniswerte (AGBS §7). Status nur aus Messung mit Zeitstempel; sonst NICHT_GEPRUEFT. Schreibwege laufen ueber Drive WORK (Datei-Bus) und PR; das Panel selbst schreibt nicht (fail-closed).",
+  "labels": [
+    "OK",
+    "FAIL",
+    "RECONNECT",
+    "NICHT_GEPRUEFT",
+    "NICHT_VERBUNDEN",
+    "PRESENT_ONLY"
+  ],
+  "agents": [
+    {
+      "id": "ID01",
+      "actor": "Julian Zotter",
+      "platform": "Mensch",
+      "bootstrap": "-",
+      "wake": "-",
+      "measured": "-",
+      "local_trace": "-"
+    },
+    {
+      "id": "ID02",
+      "actor": "ChatGPT Business",
+      "platform": "chatgpt.com Business",
+      "bootstrap": "Custom Instructions + Projekt",
+      "wake": "manuell / ChatGPT-Aufgaben",
+      "measured": "NICHT_GEPRUEFT",
+      "local_trace": "~/.chatgpt, ~/.codex (PRESENT_ONLY)"
+    },
+    {
+      "id": "ID03",
+      "actor": "ChatGPT Private",
+      "platform": "chatgpt.com Plus/Pro",
+      "bootstrap": "Custom Instructions + Projekt",
+      "wake": "manuell / ChatGPT-Aufgaben",
+      "measured": "NICHT_GEPRUEFT",
+      "local_trace": "~/.chatgpt (PRESENT_ONLY)"
+    },
+    {
+      "id": "ID04",
+      "actor": "Gemini",
+      "platform": "gemini.google.com / Gemini CLI / Antigravity",
+      "bootstrap": "Gem bzw. GEMINI.md",
+      "wake": "manuell",
+      "measured": "NICHT_GEPRUEFT",
+      "local_trace": "~/.gemini, ~/.antigravity-ide (PRESENT_ONLY)"
+    },
+    {
+      "id": "ID05",
+      "actor": "Perplexity",
+      "platform": "perplexity.ai Space / pplx-cli",
+      "bootstrap": "Space-Anweisung",
+      "wake": "manuell",
+      "measured": "NICHT_GEPRUEFT",
+      "local_trace": "~/.perplexity, ~/.pplx (PRESENT_ONLY)"
+    },
+    {
+      "id": "ID06",
+      "actor": "Claude",
+      "platform": "claude.ai + Claude Code + Claude Computer",
+      "bootstrap": "Profil-Praeferenzen + Skills",
+      "wake": "geplante Aufgaben (stuendlich WORK-Watcher)",
+      "measured": "OK (Drive R/W FILE_VERIFIED 2026-12-01T16:26Z); Rolle bestaetigt _AGBS v007.3",
+      "local_trace": "Bridge-Geraet jul (win32)"
+    },
+    {
+      "id": "ID07",
+      "actor": "DeepSeek",
+      "platform": "chat.deepseek.com / API",
+      "bootstrap": "_AGBS.md als Upload (AGBS §2.6)",
+      "wake": "nexus_work_watcher.py --dispatch (ENTWURF)",
+      "measured": "NICHT_GEPRUEFT",
+      "local_trace": "~/DeepSeek-V4.1-Flash (PRESENT_ONLY)"
+    },
+    {
+      "id": "ID08",
+      "actor": "Ollama (lokal)",
+      "platform": "127.0.0.1:11434",
+      "bootstrap": "Modelfile SYSTEM",
+      "wake": "Local Stack Supervisor",
+      "measured": "NICHT_GEPRUEFT (keine Shell-Freigabe)",
+      "local_trace": "~/.ollama (PRESENT_ONLY)"
+    },
+    {
+      "id": "-",
+      "actor": "LM Studio / AnythingLLM / Kimi / Copilot / Codex / OpenClaw",
+      "platform": "lokal",
+      "bootstrap": "je Tool",
+      "wake": "-",
+      "measured": "NICHT_GEPRUEFT",
+      "local_trace": "~/.lmstudio, ~/.kimi-*, ~/.copilot, ~/.github-copilot-cli, ~/.codex, ~/.openclaw (PRESENT_ONLY); AnythingLLM nicht im Home-Listing"
+    },
+    {
+      "id": "ID10",
+      "actor": "Meta AI (WhatsApp)",
+      "platform": "WhatsApp",
+      "bootstrap": "-",
+      "wake": "-",
+      "measured": "NICHT_VERBUNDEN (kein Connector, keine API im Lauf; Rolle laut Matrix inaktiv)",
+      "local_trace": "-"
+    }
+  ],
+  "rules": [
+    {
+      "name": "_AGBS.md",
+      "version": "v007.3 (FREIGEGEBEN_ID01 2026-12-06; Claude = ID06)",
+      "drive_id": "10TzHQJzmqhCjfi1CLYIQyW4J2kyryFqg",
+      "role": "fuehrende Steuerdatei",
+      "read_at": "Lauf: v007.2 Drive 2026-12-01T16:2xZ; v007.3 Repo-Spiegel governance/current/_AGBS.md 2026-12-07"
+    },
+    {
+      "name": "Manifest",
+      "version": "NEXUS-ROLES-v1.2",
+      "drive_id": "1POfiQCWHDU_7iVMj_A2X3mxNvEjR5Lvn",
+      "role": "Rollenautoritaet",
+      "read_at": "NICHT_GEPRUEFT"
+    },
+    {
+      "name": "Baseline",
+      "version": "v2.2",
+      "drive_id": "1CdwNHr6i8lMG3k8A939kiznLMw8q7J69",
+      "role": "MUST-Regeln",
+      "read_at": "NICHT_GEPRUEFT"
+    },
+    {
+      "name": "file-registry.jsonl",
+      "version": "-",
+      "drive_id": "15m8T5cWbogIup9snzFwiB1g9HqNCoGow",
+      "role": "Register (1 Schreiber)",
+      "read_at": "NICHT_GEPRUEFT"
+    },
+    {
+      "name": "_TROUBLESHOOTING.md",
+      "version": "-",
+      "drive_id": "1OXKmuSPdXTwwy3AfECQR4hRm1iNu_4JR",
+      "role": "Blocker zuerst hier",
+      "read_at": "NICHT_GEPRUEFT"
+    },
+    {
+      "name": "WORK",
+      "version": "-",
+      "drive_id": "1HEcfQaf0JlsMPKXlDOz-z6yrVL72ifgP",
+      "role": "Datei-Bus Auftraege/ACK/Status",
+      "read_at": "2026-12-01T16:2xZ"
+    },
+    {
+      "name": "LLM-HISTORY-LOG",
+      "version": "-",
+      "drive_id": "1uavEf5g_ZisiEMsksrGi_KYzMsx37DWc",
+      "role": "Heartbeats/Watcher-Logs",
+      "read_at": "NICHT_GEPRUEFT"
+    }
+  ],
+  "instructions": {
+    "bootstrap_sentence": "Vor jeder NEXUS-Arbeit zuerst _AGBS.md im WORK-Ordner lesen; Quelle und Version protokollieren; sonst BOOTSTRAP_BLOCKED.",
+    "source": "_AGBS.md v007.2 §2.5",
+    "targets": [
+      {
+        "platform": "Claude",
+        "where": "Einstellungen > Profil-Praeferenzen; Projekte; Skills",
+        "owner": "ID01"
+      },
+      {
+        "platform": "ChatGPT",
+        "where": "Personalisierung > Custom Instructions; Projekte",
+        "owner": "ID01"
+      },
+      {
+        "platform": "Gemini",
+        "where": "Gem-Anweisung bzw. GEMINI.md (CLI)",
+        "owner": "ID01"
+      },
+      {
+        "platform": "Perplexity",
+        "where": "Space-Anweisung",
+        "owner": "ID01"
+      },
+      {
+        "platform": "DeepSeek",
+        "where": "Chat-Upload _AGBS.md (kein Speicher)",
+        "owner": "ID01"
+      },
+      {
+        "platform": "GitHub Copilot / Codex",
+        "where": "AGENTS.md, .github/copilot-instructions.md",
+        "owner": "ID06"
+      },
+      {
+        "platform": "Ollama / LM Studio",
+        "where": "Modelfile SYSTEM bzw. Preset",
+        "owner": "ID06"
+      }
+    ],
+    "deadlines_unverified": [
+      {
+        "item": "Custom GPTs",
+        "date": "2026-12-11",
+        "source": "Skill nexus-system-connectivity-check (Notiz 01.12.2026), Primaerquelle nicht geprueft"
+      },
+      {
+        "item": "Gemini Gems (privat)",
+        "date": "2026-12-17",
+        "source": "Skill nexus-system-connectivity-check (Notiz 01.12.2026), Primaerquelle nicht geprueft"
+      }
+    ]
+  },
+  "connectors": [
+    {
+      "name": "Google Drive",
+      "status": "OK",
+      "detail": "LIST/READ/WRITE; Readback SHA-256 gleich (gdrive:1-D4IZ_SHK4aTIFCoxh9tr4OICPpvKO2m)",
+      "measured_at": "2026-12-01T16:26Z"
+    },
+    {
+      "name": "Gmail",
+      "status": "OK",
+      "detail": "list_labels; Senden nicht getestet (R1)",
+      "measured_at": "2026-12-01T16:28Z"
+    },
+    {
+      "name": "Google Calendar",
+      "status": "OK",
+      "detail": "list_calendars: 2",
+      "measured_at": "2026-12-01T16:28Z"
+    },
+    {
+      "name": "Google Docs/Sheets/Slides",
+      "status": "NICHT_GEPRUEFT",
+      "detail": "Org-Status connected",
+      "measured_at": "-"
+    },
+    {
+      "name": "Microsoft 365",
+      "status": "OK",
+      "detail": "get_me zt-office@zotter-litschauer.at",
+      "measured_at": "2026-12-01T16:28Z"
+    },
+    {
+      "name": "Dropbox",
+      "status": "OK",
+      "detail": "who_am_i",
+      "measured_at": "2026-12-01T16:28Z"
+    },
+    {
+      "name": "Notion",
+      "status": "OK",
+      "detail": "get-self Workspace 'Notion von Julian Zotter'",
+      "measured_at": "2026-12-01T16:28Z"
+    },
+    {
+      "name": "Hugging Face",
+      "status": "OK",
+      "detail": "@ZOTTERCONSULT; OAuth laeuft ab 2026-12-05T22:15Z",
+      "measured_at": "2026-12-04T18:10Z"
+    },
+    {
+      "name": "OpenAlex",
+      "status": "OK",
+      "detail": "get_my_account; Autorprofil nicht beansprucht",
+      "measured_at": "2026-12-01T16:28Z"
+    },
+    {
+      "name": "alphaXiv",
+      "status": "OK",
+      "detail": "list_library 4 Ordner, 0 Paper",
+      "measured_at": "2026-12-01T16:30Z"
+    },
+    {
+      "name": "Wolfram",
+      "status": "OK",
+      "detail": "Abfrage beantwortet; Org-Status meldet needs_reconnect",
+      "measured_at": "2026-12-01T16:30Z"
+    },
+    {
+      "name": "Gamma",
+      "status": "OK",
+      "detail": "get_folders 19",
+      "measured_at": "2026-12-01T16:30Z"
+    },
+    {
+      "name": "Canva",
+      "status": "OK",
+      "detail": "list-brand-kits 0",
+      "measured_at": "2026-12-01T16:30Z"
+    },
+    {
+      "name": "ElevenLabs",
+      "status": "OK",
+      "detail": "free tier",
+      "measured_at": "2026-12-01T16:28Z"
+    },
+    {
+      "name": "LLM SkillHub",
+      "status": "OK",
+      "detail": "list_categories",
+      "measured_at": "2026-12-01T16:30Z"
+    },
+    {
+      "name": "Microsoft Learn",
+      "status": "NICHT_GEPRUEFT",
+      "detail": "authless",
+      "measured_at": "-"
+    },
+    {
+      "name": "WeTransfer",
+      "status": "NICHT_GEPRUEFT",
+      "detail": "nur Sende-Werkzeuge (R1)",
+      "measured_at": "-"
+    },
+    {
+      "name": "PayPal",
+      "status": "RECONNECT",
+      "detail": "needs_reconnect; nicht geprueft (Finanzen)",
+      "measured_at": "2026-12-01T16:27Z"
+    },
+    {
+      "name": "Slack / BigQuery / AngelList",
+      "status": "RECONNECT",
+      "detail": "connect_incomplete",
+      "measured_at": "2026-12-01T16:27Z"
+    },
+    {
+      "name": "MailerLite",
+      "status": "NICHT_VERBUNDEN",
+      "detail": "not_connected",
+      "measured_at": "2026-12-01T16:27Z"
+    },
+    {
+      "name": "Google Tasks / Keep / NotebookLM",
+      "status": "NICHT_VERBUNDEN",
+      "detail": "kein Connector installiert; Registry-Suche ohne Treffer",
+      "measured_at": "2026-12-05T15:31Z"
+    },
+    {
+      "name": "Claude in Chrome",
+      "status": "OK",
+      "detail": "1 Browser, Windows, Ext 1.0.109",
+      "measured_at": "2026-12-04T18:10Z"
+    },
+    {
+      "name": "Bridge Geraet 'jul'",
+      "status": "OK",
+      "detail": "win32; 0 freigegebene Ordner -> keine Shell; 2026-12-04 FAIL (offline)",
+      "measured_at": "2026-12-05T15:29Z"
+    },
+    {
+      "name": "Lokaler MCP nexus-ssot",
+      "status": "OK",
+      "detail": "list_all_ideas: 3",
+      "measured_at": "2026-12-05T15:30Z"
+    },
+    {
+      "name": "Geplante Aufgaben",
+      "status": "OK",
+      "detail": "list_triggers >=7 (Seite 1)",
+      "measured_at": "2026-12-04T18:10Z"
+    },
+    {
+      "name": "GitHub (Session)",
+      "status": "OK",
+      "detail": "list_repos 44; anonymer Clone nexus-platform f6551d5",
+      "measured_at": "2026-12-05T15:31Z"
+    },
+    {
+      "name": "gh CLI (Sandbox)",
+      "status": "FAIL",
+      "detail": "GH_TOKEN ungueltig",
+      "measured_at": "2026-12-04T18:10Z"
+    },
+    {
+      "name": "gcloud (Sandbox)",
+      "status": "FAIL",
+      "detail": "keine Credentials",
+      "measured_at": "2026-12-01T16:27Z"
+    },
+    {
+      "name": "Docker (Sandbox)",
+      "status": "FAIL",
+      "detail": "kein Daemon",
+      "measured_at": "2026-12-04T18:10Z"
+    },
+    {
+      "name": "Canonical Panel (chatgpt.site)",
+      "status": "NICHT_GEPRUEFT",
+      "detail": "owner-private Sites-Gate",
+      "measured_at": "-"
+    }
+  ],
+  "mcp_access_tools": [
+    {
+      "name": "MCP-Gateway (Local Stack) :8766",
+      "tools": "panel_state, nexus_status, work_list, work_read, work_search, naming_check, gate_status, repo_read, local_llm, web_search",
+      "source": "local_stack/nexus_local/mcp_gateway.py",
+      "status": "NICHT_GEPRUEFT"
+    },
+    {
+      "name": "Control Tower :8770",
+      "tools": "GET /api/status /api/panel /api/logs; POST /api/task /api/panel/refresh (Bearer)",
+      "source": "local_stack/nexus_local/control_tower.py",
+      "status": "NICHT_GEPRUEFT"
+    },
+    {
+      "name": "nexus-ssot (lokal, stdio)",
+      "tools": "list_all_ideas, get_idea_by_id, ingest_and_evaluate_idea",
+      "source": "Bridge localMcpServers",
+      "status": "OK"
+    },
+    {
+      "name": "Work-Order-Datenpunkt v2",
+      "tools": "GET/PUT /api/v1/work-orders",
+      "source": "apps/control-panel/workorder-api/README.md",
+      "status": "NICHT_GEPRUEFT"
+    },
+    {
+      "name": "mcp_bridge (nexus_mcp_server.py)",
+      "tools": "siehe Quelle",
+      "source": "mcp_bridge/nexus_mcp_server.py",
+      "status": "NICHT_GEPRUEFT"
+    }
+  ],
+  "scripts": [
+    {
+      "name": "nexus_work_watcher.py",
+      "purpose": "WORK-Datei-Bus ID06<->ID07, ACK-Log",
+      "where": "Drive WORK gdrive:1Me0oesHpQkN_XlmEKqmWz0dWtxwnkZkb",
+      "status": "ENTWURF"
+    },
+    {
+      "name": "build_control_data.py",
+      "purpose": "Generator control-data.json",
+      "where": "tools/",
+      "status": "CI"
+    },
+    {
+      "name": "check_ui_surfaces.py",
+      "purpose": "Gate 1 Anzeige",
+      "where": "tools/",
+      "status": "CI"
+    },
+    {
+      "name": "workorder_push.py",
+      "purpose": "WO-Beleg v2 an Datenpunkt",
+      "where": "tools/",
+      "status": "ENTWURF"
+    },
+    {
+      "name": "Check-ApiKeys.ps1",
+      "purpose": "lokaler Schluessel-Check ohne Wertausgabe",
+      "where": "Drive LLM-LOCAL-SSOT/SCRIPTS",
+      "status": "NICHT_GEPRUEFT"
+    },
+    {
+      "name": "NEXUS_FAST_GATE.ps1 / NEXUS_RELEASE_GATE_v1_2.ps1",
+      "purpose": "lokale Gates",
+      "where": "Drive LLM-LOCAL-SSOT/SCRIPTS",
+      "status": "NICHT_GEPRUEFT"
+    },
+    {
+      "name": "FastMCP NEXUS-MCP-PostgreSQL-SSOT.py",
+      "purpose": "MCP-Server SSOT (PostgreSQL)",
+      "where": "Drive LLM-LOCAL-SSOT/SCRIPTS",
+      "status": "NICHT_GEPRUEFT"
+    }
+  ],
+  "api_keys": [
+    {
+      "ref": "OPENAI_API_KEY",
+      "provider": "OpenAI",
+      "store": "lokal (Windows Credential Manager / .env)",
+      "used_by": "Repo-Code",
+      "rotation": "unbekannt"
+    },
+    {
+      "ref": "GEMINI_API_KEY",
+      "provider": "Google AI Studio",
+      "store": "lokal",
+      "used_by": "Repo-Code",
+      "rotation": "unbekannt"
+    },
+    {
+      "ref": "DEEPSEEK_API_KEY",
+      "provider": "DeepSeek",
+      "store": "lokal",
+      "used_by": "nexus_work_watcher.py --dispatch",
+      "rotation": "unbekannt"
+    },
+    {
+      "ref": "RFEM_API_KEY / RFEM6_API_KEY",
+      "provider": "Dlubal",
+      "store": "lokal",
+      "used_by": "rfem_parametric",
+      "rotation": "unbekannt"
+    },
+    {
+      "ref": "NEXUS_SITES_TOKEN",
+      "provider": "ChatGPT Sites",
+      "store": "lokal",
+      "used_by": "workorder_push.py --send",
+      "rotation": "kein Ablauf (README-Befund)"
+    },
+    {
+      "ref": "GITHUB_TOKEN",
+      "provider": "GitHub",
+      "store": "Actions-Secret / lokal",
+      "used_by": "Workflows",
+      "rotation": "Actions-verwaltet"
+    },
+    {
+      "ref": "GOOGLE_DRIVE_ACCESS_TOKEN",
+      "provider": "Google",
+      "store": "Actions-Secret / lokal",
+      "used_by": "nexus-drive-poll.yml",
+      "rotation": "unbekannt"
+    }
+  ],
+  "schedules": [
+    {
+      "name": "NEXUS ID06 - WORK-Watcher delegierte Auftraege",
+      "cron": "15 * * * * (UTC)",
+      "last_run": "2026-12-04T17:15Z",
+      "state": "aktiv"
+    },
+    {
+      "name": "THON-RFEM Wartungslauf Koordination (ID06)",
+      "cron": "17 8 * * 1-5 (Berlin)",
+      "last_run": "2026-12-04T07:17Z",
+      "state": "aktiv"
+    },
+    {
+      "name": "Seilstatik ID-10 QA-Lauf",
+      "cron": "19 8,16 * * 1-5 (Wien)",
+      "last_run": "2026-12-04T15:19Z",
+      "state": "aktiv"
+    },
+    {
+      "name": "METAWISSEN HOLZBAU - Wochen-Newsletter",
+      "cron": "47 6 * * 1 (Wien)",
+      "last_run": "2026-11-30T12:44Z",
+      "state": "aktiv"
+    },
+    {
+      "name": "Projektstatus (W011 Eibengasse)",
+      "cron": "0 9 2 * * (Berlin)",
+      "last_run": "2026-12-02T08:05Z",
+      "state": "aktiv, Geraet gebunden"
+    },
+    {
+      "name": "NEXUS ID06 - WORK-Handoff-Pickup (WO-NEXUS-CATALOG-01)",
+      "cron": "23 7-21 * * * (Wien)",
+      "last_run": "2026-12-01T20:23Z",
+      "state": "pausiert (abgeloest durch WORK-Watcher)"
+    },
+    {
+      "name": "GitHub nexus-drive-poll",
+      "cron": "7,37 * * * *",
+      "last_run": "NICHT_GEPRUEFT",
+      "state": "Workflow"
+    },
+    {
+      "name": "Windows NEXUS-WORK-WATCHER (schtasks)",
+      "cron": "1x/min",
+      "last_run": "NICHT_GEPRUEFT",
+      "state": "ENTWURF laut Skript"
+    }
+  ],
+  "risks": [
+    {
+      "id": "P1",
+      "name": "Repo oeffentlich",
+      "detail": "julianzotter/nexus-platform ist public; AGBS-Ergaenzung 2026-11-23 nennt es privat",
+      "fix": "ID01: Sichtbarkeit pruefen"
+    },
+    {
+      "id": "P2",
+      "name": "Panel nicht geprueft",
+      "detail": "chatgpt.site owner-privat",
+      "fix": "ID02 START_ACK"
+    },
+    {
+      "id": "P3",
+      "name": "Keine Shell",
+      "detail": "Bridge ohne Ordnerfreigabe",
+      "fix": "Ordner WORK-Sync freigeben"
+    },
+    {
+      "id": "P4",
+      "name": "gh/gcloud ohne Auth",
+      "detail": "Sandbox",
+      "fix": "Repo per add_repo push"
+    },
+    {
+      "id": "P5",
+      "name": "Token ohne Ablauf",
+      "detail": "NEXUS_SITES_TOKEN",
+      "fix": "rotieren, Ablauf setzen"
+    },
+    {
+      "id": "P6",
+      "name": "Fristen offen",
+      "detail": "Custom GPTs / Gems unbelegt",
+      "fix": "Primaerquelle pruefen"
+    }
+  ]
+}
