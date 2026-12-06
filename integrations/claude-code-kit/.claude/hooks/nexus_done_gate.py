@@ -12,17 +12,21 @@ they are deselected, so the hook blocks only on new failures.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path.cwd()
 KNOWN_SHALLOW_FAILS = ("tests/test_data_dashboard.py",)  # need full git history
 KIT_PATHS = (".claude/", "CLAUDE.md", "_ALT/")  # installed kit files are not work to check
 BASELINE = ROOT / ".claude" / "nexus_known_failures.txt"
-# Own temp base: the shared %TEMP%/pytest-of-<user> can be locked by interrupted runs (WinError 5)
-BASETEMP = Path(tempfile.gettempdir()) / "nexus-done-gate"
+# Own temp base: the shared %TEMP%/pytest-of-<user> can be locked by interrupted runs (WinError 5).
+# One new subfolder per run: Windows refuses to empty a folder a leftover test process still holds (WinError 5)
+BASETEMP = Path(tempfile.gettempdir()) / "nexus-done-gate" / f"run-{os.getpid()}-{int(time.time())}"
+BASETEMP.parent.mkdir(parents=True, exist_ok=True)  # pytest creates only the last level
 PYTEST = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--basetemp={BASETEMP}"]
 
 
