@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path.cwd()
 KNOWN_SHALLOW_FAILS = ("tests/test_data_dashboard.py",)  # need full git history
+KIT_PATHS = (".claude/", "CLAUDE.md", "_ALT/")  # installed kit files are not work to check
 
 
 def run(cmd: list[str], timeout: int = 150) -> tuple[int, str]:
@@ -30,7 +31,8 @@ def changed_files() -> list[str]:
     """Tracked changes plus untracked files versus HEAD."""
     _, diff = run(["git", "diff", "--name-only", "HEAD"], 30)
     _, new = run(["git", "ls-files", "--others", "--exclude-standard"], 30)
-    return [f for f in (diff + "\n" + new).splitlines() if f.strip()]
+    files = [f.strip() for f in (diff + "\n" + new).splitlines() if f.strip()]
+    return [f for f in files if not f.startswith(KIT_PATHS)]
 
 
 def checks(files: list[str]) -> list[str]:
