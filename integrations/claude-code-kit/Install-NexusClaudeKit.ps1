@@ -50,7 +50,8 @@ if ($Apply -and $new.Count -ne $old.Count) {
   Backup-File $UserSettings
   if ($user.permissions.PSObject.Properties["deny"]) { $user.permissions.deny = $new }
   else { $user.permissions | Add-Member deny $new }
-  $user | ConvertTo-Json -Depth 20 | Set-Content $UserSettings -Encoding UTF8
+  # UTF-8 without BOM (Windows PowerShell 5.1 -Encoding UTF8 would add a BOM)
+  [IO.File]::WriteAllText($UserSettings, ($user | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
 }
 
 # 3) Receipt (hashes of the activated files)
