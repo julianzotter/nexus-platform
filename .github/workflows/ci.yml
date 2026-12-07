@@ -59,6 +59,9 @@ jobs:
       - name: Artifact registry fail-closed tests
         run: python -m pytest -q tests/test_artifact_registry_gate.py
       - run: python tools/validate_registry.py
+      # Report-only (_AGBS §7): lists WOs without a binary `done:` definition, never fails the build.
+      - name: WO done-field lint (report-only, concept 0272 #2)
+        run: python tools/wo_done_lint.py --json "$RUNNER_TEMP/wo-done-lint.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: UI surface gate (1 Anzeige, 1 Backend, keine undeklarierte Oberfläche)
         run: python tools/check_ui_surfaces.py
       - name: Claude.ai skill snapshot integrity (SHA-256 manifest)
