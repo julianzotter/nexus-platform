@@ -1,0 +1,300 @@
+{
+ "dxf": {
+  "n_tragend_im_umfang": 280,
+  "n_tragend_anbau_ost_ausgeschlossen": 22,
+  "ausgeschlossen_rollen": {
+   "Saeule/Pfosten": 1,
+   "Kehlbohle": 2,
+   "Firstpfette": 1,
+   "Sparren": 18
+  },
+  "mittelpfetten_z_gt_5_5": [
+   {
+    "block": "DA_05_HO_MAUERBANK_2",
+    "qs": "120/180",
+    "L": 10.743,
+    "y": 9.45,
+    "z": 6.13
+   },
+   {
+    "block": "DA_06_HO_MAUERBANK",
+    "qs": "80/140",
+    "L": 5.185,
+    "y": 6.39,
+    "z": 6.84
+   },
+   {
+    "block": "DA_01_HO_MAUERBANK_2",
+    "qs": "120/180",
+    "L": 11.124,
+    "y": 3.38,
+    "z": 6.1
+   },
+   {
+    "block": "DA_02_HO_MAUERBANK",
+    "qs": "80/140",
+    "L": 5.607,
+    "y": 6.31,
+    "z": 6.57
+   }
+  ],
+  "zangen_bretter_z_level": {
+   "5.9": 19,
+   "6.0": 41,
+   "8.6": 18,
+   "8.7": 1,
+   "8.8": 18,
+   "8.9": 1
+  },
+  "stahl_stiele": 13,
+  "stahl_riegel": 9,
+  "stahl_riegel_z_oben_max": 6.32,
+  "firstpfette_im_umfang": [],
+  "firstpfette_ausserhalb": [
+   "DA_03_HO_FIRSTPFETTE"
+  ]
+ },
+ "rf5": {
+  "gruppen": {
+   "T-SW": 6,
+   "T1": 8,
+   "T-W1": 4,
+   "T-W2": 3,
+   "T-M": 3,
+   "T-W": 4,
+   "T-NO": 4,
+   "T-SO": 3,
+   "Mittelpfette Süd (Plan oben)": 1,
+   "Mittelpfette Nord (Plan unten)": 1,
+   "blau Ost": 1,
+   "blau West": 3,
+   "GV1": 1,
+   "GV2": 1,
+   "GV3": 1,
+   "Kopplung": 23,
+   "Sparren": 32,
+   "Kehlbalken": 11,
+   "Firstzange": 10,
+   "Schifter": 8,
+   "Walmschifter": 27,
+   "Grat": 4,
+   "Fußpfette": 4,
+   "Wechsel": 7,
+   "Gaupe": 5,
+   "Gaupensparren": 10,
+   "Gaupe West": 9
+  },
+  "gelenke_je_gruppe": {
+   "T-SW": {
+    "A0/E0": 6
+   },
+   "T1": {
+    "A0/E0": 8
+   },
+   "T-W1": {
+    "A0/E0": 4
+   },
+   "T-W2": {
+    "A0/E0": 3
+   },
+   "T-M": {
+    "A0/E0": 3
+   },
+   "T-W": {
+    "A0/E0": 4
+   },
+   "T-NO": {
+    "A0/E0": 4
+   },
+   "T-SO": {
+    "A0/E0": 3
+   },
+   "Mittelpfette Süd (Plan oben)": {
+    "A0/E0": 1
+   },
+   "Mittelpfette Nord (Plan unten)": {
+    "A0/E0": 1
+   },
+   "blau Ost": {
+    "A0/E0": 1
+   },
+   "blau West": {
+    "A0/E0": 3
+   },
+   "GV1": {
+    "A0/E0": 1
+   },
+   "GV2": {
+    "A0/E0": 1
+   },
+   "GV3": {
+    "A0/E0": 1
+   },
+   "Kopplung": {
+    "A0/E2": 23
+   },
+   "Sparren": {
+    "A0/E0": 6,
+    "A1/E0": 15,
+    "A0/E1": 5,
+    "A1/E1": 6
+   },
+   "Kehlbalken": {
+    "A1/E1": 11
+   },
+   "Firstzange": {
+    "A1/E1": 10
+   },
+   "Schifter": {
+    "A0/E1": 4,
+    "A1/E0": 4
+   },
+   "Walmschifter": {
+    "A0/E1": 9,
+    "A0/E0": 3,
+    "A1/E1": 3,
+    "A1/E0": 12
+   },
+   "Grat": {
+    "A0/E0": 4
+   },
+   "Fußpfette": {
+    "A0/E0": 4
+   },
+   "Wechsel": {
+    "A1/E1": 7
+   },
+   "Gaupe": {
+    "A1/E1": 3,
+    "A0/E0": 2
+   },
+   "Gaupensparren": {
+    "A1/E1": 10
+   },
+   "Gaupe West": {
+    "A0/E0": 4,
+    "A0/E1": 1,
+    "A1/E1": 4
+   }
+  },
+  "sparren_mit_firstgelenk": 10,
+  "kopplungen": [
+   "Mittelpfette Süd (Plan oben) auf T-SW",
+   "Mittelpfette Süd (Plan oben) auf T1",
+   "Mittelpfette Süd (Plan oben) auf T-SO",
+   "Mittelpfette Süd (Plan oben) auf T-SO",
+   "Mittelpfette Süd (Plan oben) auf T-SO",
+   "Mittelpfette Süd (Plan oben) auf T-SO",
+   "Mittelpfette Süd (Plan oben) auf T-SO",
+   "Mittelpfette Süd (Plan oben) auf T-SO",
+   "Mittelpfette Süd (Plan oben) auf T-SO",
+   "Mittelpfette Nord (Plan unten) auf T-W",
+   "Mittelpfette Nord (Plan unten) auf T1",
+   "Mittelpfette Nord (Plan unten) auf T-NO",
+   "GV1 Kopf an Mittelpfette Süd (Plan oben)",
+   "GV2 Kopf an Mittelpfette Nord (Plan unten)",
+   "GV3 Kopf an Mittelpfette Nord (Plan unten)",
+   "blau Ost auf T-M",
+   "blau Ost auf T-SO",
+   "T-W2 Ende an T-SW",
+   "T-M Ende an T-NO",
+   "T-SO Ende an T1",
+   "Walmschifter Ost auf blau Ost",
+   "Walmschifter Ost auf blau Ost",
+   "Grat auf blau Ost"
+  ],
+  "lager": [
+   {
+    "nr": 1,
+    "n_knoten": 16,
+    "freiheitsgrade": [
+     "1",
+     "1",
+     "1",
+     "0",
+     "0",
+     "1"
+    ],
+    "text": "Rahmenfuß"
+   },
+   {
+    "nr": 2,
+    "n_knoten": 3,
+    "freiheitsgrade": [
+     "1",
+     "1",
+     "1",
+     "0",
+     "1",
+     "1"
+    ],
+    "text": "Fuß Gaupenverstärkung auf Mauerbank (Gabellager)"
+   },
+   {
+    "nr": 3,
+    "n_knoten": 2,
+    "freiheitsgrade": [
+     "1",
+     "1",
+     "1",
+     "0",
+     "0",
+     "0"
+    ],
+    "text": "Gaupe West auf Außenwand"
+   },
+   {
+    "nr": 4,
+    "n_knoten": 1,
+    "freiheitsgrade": [
+     "1",
+     "1",
+     "1",
+     "0",
+     "0",
+     "0"
+    ],
+    "text": "Gaupe West Stiel auf Decke"
+   },
+   {
+    "nr": 5,
+    "n_knoten": 3,
+    "freiheitsgrade": [
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1"
+    ],
+    "text": "Vordach-Stummel unter Gaupe West an Außenwand eingespannt (Annahme)"
+   },
+   {
+    "nr": 6,
+    "n_knoten": 55,
+    "freiheitsgrade": [
+     "1",
+     "1",
+     "1",
+     "0",
+     "0",
+     "0"
+    ],
+    "text": "Fußpfette auf Mauerwerk (verankert)"
+   }
+  ]
+ },
+ "schnee_rueckrechnung_LF3": {
+  "n_sparren": 32,
+  "s_grundriss_kN_m2_median": 0.8,
+  "min": 0.796,
+  "max": 0.804
+ },
+ "abgleich": {
+  "n_rf5": 194,
+  "n_zugeordnet": 194,
+  "abstand_median_m": 0.156,
+  "anteil_lt_0_15m": 0.485,
+  "anteil_lt_0_30m": 0.67
+ }
+}

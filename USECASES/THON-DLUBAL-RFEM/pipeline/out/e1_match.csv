@@ -1,0 +1,195 @@
+rf5_nr;rf5_gruppe;rf5_qs;rf5_L;dxf_block;dxf_rolle;dxf_qs;abstand_m
+1;T-SW;HEB 160;3.635;STAT_T-_HO_HEB_160_3;Stahltraeger;HEB 160;0.077
+2;T-SW;HEB 160;0.391;STAT_T-_HO_HEB_160_4;Stahltraeger;HEB 160;0.065
+3;T-SW;HEB 160;0.85;STAT_T-_HO_HEB_160_1;Stahltraeger;HEB 160;0.062
+4;T-SW;HEB 160;0.432;STAT_T-_HO_HEB_160;Stahltraeger;HEB 160;0.06
+5;T-SW;HEB 160;1.721;STAT_T-_HO_HEB_160_2;Stahltraeger;HEB 160;0.065
+6;T-SW;QRO 80x5;2.848;STAT_T-_HO_STATIKELEEMENT;Statikelement;80/80;0.088
+7;T1;HEB 180;0.696;STAT_02_HO_STATIKELEEMENT_;Statikelement;180/180;0.18
+8;T1;HEB 180;2.576;STAT_02_HO_HEB_180;Stahltraeger;HEB 180;0.073
+9;T1;HEB 280;6.257;DA_00_HO_ZANGE_13;Zange/Kehlbalken (Brett);50/160;0.086
+10;T1;HEB 180;1.914;STAT_02_HO_HEB_180_1;Stahltraeger;HEB 180;2.805
+11;T1;QRO 40x4;2.93;DA_15_HO_STAB_2;Stab;80/140;0.162
+12;T1;HEB 100;2.93;STAT_02_HO_FORMROHR;Formrohr;80/80;0.25
+13;T1;QRO 80x5;2.838;STAT_02_HO_FORMROHR_1;Formrohr;80/80;0.25
+14;T1;HEB 180;2.39;STAT_02_HO_STATIKELEEMENT;Statikelement;180/180;0.25
+15;T-W1;HEB 140;1.632;STAT_06_HO_HEB_140_1;Stahltraeger;HEB 140;0.15
+16;T-W1;HEB 120;2.045;STAT_06_HO_HEB_140_2;Stahltraeger;HEB 140;0.037
+17;T-W1;HEB 140;3.033;STAT_06_HO_HEB_140_3;Stahltraeger;HEB 140;0.168
+18;T-W1;HEB 140;1.579;STAT_06_HO_HEB_140;Stahltraeger;HEB 140;0.168
+19;T-W2;HEB 160;1.506;STAT_T-_HO_HEB_160_6;Stahltraeger;HEB 160;0.11
+20;T-W2;HEB 160;3.42;STAT_T-_HO_HEB_160_7;Stahltraeger;HEB 160;0.037
+21;T-W2;HEB 160;1.506;STAT_T-_HO_HEB_160_5;Stahltraeger;HEB 160;0.122
+22;T-M;HEB 140;3.42;STAT_08_HO_HEB_140;Stahltraeger;HEB 140;0.042
+23;T-M;HEB 140;1.698;STAT_08_HO_HEB_140_1;Stahltraeger;HEB 140;0.038
+24;T-M;HEB 140;1.505;STAT_08_HO_HEB_140_2;Stahltraeger;HEB 140;0.039
+25;T-W;HEB 180;0.684;STAT_05_HO_HEB_180_1;Stahltraeger;HEB 180;0.1
+26;T-W;HEB 120;2.077;STAT_05_HO_HEB_180_2;Stahltraeger;HEB 180;0.058
+27;T-W;QRO 80x5;2.839;STAT_05_HO_STATIKELEEMENT;Statikelement;80/80;0.14
+28;T-W;HEB 180;2.398;STAT_05_HO_HEB_180;Stahltraeger;HEB 180;0.139
+29;T-NO;HEB 160;1.773;STAT_04_HO_HEB_160;Stahltraeger;HEB 160;0.102
+30;T-NO;HEB 160;3.909;STAT_04_HO_HEB_160_1;Stahltraeger;HEB 160;0.061
+31;T-NO;QRO 80x5;2.87;STAT_04_HO_STATIKELEEMENT_;Statikelement;80/80;0.118
+32;T-NO;HEB 160;1.452;STAT_04_HO_HEB_160_2;Stahltraeger;HEB 160;0.118
+33;T-SO;HEB 240;5.975;STAT_03_HO_STATIKELEEMENT;Statikelement;240/240;0.036
+34;T-SO;HEB 240;1.354;DA_02_HO_SPARREN_8;Sparren;80/160;0.68
+35;T-SO;HEB 240;1.359;STAT_03_HO_STATIKELEEMENT_;Statikelement;240/240;0.072
+36;Mittelpfette Süd (Plan oben);Rechteck 120/180;10.742;DA_05_HO_MAUERBANK_2;Fusspfette/Mauerbank;120/180;0.084
+37;Mittelpfette Nord (Plan unten);Rechteck 120/180;11.123;DA_01_HO_MAUERBANK_2;Fusspfette/Mauerbank;120/180;0.05
+38;blau Ost;HEA 180;6.237;STAT_09_HO_HEB_200;Stahltraeger;HEB 200;0.058
+39;blau West;HEA 180;4.765;STAT_BL_HO_STATIKELEEMENT;Statikelement;150/350;0.06
+40;blau West;Rechteck 140/140;0.755;DA_00_HO_SÄULE_4;Saeule/Pfosten;80/120;0.148
+41;blau West;Rechteck 140/140;0.94;STAT_BL_HO_STATIKELEEMENT_;Statikelement;140/140;0.083
+42;GV1;Rechteck 120/280;4.129;DA_05_HO_SPARREN_3;Sparren;80/160;0.505
+43;GV2;Rechteck 120/280;4.476;DA_01_HO_SPARREN_23;Sparren;80/160;0.072
+44;GV3;Rechteck 120/280;4.469;DA_01_HO_SPARREN_13;Sparren;80/160;0.209
+45;Kopplung;KOPPLUNG;0.22;STAT_T-_HO_STATIKELEEMENT;Statikelement;80/80;1.43
+46;Kopplung;KOPPLUNG;0.23;STAT_02_HO_FORMROHR;Formrohr;80/80;1.244
+47;Kopplung;KOPPLUNG;0.491;STAT_02_HO_FORMROHR;Formrohr;80/80;1.229
+48;Kopplung;KOPPLUNG;0.491;STAT_02_HO_FORMROHR;Formrohr;80/80;1.498
+49;Kopplung;KOPPLUNG;0.491;STAT_02_HO_FORMROHR;Formrohr;80/80;2.131
+50;Kopplung;KOPPLUNG;0.491;DA_15_HO_STAB_4;Stab;80/140;2.572
+51;Kopplung;KOPPLUNG;0.491;DA_00_HO_SÄULE_9;Saeule/Pfosten;80/120;1.927
+52;Kopplung;KOPPLUNG;0.491;DA_00_HO_SÄULE_9;Saeule/Pfosten;80/120;1.043
+53;Kopplung;KOPPLUNG;0.491;DA_00_HO_SÄULE_9;Saeule/Pfosten;80/120;0.159
+54;Kopplung;KOPPLUNG;0.199;STAT_05_HO_HEB_180;Stahltraeger;HEB 180;0.904
+55;Kopplung;KOPPLUNG;0.2;STAT_02_HO_STATIKELEEMENT;Statikelement;180/180;0.916
+56;Kopplung;KOPPLUNG;0.17;STAT_04_HO_STATIKELEEMENT_;Statikelement;80/80;1.799
+57;Kopplung;KOPPLUNG;0.013;DA_00_HO_ZANGE_36;Zange/Kehlbalken (Brett);50/160;0.331
+58;Kopplung;KOPPLUNG;0.195;DA_00_HO_SÄULE_12;Saeule/Pfosten;80/120;1.453
+59;Kopplung;KOPPLUNG;0.189;STAT_02_HO_STATIKELEEMENT;Statikelement;180/180;1.262
+60;Kopplung;KOPPLUNG;0.19;DA_00_HO_SÄULE_12;Saeule/Pfosten;80/120;0.48
+61;Kopplung;KOPPLUNG;0.63;DA_00_HO_SÄULE_9;Saeule/Pfosten;80/120;0.179
+62;Kopplung;KOPPLUNG;0.119;STAT_T-_HO_HEB_160_7;Stahltraeger;HEB 160;0.034
+63;Kopplung;KOPPLUNG;0.206;DA_01_HO_SPARREN_18;Sparren;80/160;1.36
+64;Kopplung;KOPPLUNG;0.262;STAT_02_HO_FORMROHR;Formrohr;80/80;1.215
+65;Sparren;Rechteck 157/183;9.308;DA_01_HO_SPARREN_2;Sparren;80/160;0.06
+66;Sparren;Rechteck 157/183;9.318;DA_05_HO_SPARREN_25;Sparren;80/160;0.115
+67;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_20;Zange/Kehlbalken (Brett);50/160;0.069
+68;Firstzange;Rechteck 100/200;0.822;DA_00_HO_ZANGE_97;Zange/Kehlbalken (Brett);50/200;0.305
+69;Sparren;Rechteck 157/183;9.308;DA_01_HO_SPARREN_5;Sparren;80/160;0.099
+70;Sparren;Rechteck 157/183;9.318;DA_05_HO_SPARREN_22;Sparren;80/160;0.156
+71;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_11;Zange/Kehlbalken (Brett);50/200;0.069
+72;Firstzange;Rechteck 100/200;0.822;DA_00_HO_ZANGE_61;Zange/Kehlbalken (Brett);50/200;0.27
+73;Sparren;Rechteck 157/183;9.308;DA_01_HO_SPARREN_7;Sparren;80/160;0.108
+74;Sparren;Rechteck 157/183;9.318;DA_05_HO_SPARREN_19;Sparren;80/160;0.147
+75;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_27;Zange/Kehlbalken (Brett);50/200;0.086
+76;Firstzange;Rechteck 100/200;0.822;DA_00_HO_ZANGE_65;Zange/Kehlbalken (Brett);50/200;0.247
+77;Sparren;Rechteck 157/183;7.475;DA_01_HO_SPARREN_10;Sparren;80/160;0.074
+78;Sparren;Rechteck 157/183;4.326;DA_05_HO_SPARREN_15;Sparren;80/160;0.127
+79;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_29;Zange/Kehlbalken (Brett);50/200;0.744
+80;Sparren;Rechteck 157/183;9.308;DA_01_HO_SPARREN_11;Sparren;80/160;0.093
+81;Sparren;Rechteck 157/183;4.718;DA_05_HO_SPARREN_12;Sparren;80/160;0.137
+82;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_23;Zange/Kehlbalken (Brett);50/200;0.085
+83;Firstzange;Rechteck 100/200;0.822;DA_00_HO_ZANGE_73;Zange/Kehlbalken (Brett);50/200;0.248
+84;Sparren;Rechteck 157/183;9.308;DA_01_HO_SPARREN_12;Sparren;80/160;0.087
+85;Sparren;Rechteck 157/183;4.718;DA_05_HO_SPARREN_10;Sparren;80/160;0.161
+86;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_6;Zange/Kehlbalken (Brett);50/200;0.071
+87;Firstzange;Rechteck 100/200;0.822;DA_00_HO_ZANGE_75;Zange/Kehlbalken (Brett);50/200;0.238
+88;Sparren;Rechteck 157/183;9.308;DA_01_HO_SPARREN_13;Sparren;80/160;0.119
+89;Sparren;Rechteck 157/183;4.718;DA_05_HO_SPARREN_8;Sparren;80/160;0.177
+90;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_14;Zange/Kehlbalken (Brett);50/200;0.093
+91;Firstzange;Rechteck 100/200;0.822;DA_00_HO_ZANGE_79;Zange/Kehlbalken (Brett);50/200;0.227
+92;Sparren;Rechteck 157/183;4.727;DA_01_HO_SPARREN_15;Sparren;80/160;0.098
+93;Sparren;Rechteck 157/183;4.718;DA_05_HO_SPARREN_6;Sparren;80/160;0.156
+94;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_18;Zange/Kehlbalken (Brett);50/160;0.076
+95;Firstzange;Rechteck 100/200;0.822;DA_00_HO_ZANGE_87;Zange/Kehlbalken (Brett);50/200;0.221
+96;Sparren;Rechteck 157/183;4.727;DA_01_HO_SPARREN_18;Sparren;80/160;0.081
+97;Sparren;Rechteck 157/183;4.718;DA_05_HO_SPARREN_4;Sparren;80/160;0.132
+98;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_33;Zange/Kehlbalken (Brett);50/200;0.068
+99;Firstzange;Rechteck 100/200;0.822;DA_00_HO_ZANGE_83;Zange/Kehlbalken (Brett);50/200;0.23
+100;Sparren;Rechteck 157/183;4.727;DA_01_HO_SPARREN_20;Sparren;80/160;0.094
+101;Sparren;Rechteck 157/183;9.318;DA_05_HO_SPARREN_3;Sparren;80/160;0.111
+102;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_35;Zange/Kehlbalken (Brett);50/160;0.036
+103;Firstzange;Rechteck 100/200;0.822;DA_00_HO_ZANGE_91;Zange/Kehlbalken (Brett);50/200;0.244
+104;Sparren;Rechteck 157/183;4.727;DA_01_HO_SPARREN_22;Sparren;80/160;0.092
+105;Sparren;Rechteck 157/183;9.318;DA_05_HO_SPARREN_2;Sparren;80/160;0.118
+106;Kehlbalken;Rechteck 100/200;6.44;DA_00_HO_ZANGE_48;Zange/Kehlbalken (Brett);50/160;0.035
+107;Firstzange;Rechteck 100/200;0.822;DA_00_HO_ZANGE_95;Zange/Kehlbalken (Brett);50/200;0.251
+108;Schifter;Rechteck 80/160;2.561;DA_01_HO_SPARREN;Sparren;80/160;0.085
+109;Schifter;Rechteck 80/160;6.617;DA_01_HO_SPARREN_1;Sparren;80/160;0.073
+110;Schifter;Rechteck 80/160;6.802;DA_01_HO_SPARREN_23;Sparren;80/160;0.072
+111;Schifter;Rechteck 80/160;2.415;DA_01_HO_SPARREN_24;Sparren;80/160;0.087
+112;Schifter;Rechteck 80/160;2.336;DA_05_HO_SPARREN_27;Sparren;80/160;0.11
+113;Schifter;Rechteck 80/160;6.485;DA_05_HO_SPARREN_26;Sparren;80/160;0.103
+114;Schifter;Rechteck 80/160;6.641;DA_05_HO_SPARREN_1;Sparren;80/160;0.105
+115;Schifter;Rechteck 80/160;2.536;DA_05_HO_SPARREN;Sparren;80/160;0.112
+116;Walmschifter;Rechteck 80/160;3.151;DA_06_HO_SPARREN_14;Sparren;80/160;0.741
+117;Walmschifter;Rechteck 80/160;3.941;DA_06_HO_SPARREN_13;Sparren;80/160;0.663
+118;Walmschifter;Rechteck 80/160;4.787;DA_06_HO_SPARREN_12;Sparren;80/160;0.605
+119;Walmschifter;Rechteck 80/160;5.605;DA_06_HO_SPARREN_11;Sparren;80/160;0.55
+120;Walmschifter;Rechteck 80/160;6.515;DA_06_HO_SPARREN_10;Sparren;80/160;0.481
+121;Walmschifter;Rechteck 80/160;2.138;DA_06_HO_SPARREN_9;Sparren;80/160;0.794
+122;Walmschifter;Rechteck 80/160;3.503;DA_06_HO_SPARREN_8;Sparren;80/160;0.273
+123;Walmschifter;Rechteck 80/160;2.138;DA_06_HO_SPARREN_7;Sparren;80/160;0.794
+124;Walmschifter;Rechteck 80/160;3.497;DA_06_HO_SPARREN_6;Sparren;80/160;0.273
+125;Walmschifter;Rechteck 80/160;2.138;DA_06_HO_SPARREN_5;Sparren;80/160;0.795
+126;Walmschifter;Rechteck 80/160;2.659;DA_06_HO_SPARREN_4;Sparren;80/160;0.324
+127;Walmschifter;Rechteck 80/160;5.613;DA_06_HO_SPARREN_3;Sparren;80/160;0.55
+128;Walmschifter;Rechteck 80/160;4.769;DA_06_HO_SPARREN_2;Sparren;80/160;0.63
+129;Walmschifter;Rechteck 80/160;3.862;DA_06_HO_SPARREN_1;Sparren;80/160;0.693
+130;Walmschifter;Rechteck 80/160;3.124;DA_06_HO_SPARREN;Sparren;80/160;0.744
+131;Walmschifter;Rechteck 80/160;3.214;DA_02_HO_SPARREN;Sparren;80/160;0.848
+132;Walmschifter;Rechteck 80/160;3.925;DA_02_HO_SPARREN_1;Sparren;80/160;0.801
+133;Walmschifter;Rechteck 80/160;4.765;DA_02_HO_SPARREN_2;Sparren;80/160;0.745
+134;Walmschifter;Rechteck 80/160;5.678;DA_02_HO_SPARREN_3;Sparren;80/160;0.684
+135;Walmschifter;Rechteck 80/160;6.65;DA_02_HO_SPARREN_4;Sparren;80/160;0.602
+136;Walmschifter;Rechteck 80/160;7.381;DA_02_HO_SPARREN_5;Sparren;80/160;0.692
+137;Walmschifter;Rechteck 80/160;7.337;DA_02_HO_SPARREN_6;Sparren;80/160;0.975
+138;Walmschifter;Rechteck 80/160;6.405;DA_02_HO_SPARREN_7;Sparren;80/160;1.271
+139;Walmschifter;Rechteck 80/160;5.782;DA_02_HO_SPARREN_7;Sparren;80/160;1.575
+140;Walmschifter;Rechteck 80/160;4.846;DA_02_HO_SPARREN_8;Sparren;80/160;2.151
+141;Walmschifter;Rechteck 80/160;3.946;DA_02_HO_SPARREN_8;Sparren;80/160;2.922
+142;Walmschifter;Rechteck 80/160;3.213;DA_02_HO_SPARREN_8;Sparren;80/160;3.621
+143;Grat;Rechteck 80/200;9.624;DA_00_HO_GRATSPARREN;Gratsparren;91/217;0.253
+144;Grat;Rechteck 80/200;9.59;DA_00_HO_GRATSPARREN_1;Gratsparren;85/234;0.287
+145;Grat;Rechteck 80/200;9.592;DA_00_HO_GRATSPARREN_2;Gratsparren;84/223;0.376
+146;Grat;Rechteck 80/200;9.559;DA_00_HO_GRATSPARREN_3;Gratsparren;87/210;0.366
+147;Fußpfette;Rechteck 140/140;13.06;DA_01_HO_MAUERBANK_1;Fusspfette/Mauerbank;140/140;0.533
+148;Fußpfette;Rechteck 120/110;13.06;DA_05_HO_MAUERBANK_1;Fusspfette/Mauerbank;120/110;0.508
+149;Fußpfette;Rechteck 120/120;12.5;DA_06_HO_MAUERBANK_1;Fusspfette/Mauerbank;120/120;2.541
+150;Fußpfette;Rechteck 120/120;12.5;DA_02_HO_MAUERBANK_1;Fusspfette/Mauerbank;120/120;2.156
+151;Wechsel;Rechteck 120/160;1.72;DA_01_HO_MAUERBANK_2;Fusspfette/Mauerbank;120/180;2.15
+152;Wechsel;Rechteck 120/160;1.72;STAT_T-_HO_HEB_160_7;Stahltraeger;HEB 160;3.133
+153;Wechsel;Rechteck 120/160;4.36;DA_01_HO_MAUERBANK_2;Fusspfette/Mauerbank;120/180;0.754
+154;Wechsel;Rechteck 120/160;4.36;DA_01_HO_MAUERBANK_1;Fusspfette/Mauerbank;140/140;1.373
+155;Wechsel;Rechteck 120/160;6.27;DA_05_HO_MAUERBANK_2;Fusspfette/Mauerbank;120/180;0.69
+156;Wechsel;Rechteck 120/160;6.27;DA_05_HO_MAUERBANK_1;Fusspfette/Mauerbank;120/110;1.008
+157;Sparren;Rechteck 80/160;2.48;DA_01_HO_SPARREN_16;Sparren;80/160;0.092
+158;Sparren;Rechteck 80/160;2.48;DA_01_HO_SPARREN_17;Sparren;80/160;0.092
+159;Sparren;Rechteck 80/160;2.48;DA_01_HO_SPARREN_19;Sparren;80/160;0.092
+160;Sparren;Rechteck 80/160;2.48;DA_01_HO_SPARREN_21;Sparren;80/160;0.092
+161;Sparren;Rechteck 80/160;2.115;DA_05_HO_SPARREN_16;Sparren;80/160;0.14
+162;Sparren;Rechteck 80/160;2.115;DA_05_HO_SPARREN_13;Sparren;80/160;0.135
+163;Sparren;Rechteck 80/160;2.115;DA_05_HO_SPARREN_11;Sparren;80/160;0.14
+164;Sparren;Rechteck 80/160;2.115;DA_05_HO_SPARREN_9;Sparren;80/160;0.136
+165;Sparren;Rechteck 80/160;2.115;DA_05_HO_SPARREN_7;Sparren;80/160;0.136
+166;Sparren;Rechteck 80/160;2.115;DA_05_HO_SPARREN_5;Sparren;80/160;0.135
+167;Gaupe;Rechteck 120/120;1.534;DA_12_HO_STAB_5;Stab;80/140;0.327
+168;Gaupe;Rechteck 120/120;1.528;DA_12_HO_STAB_6;Stab;80/140;0.234
+169;Gaupe;Rechteck 120/120;1.805;DA_15_HO_STAB_5;Stab;80/140;0.065
+170;Gaupe;Rechteck 120/160;4.26;DA_12_HO_STAB;Stab;140/220;0.124
+171;Gaupe;Rechteck 120/160;5.545;DA_15_HO_STAB;Stab;140/160;0.046
+172;Gaupensparren;Rechteck 80/160;3.573;DA_09_HO_SPARREN;Sparren;80/180;0.107
+173;Gaupensparren;Rechteck 80/160;3.573;DA_09_HO_SPARREN_1;Sparren;80/180;0.079
+174;Gaupensparren;Rechteck 80/160;3.573;DA_09_HO_SPARREN_2;Sparren;80/180;0.132
+175;Gaupensparren;Rechteck 80/160;3.573;DA_09_HO_SPARREN_3;Sparren;80/180;0.077
+176;Gaupensparren;Rechteck 80/160;4.059;DA_08_HO_SPARREN_5;Sparren;80/180;0.123
+177;Gaupensparren;Rechteck 80/160;4.059;DA_08_HO_SPARREN_4;Sparren;80/180;0.163
+178;Gaupensparren;Rechteck 80/160;4.059;DA_08_HO_SPARREN_3;Sparren;80/180;0.162
+179;Gaupensparren;Rechteck 80/160;4.059;DA_08_HO_SPARREN_2;Sparren;80/180;0.207
+180;Gaupensparren;Rechteck 80/160;4.059;DA_08_HO_SPARREN_1;Sparren;80/180;0.184
+181;Gaupensparren;Rechteck 80/160;4.059;DA_08_HO_SPARREN;Sparren;80/180;0.156
+182;Wechsel;Rechteck 120/160;3.983;DA_18_HO_STAB_6;Stab;140/80;0.757
+183;Gaupe West;Rechteck 120/120;1.67;DA_18_HO_STAB_1;Stab;80/140;0.06
+184;Gaupe West;Rechteck 120/120;1.67;DA_18_HO_STAB_5;Stab;80/140;0.05
+185;Gaupe West;Rechteck 140/160;3.62;DA_18_HO_STAB;Stab;140/160;0.128
+186;Gaupe West;Rechteck 120/120;2.85;DA_00_HO_SÄULE_4;Saeule/Pfosten;80/120;0.824
+187;Gaupe West;Rechteck 120/160;3.541;DA_00_HO_ZANGE_4;Zange/Kehlbalken (Brett);50/160;0.204
+188;Gaupe West;Rechteck 80/200;1.424;DA_00_HO_ZANGE_40;Zange/Kehlbalken;80/200;0.085
+189;Gaupe West;Rechteck 80/200;1.424;DA_00_HO_ZANGE_37;Zange/Kehlbalken;80/200;0.097
+190;Gaupe West;Rechteck 80/200;1.424;DA_00_HO_ZANGE_38;Zange/Kehlbalken;80/200;0.097
+191;Gaupe West;Rechteck 80/200;1.424;DA_00_HO_ZANGE_39;Zange/Kehlbalken;80/200;0.074
+192;Kopplung;KOPPLUNG;0.164;DA_00_HO_SÄULE_12;Saeule/Pfosten;80/120;0.913
+193;Kopplung;KOPPLUNG;0.164;DA_00_HO_SÄULE_12;Saeule/Pfosten;80/120;0.246
+194;Kopplung;KOPPLUNG;0.164;DA_00_HO_SÄULE_12;Saeule/Pfosten;80/120;1.05
