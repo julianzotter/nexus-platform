@@ -221,8 +221,9 @@ def all_checks(drive_root: Path) -> list[tuple[str, str, Callable[[], Result]]]:
 
 def write(report: dict, out: Path) -> str:
     text = json.dumps(report, ensure_ascii=False, indent=2, default=str)
-    out.write_text(text, encoding="utf-8")
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    data = text.encode("utf-8")
+    out.write_bytes(data)  # exact bytes: write_text would turn \n into \r\n on Windows and break the .sha256 sidecar
+    return hashlib.sha256(data).hexdigest()
 
 
 def summary_md(report: dict) -> str:
