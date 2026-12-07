@@ -4,10 +4,11 @@ problems: "Drive<->GitHub sync BLOCKED: OAUTH_HTTP_400_INVALID_GRANT (runs 47775
 open_questions: "Is the Google OAuth consent screen in publishing status 'Testing' (7-day refresh-token lifetime)?"
 result: "ID06 SELF_EVAL submitted: TEILINTEGRIERT; new P0 blocker for WORK delivery"
 name: SELF-EVAL_ID06_H2_OAUTH-INVALID-GRANT
-version: v1.0
+version: v1.1
 timestamp: 2026-12-07T19:50+01:00
 author: ID06 (Claude, claude.ai cloud session, Claude Code)
-ledger_nr: "0282"
+ledger_nr: "0283"
+renumbered_from: "0282 (collision with parallel ID06 session, PR #223 allocated 0282 at 18:51:55Z; this report renumbered, content unchanged otherwise)"
 in_reply_to: "WO-20261126-ID03-LLM-SELF-EVAL/ID06; START_ACK ID06-20261206-CC-KIT (#145, 2026-12-06T13:46Z)"
 run_id: ID06-20261207-H2-SELFEVAL
 registration_status: REGISTRATION_PENDING
@@ -61,3 +62,4 @@ WORK copy and repo mirror carry the same bytes. A file cannot contain its own ha
 - Plan 0278 status: D1-D4 done (0279), activation of v007.3 confirmed here, H2 done with this report. Next: H1 labels/owner lines, H3 (#191 B1, needs WORK access → blocked by OAuth only for Actions, not for connector reads), H5.
 
 LOG: 2026-12-07 19:50 ID06 v1.0.
+LOG: 2026-12-07 20:05 ID06 v1.1 ledger number 0282 → 0283 (duplicate allocation by two parallel ID06 sessions; PR #223 keeps 0282). Bytes of v1.0: sha256 e12dc132…2f3db (WORK readback was identical).
