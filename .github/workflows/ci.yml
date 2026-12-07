@@ -45,7 +45,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: python -m pip install jsonschema pytest
+      - run: python -m pip install jsonschema pytest pyyaml
       - run: python -m pytest -q tests
       - name: Report naming gate (YY_MM_DD_HHMM_ID##_THEMA_###, files added in this PR)
         if: github.event_name == 'pull_request'
