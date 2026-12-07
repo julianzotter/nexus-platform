@@ -2,8 +2,10 @@ import json, pytest
 from nexus_orch.core import Orchestrator, load_config, write_lesson, search_lessons, ROOT
 from nexus_orch.providers import MockProvider, ProviderError
 
-def mk(tmp_path, **over):
+def mk(tmp_path, privacy_mode="enforce", **over):
+    """Default 'enforce': Release-Verhalten bleibt getestet; dev_open separat (ID01 2026-12-07)."""
     cfg = load_config()
+    cfg["privacy"]["mode"] = privacy_mode
     prov = {n: MockProvider(n, answer=f"A-{n}") for n in cfg["providers"]}
     prov.update(over)
     return Orchestrator(cfg, prov, root=tmp_path)
@@ -154,3 +156,25 @@ def test_o01_audit_gitignored():
     import subprocess
     r = subprocess.run(["git", "check-ignore", "-q", "orchestrator/COMMUNICATION/audit/x.jsonl"], cwd=ROOT.parent)
     assert r.returncode == 0
+
+
+# --- ID01 2026-12-07: Privacy dev_open bis Release nach Beta ---
+def test_config_dev_open_until_release():
+    cfg = load_config()
+    assert cfg["privacy"]["mode"] == "dev_open" and cfg["providers"]["local"]["model"] == "nexus-q35-9b-16k"
+
+def test_dev_open_marker_not_rerouted_but_audited(tmp_path):
+    r = mk(tmp_path, privacy_mode="dev_open").run("research", "VERTRAULICH Statik")
+    assert r["route"] == "research" and r["provider"] == "perplexity"
+    assert r["privacy_mode"] == "dev_open" and r["privacy_marker_hit"] is True
+    rec = json.loads(next((tmp_path / "COMMUNICATION/audit").glob("*_audit.jsonl")).read_text().splitlines()[-1])
+    assert rec["privacy_marker_hit"] is True and rec["privacy_mode"] == "dev_open"
+
+def test_env_enforce_overrides_dev_open(tmp_path, monkeypatch):
+    monkeypatch.setenv("NEXUS_PRIVACY_MODE", "enforce")
+    assert mk(tmp_path, privacy_mode="dev_open").run("research", "VERTRAULICH x")["provider"] == "local"
+
+def test_invalid_privacy_mode(tmp_path, monkeypatch):
+    monkeypatch.setenv("NEXUS_PRIVACY_MODE", "off")
+    with pytest.raises(ValueError):
+        mk(tmp_path).run("research", "Q")

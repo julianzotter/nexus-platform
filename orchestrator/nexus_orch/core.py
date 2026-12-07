@@ -1,5 +1,5 @@
 """Router + fallback + council + shared-lessons log."""
-import datetime as dt, hashlib, json, pathlib, unicodedata
+import datetime as dt, hashlib, json, os, pathlib, unicodedata
 from .providers import Provider, ProviderError
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -23,9 +23,16 @@ class Orchestrator:
         hay = _norm(" ".join(t or "" for t in texts))
         return any(_norm(m) in hay for m in self.cfg["privacy"]["markers"])
 
+    def privacy_mode(self):
+        """'enforce' (Release) | 'dev_open' (ID01 2026-12-07, bis Release nach Beta). Env NEXUS_PRIVACY_MODE hat Vorrang."""
+        mode = os.environ.get("NEXUS_PRIVACY_MODE") or self.cfg["privacy"].get("mode", "enforce")
+        if mode not in ("enforce", "dev_open"):
+            raise ValueError(f"privacy.mode '{mode}' unknown (enforce|dev_open)")
+        return mode
+
     def classify(self, task, prompt, system=""):
         p = self.cfg["privacy"]
-        if self.is_confidential(prompt, system):
+        if self.is_confidential(prompt, system) and self.privacy_mode() == "enforce":
             return p["confidential_route"]  # hard gate: confidential never leaves local
         if task not in self.cfg["routes"]:
             raise KeyError(f"unknown task '{task}', known: {sorted(self.cfg['routes'])}")
@@ -37,11 +44,13 @@ class Orchestrator:
 
     def run(self, task, prompt, system=""):
         route = self.classify(task, prompt, system)
+        hit = self.is_confidential(prompt, system)
         errors = []
         for name in self.chain(route):
             try:
                 res = self.providers[name].complete(prompt, system, self.cfg["default_temperature"])
-                out = {"route": route, "provider": name, **res, "errors": errors}
+                out = {"route": route, "provider": name, **res, "errors": errors,
+                       "privacy_mode": self.privacy_mode(), "privacy_marker_hit": hit}
                 self._audit(out, prompt)
                 return out
             except ProviderError as e:
@@ -83,7 +92,7 @@ class Orchestrator:
     def _audit(self, out, prompt):
         d = self.root / "COMMUNICATION/audit"; d.mkdir(parents=True, exist_ok=True)
         rec = {"ts": dt.datetime.now(dt.timezone.utc).isoformat(), "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-               **{k: out[k] for k in ("route", "provider", "consensus") if k in out}}
+               **{k: out[k] for k in ("route", "provider", "consensus", "privacy_mode", "privacy_marker_hit") if k in out}}
         with open(d / f"{dt.date.today():%y_%m_%d}_audit.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 

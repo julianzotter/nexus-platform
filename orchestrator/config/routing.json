@@ -30,7 +30,7 @@
     "local": {
       "kind": "ollama",
       "base_url": "http://localhost:11434",
-      "model": "qwen2.5:7b",
+      "model": "nexus-q35-9b-16k",
       "env_key": null,
       "num_ctx": 16384
     },
@@ -130,6 +130,8 @@
     }
   },
   "privacy": {
+    "mode": "dev_open",
+    "mode_decision": "ID01 2026-12-07: Privacy-Route bis Release nach Beta nicht noetig; Inhalte fuer Collaborators frei zum Peer-Review/Test. Vor Release auf enforce stellen (oder NEXUS_PRIVACY_MODE=enforce).",
     "confidential_route": "private",
     "markers": [
       "VERTRAULICH",

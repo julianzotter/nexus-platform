@@ -121,6 +121,13 @@ Actions und Auth werden nicht übernommen.
 Echte Bidirektionalität auf demselben Ordner, Schreib-Tools über MCP, Web-Fetch, Tunnel nach außen,
 automatisches `git push` von WORK und automatische Skill-Aktivierung. Begründung: Review G01–G06.
 
+## Systemcheck (nur lesend, jedes Gerät)
+
+`Test-NexusSystem.cmd [DEV-ID]` (Doppelklick) bzw. `Test-NexusSystem.ps1 -Device DEV-LEGION-LT [-DeepLocal] [-PublishToDrive]`.
+Kern `nexus_syscheck.py` (stdlib): System/Disk, Ollama-Env (Soll-Ist), GPU, Ollama-Modelle + CPU-Offload, Ports 11434/3001/8766/8770,
+AnythingLLM, MCP-Gateway (healthz + 401 ohne Token), Control Tower, Drive G:/OneDrive/Runtime (+ SHA-256 `_AGBS.md`, `Folder.md`),
+Werkzeuge, Aufgabe `NEXUS-LocalStack`. Secrets nur `SET/NOT_SET`. Report: `%LOCALAPPDATA%\NEXUS\local\reports\syscheck_*.json|.md|.sha256`.
+
 ## Hardware-Abnahme
 
 Einmalig `local_stack/windows/Test-NexusHardware.ps1` ausfuehren; Ergebnisse in `local_stack/MEASUREMENTS.md`.

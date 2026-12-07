@@ -1,0 +1,3 @@
+{"q": "Welche API greift auf den Modellbereich einer DXF-Zeichnung zu?", "expected_source_id": "EZDXF-DRAWING"}
+{"q": "Wo ist die Basiseinheit der Zeichnung dokumentiert?", "expected_source_id": "EZDXF-DRAWING"}
+{"q": "Wer ist Auftraggeber der Pruefzeichnung?", "expected_source_id": null}
