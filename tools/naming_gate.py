@@ -2,7 +2,7 @@
 """CI gate for the report file rule YY_MM_DD_HHMM_ID##_THEMA_### (_AGBS.md, AGENTS.md item 4).
 
 Reuses name_check() from local_stack/nexus_local/naming.py and adds a role-ID check against
-registry/roles/role_capability_matrix.json (NEXUS-ROLES-v1.2; ID93 and unknown IDs fail).
+registry/roles/role_capability_matrix.json (NEXUS-ROLES-v1.3: ACTIVE or OPTIONAL).
 
 Usage:
   python tools/naming_gate.py --base origin/main        # gate: files added/renamed since base
@@ -39,7 +39,7 @@ def _naming():
 
 def valid_ids() -> set[str]:
     data = json.loads(MATRIX.read_text(encoding="utf-8"))
-    return {r["id"] for r in data["roles"] if r["status"] != "INACTIVE"}
+    return {r["id"] for r in data["roles"] if r["status"] in {"ACTIVE", "OPTIONAL"}}
 
 
 def is_candidate(path: str) -> bool:
@@ -59,7 +59,7 @@ def judge(path: str, ids: set[str], check=None) -> tuple[str, str]:
     verdict, reason = check(name)
     m = re.match(r"^\d\d_\d\d_\d\d_\d{4}_(ID\d\d)_", name)
     if m and m.group(1) not in ids and verdict in PASS | OPEN:
-        return "Verstoss", f"Rollen-ID {m.group(1)} nicht in NEXUS-ROLES-v1.2 (aktiv)"
+        return "Verstoss", f"Rollen-ID {m.group(1)} nicht aktiv oder optional im Rollenregister"
     return verdict, reason
 
 

@@ -44,6 +44,8 @@ WORKFLOWS = Path("orchestrator/registry/workflow-registry.json")
 LEDGER = Path("governance/work-snapshot/00_ID_LEDGER.csv")
 SNAPSHOT = Path("reports/monitor/nexus.snapshot.json")
 SURFACES = Path("registry/ui-surfaces.json")
+CONTROL = Path("registry/control-plane.json")  # #control view: settings/access register (refs only, no secrets)
+SECRET_VALUE = re.compile(r"(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|xox[bp]-[A-Za-z0-9-]{10,})")
 REPORT_DIRS = (Path("reports"), Path("WORK/REPORTS"))
 # Rule YY_MM_DD_HHMM_ID##_THEMA_### (governance/current/_AGBS.md, AGENTS.md item 4); ### from the ID ledger.
 REPORT_NAME = re.compile(r"^(\d\d)_(\d\d)_(\d\d)_(\d{4})_(ID\d\d)_(.+?)_(\d{3,4}|LEDGER-PENDING|UNREGISTERED)\.[a-z0-9]+$")
@@ -140,6 +142,17 @@ def build_surfaces(registry: dict[str, Any]) -> dict[str, Any]:
             "byRole": dict(sorted(Counter(i[1] for i in items).items())), "items": items}
 
 
+def build_control_plane(path: Path) -> dict[str, Any]:
+    """Settings/access register for the #control view; fail closed on anything that looks like a secret value."""
+    text = path.read_text(encoding="utf-8")
+    if SECRET_VALUE.search(text):
+        raise ValueError(f"{path.name}: secret-like value found; register holds references only")
+    reg = json.loads(text)
+    keys = ("version", "status", "as_of", "author", "run_id", "rule", "agents", "rules", "instructions",
+            "connectors", "mcp_access_tools", "scripts", "api_keys", "schedules", "risks")
+    return {k: reg[k] for k in keys if k in reg}
+
+
 def git_out(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), "-c", "core.quotepath=off", *args], check=True,
                           capture_output=True, text=True, encoding="utf-8").stdout
@@ -188,6 +201,7 @@ def build(root: Path, commit: str, snapshot: Path) -> dict[str, Any]:
         raise ValueError("source commit must be 40 hex")
     data = json.loads((root / BASE).read_text(encoding="utf-8"))
     inputs = [BASE, ROLES, WORKFLOWS, LEDGER, SURFACES] + ([snapshot] if (root / snapshot).exists() else [])
+    inputs += [CONTROL] if (root / CONTROL).exists() else []
     data["schemaVersion"] = SCHEMA_VERSION
     data["asOf"] = commit_time(root, commit)
     data["roles"] = build_roles(json.loads((root / ROLES).read_text(encoding="utf-8")))
@@ -200,6 +214,8 @@ def build(root: Path, commit: str, snapshot: Path) -> dict[str, Any]:
         "repoStats": build_repo_stats(root, commit),
         "surfaces": build_surfaces(json.loads((root / SURFACES).read_text(encoding="utf-8"))),
         "monitor": build_monitor(root / snapshot, commit)}
+    if (root / CONTROL).exists():
+        data["nexus"]["controlPlane"] = build_control_plane(root / CONTROL)
     schema = json.loads((root / SCHEMA).read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator(schema).validate(data)
     return data

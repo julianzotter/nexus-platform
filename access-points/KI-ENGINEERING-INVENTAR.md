@@ -85,3 +85,12 @@ Keine geplante Ausführung als erfolgreiche Durchführung melden. Kein Produktio
 - CI, Monitor und WORK-Delivery am geprüften Commit erfolgreich. Poll mit Checkpoint erfolgreich. Frühere OAuth-/dlubal-Fehler nicht als aktuell fortschreiben; ACK, Review, Human Acceptance und aktueller konsistenter AnythingSearch-Snapshot bleiben offen.
 - USECASES-Tree ist ein fehlerhafter 50-Byte-Export. Source Atlas und Mount-Scanner benötigen Abgleich. Historische Prototyppfade wurden teilweise archiviert: [UI-Surface-Vertrag](../registry/ui-surfaces.json) und [Panel-Einstieg](../apps/control-panel/README.md) nutzen.
 - Rollenstand v1.2: dieser Lauf ID03. Kein kanonisches Register verändert, kein Deployment; neue Reportregistrierung pending.
+
+
+## Delta-Erhebung 07.12.2026
+
+- [Bereinigter Review-Bericht](../docs/infrastructure-status/2026-12-07/DELTA_STATUS.md) und [Laufbelege](../docs/infrastructure-status/2026-12-07/DELTA_EVIDENCE.json). Voller Quellenbericht und Detail-IDs bleiben im autorisierten WORK.
+- Gleicher Dokumentfilter: 216 Kandidaten, 62 zusätzliche IDs, 0 fehlende Vor-IDs; Masterlisten 86; breiter Ordnerfilter 609. Keine Globalinventur.
+- Aktuelle CI/Poll/Monitor/Delivery erfolgreich belegt; Consumer-ACK/Review/Abnahme getrennt offen. DB-Snapshot weiter BLOCKED_NOT_FOUND_IN_SCOPE; kein SQLite-Zugriff.
+- Neue kleine Dokumentationsliste ist kein Gesamtindex. Surfaces-Bericht ist partiell paginiert; Gemini-HTML/CDN und Reviewbehauptung benötigen Versions-/Hashabgleich. [Panel-Roadmap](../apps/control-panel/wrappers/ROADMAP_REVIEW_v3.2.0.md) wiederverwenden.
+- AGB-Inhalt v007.3 gelesen, ID03 als tatsächliche Rolle; Registrierung bei ID06 offen. Kanonische Register, Berechtigungen und produktive Dienste unverändert.

@@ -6,14 +6,19 @@ review separation. It cannot authenticate receipts, write state or grant release
 """
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any
 
 GATES = ("provenance", "integrity", "tests", "sync", "registration", "consumer_ack")
 PERSPECTIVES = ("software_architecture", "ai_governance", "systems_innovation")
 ENTITIES = ("SYSTEM", "ACTORS", "WORK", "EVIDENCE", "KNOWLEDGE", "NEXT")
-ROLES = {"ID01", "ID02", "ID03", "ID04", "ID05", "ID06", "ID07", "ID08"}
+MATRIX = Path(__file__).resolve().parents[1] / "registry" / "roles" / "role_capability_matrix.json"
+# This process uses one matrix snapshot. Roles identify actors, never permissions.
+ROLES = frozenset(r["id"] for r in json.loads(MATRIX.read_text(encoding="utf-8"))["roles"]
+                  if r["status"] in {"ACTIVE", "OPTIONAL"})
 
 
 def _stamp(value: Any) -> datetime:

@@ -1,22 +1,22 @@
 ---
 name: _AGBS
 version: v007.3
-role_register_version: NEXUS-ROLES-v1.2
+role_register_version: NEXUS-ROLES-v1.3
 amendment_author: ID06
 amendment_ticket: "ID01-ENTSCHEID 2026-12-06 Bericht 0274 (Claude = ID06)"
 status: FREIGEGEBEN_ID01
 freigabe_durch: "ID01, v007/v007.1 am 17.11.2026, Rollennachtrag 24.11.2026, v007.3 (Claude = ID06) im Chat am 06.12.2026 14:44"
 beauftragt_durch: ID01
-vorgaenger: "gdrive:10TzHQJzmqhCjfi1CLYIQyW4J2kyryFqg Inhalt v007.2, sha256 4e0efb661676747f286734f17d490106ccfe6fd179ba54324dd8454fa6b71738"
+vorgaenger: "_AGBS v007.2, intern archiviert"
 konsolidiert_aus: [_AGBS v006, _FRONTMATTER v006-ID02-ROLE-ADOPTED]
 verfasser: "ID06 Claude (Opus 5.5, claude.ai Cloud-Session); Rollen-ID bestaetigt durch ID01 2026-12-06"
 runtime: "claude.ai Chat + Google-Drive-Connector"
 timestamp: "2026-12-06T14:44:00+01:00"
 registration_status: REGISTRATION_PENDING
-ersetzt_inhaltlich: gdrive:10TzHQJzmqhCjfi1CLYIQyW4J2kyryFqg
+role_projection: "ID01 2026-12-10, ID03, ROLE-ADOPTION-v1.3.md"
 drive_id_regel: "_AGBS.md behaelt dieselbe Drive-ID (v003). Inhalt dieser Datei ist per ID06 (Skript auf G:, siehe _TROUBLESHOOTING T01) in _AGBS.md zu uebernehmen, siehe Abschnitt 12."
 ---
-# NEXUS-AGBs v007.2
+# NEXUS-AGBs v007.3 · öffentlicher Rollenstand v1.3
 
 ## 0 Kurzfassung
 - Diese Datei ist die EINE Hauptsteuerdatei. Jeder Agent liest sie zuerst, bei jedem Start.
@@ -65,7 +65,7 @@ Auslegung 2026-11-17 (ID01-Strategie): Punkt 6 und 7 sperren nur den betroffenen
 | Was | Wohin |
 |---|---|
 | Auftraege (Workorders), ACK-Dateien, Statusberichte, Artefakte, Hinweisdateien ("registriert", "Artefakt abgelegt" mit Pfad) | WORK (_developement/LLM-LOCAL-SSOT/WORK) |
-| Heartbeats, Waechter-Zeitstempel, Wartungs- und Steuerlogs, Watch-Laeufe mit run_id und Berichtslink | LLM-HISTORY-LOG (Drive-ID 1uavEf5g_ZisiEMsksrGi_KYzMsx37DWc) |
+| Heartbeats, Wächter, Wartungs- und Steuerlogs, Watch-Läufe mit run_id und Berichtsreferenz | LLM-HISTORY-LOG |
 | Snapshots und ueberholte Steuerdateien | WORK/_ARCHIVE_STEUERDATEIEN (nur verschieben, nie loeschen) |
 | Manifest, Baseline (kanonisch als MD), Register, gemeinsame Steuerdateien | SSOT-Root (_developement/LLM-LOCAL-SSOT) |
 | Dashboards und Statusseiten | NEXUS.DASHBOARDS |
@@ -73,13 +73,13 @@ Ausnahme Heartbeat: je Agent darf EINE Datei ueberschrieben werden (kein Anhaeuf
 Abweichende Fachablagen im Bericht verlinken. Kein neuer Masterindex: vorhandene Indizes (_INDEX.MASTER) nutzen.
 
 ## 6 Registrierung
-1. Jedes neue oder geaenderte Ergebnis bekommt einen Eintrag oder eine neue Version im bestehenden file-registry.jsonl (https://drive.google.com/file/d/15m8T5cWbogIup9snzFwiB1g9HqNCoGow/view). Kein paralleles Register.
+1. Jedes neue oder geänderte Ergebnis erhält einen Eintrag oder eine neue Version im bestehenden file-registry.jsonl. Kein paralleles Register.
 2. Pflichtfelder: artifact_id, provider_file_id, name, canonical_uri, version, provenance, verification_status, registration_status, registered_at, owner, ticket_id. Unbekanntes = null und als offen erlaeutern.
-3. artifact_id = gdrive:<Drive-Datei-ID>. Umbenennen aendert die ID nicht. Keine Nummer aus Dateinamen ableiten.
+3. Die interne artifact_id bleibt bei Umbenennung stabil. Keine Nummer aus Dateinamen ableiten. Anbieterkennungen verbleiben im geschützten Register.
 4. Registrierung ist keine fachliche Freigabe. Initial REVIEW_PENDING.
 5. Ohne bestaetigte Registrierung: REGISTRATION_PENDING ausweisen. Unabhaengige Entwicklung laeuft weiter.
 6. Register append-only. Es gibt keine atomare Mehrschreiber-Sperre; vor Schreiben erneut lesen und abgleichen. Genau EIN Ledger-Schreiber, durch ID01 benannt: ID06 (Claude), Entscheid 2026-11-17.
-7. Neue Fachbegriffe im bestehenden Glossar nachfuehren (https://drive.google.com/file/d/1MnHMlbPgKRNUlSiW7SzRk20EvLrSLEOJ/view). "API", "MCP-Connector", "Drive-Datei-ID", "Tool-Aufruf-ID" unterscheiden.
+7. Neue Fachbegriffe im bestehenden Glossar nachführen. API, MCP-Connector, Dateikennung und Aufrufkennung unterscheiden.
 
 ## 7 Persistenz-Nachweis
 - "In Google Drive gespeichert" gilt nur mit: ausgefuehrtem Schreibvorgang, echter Drive-Datei-ID, bestaetigtem Zielordner, Name, MIME, stabilem Versionsstand.
@@ -97,17 +97,17 @@ Abweichende Fachablagen im Bericht verlinken. Kein neuer Masterindex: vorhandene
 - Sicherheit bleibt: Schluesselhygiene und OAuth-Erneuerung durch ID01 sind keine Tempo-Bremse und werden gemeldet.
 
 ## 8a Probleme und Blocker: erst Troubleshooting (NEU, ID01-Anweisung 2026-11-17)
-1. Bei jedem Problem oder Blocker zuerst `_TROUBLESHOOTING.md` im WORK-Ordner lesen, bevor jemand anderes gefragt wird (Drive-ID 1OXKmuSPdXTwwy3AfECQR4hRm1iNu_4JR).
+1. Bei Problemen zuerst _TROUBLESHOOTING.md im internen WORK-Ordner lesen.
 2. Steht dort eine Loesung: anwenden, Anwendung in einer Zeile protokollieren.
 3. Steht dort keine: ID01 oder ID06 fragen. Danach die Loesung als neue Zeile in `_TROUBLESHOOTING.md` am Ende anhaengen (append-only, Datum, Agent, Beleg).
 4. Das Troubleshooting ist eine Steuerdatei (Underscore, kein Timestamp). Es hat keine eigene Freigabepflicht fuer neue Eintraege; die Loesungen sind Hinweise, keine technische Freigabe.
 
 ## 9 Rollen und Runtime
-- Rollenautorität: [Manifest §4](https://drive.google.com/file/d/1POfiQCWHDU_7iVMj_A2X3mxNvEjR5Lvn/view), NEXUS-ROLES-v1.2.
-- ID01 (Julian Zotter) entscheidet und gibt frei. ID02 = ChatGPT Business und ID03 = ChatGPT Private. Beide unterstützen ID01 als gleichrangige NEXUS AI Knowledge System Engineers und Administratoren. ID03 führt zusätzlich die Chef-Orchestrierung. ID93 ist ein Tippfehler für ID03 und ungültig.
+- Rollenautorität ist das am 10.12.2026 freigegebene Manifest §4, NEXUS-ROLES-v1.3. Öffentlicher Stand in ROLE-ADOPTION-v1.3.md.
+- ID01 entscheidet und gibt frei. ID02 = ChatGPT Business und ID03 = ChatGPT Private. Beide unterstützen ID01 als gleichrangige NEXUS AI Knowledge System Engineers und Administratoren. ID03 führt zusätzlich die Chef-Orchestrierung. ID93 ist ein Tippfehler für ID03 und ungültig.
 - Rolle, tatsaechliche Instanz, Provider, Modell, Runtime und Rechte getrennt angeben. Codex ist nicht Claude oder DeepSeek.
-- ID06 = Claude (Manifest §4, NEXUS-ROLES-v1.2). Von ID01 am 2026-12-06 13:02 im Chat bestaetigt (Bericht 0274). Claude zeichnet als ID06; Instanz, Modell und Runtime je Lauf im START_ACK. ID04 = Gemini.
-- Capability-Matrix: nur als historischer Lesesnapshot in _ARCHIVE_STEUERDATEIEN. Rechte nicht aus Produkt- oder Rollenlabels ableiten; pro Lauf belegen.
+- ID06 = Claude und einziger Schreiber für file-registry.jsonl. ID14 = OpenAI Codex. ID15 = GitHub Copilot. Instanz, Modell und Runtime je Lauf im START_ACK. ID04 = Gemini.
+- Verbindliche Zuordnung gemäß ROLE-ADOPTION-v1.3.md. Aktuelle Zugriffe je Lauf belegen. Alte Fähigkeitsangaben sind historische Beobachtungen.
 
 ## 9a GitHub-Copilot-Aufträge
 Für jeden NEXUS-GitHub-Copilot-Task die Task-URL, das vollständige Repository (owner/repo), den PR-Link und den vollen Commit-SHA im WORK-Auftrag oder zugehörigen Nachweis erfassen. Den aktuellen PR-Head aus GitHub lesen, mit Abrufzeit festhalten und nach einem Push erneut prüfen. Einen Merge-SHA bei Bedarf separat ausweisen. Task-zu-PR-Zuordnung durch den Task oder einen expliziten Rückverweis belegen. Fehlende Zuordnung als UNRESOLVED und einen laut Task fehlenden PR als NO_PR ausweisen. Fehlende Werte sind null. Auftragsstatus und Vollständigkeit der Verknüpfung getrennt führen.
@@ -119,19 +119,12 @@ Für jeden NEXUS-GitHub-Copilot-Task die Task-URL, das vollständige Repository 
 - Aufwecken: lokale Windows-Aufgaben und Waechter-Skript als Hauptweg; GitHub nur optional (Workorder Wake-Watcher).
 
 ## 11 Quellen
-- Manifest (MD, kanonisch): https://drive.google.com/file/d/1POfiQCWHDU_7iVMj_A2X3mxNvEjR5Lvn/view
-- Baseline (MD, kanonisch): https://drive.google.com/file/d/1CdwNHr6i8lMG3k8A939kiznLMw8q7J69/view
-- Register: https://drive.google.com/file/d/15m8T5cWbogIup9snzFwiB1g9HqNCoGow/view
-- Glossar: https://drive.google.com/file/d/1MnHMlbPgKRNUlSiW7SzRk20EvLrSLEOJ/view
-- LLM-HISTORY-LOG: https://drive.google.com/drive/folders/1uavEf5g_ZisiEMsksrGi_KYzMsx37DWc
-- Archiv Steuerdateien: https://drive.google.com/drive/folders/1FaqZ2xH3nzlDI80UDa_wrGmObvT6IB52
-- Troubleshooting: https://drive.google.com/file/d/1OXKmuSPdXTwwy3AfECQR4hRm1iNu_4JR/view
-- Entscheidungslog D1-D5: https://drive.google.com/file/d/1M9Q_O8zj-TgtpCvrRjiP5BnRRiuWcBHU/view
+Im autorisierten internen Verzeichnis auflösen: Manifest, Baseline, Dateiregister, Glossar, History-Log, Steuerdateiarchiv, Troubleshooting und Entscheidungslog.
 
 ## 12 Aenderungsregel
 - Vorgaengerfassung unveraendert als Snapshot in _ARCHIVE_STEUERDATEIEN sichern (_AGBS_v###.md). Nichts loeschen.
 - Neue Version braucht ID01-Freigabe. v007 ist freigegeben (2026-11-17, muendlich). Die Ergaenzung 8a (v007.1) wurde am 2026-11-17 durch ID01 im Chat ausdruecklich freigegeben.
-- _AGBS.md behaelt dieselbe Drive-ID (gdrive:10TzHQJzmqhCjfi1CLYIQyW4J2kyryFqg). Der Claude-Chat-Connector kann Dateiinhalt nicht ersetzen. Uebernahme dieses Inhalts in _AGBS.md durch ID06 per Skript auf G: (Loesung T01 in _TROUBLESHOOTING.md): 1) Kopie der alten _AGBS.md ins Archiv, 2) Inhalt ersetzen, 3) SHA-256 vergleichen. Bis zum verifizierten Provider-Write gilt v006 in _AGBS.md; die Aktivierung wird durch Rohbyte-Readback des kanonischen Ziels nachgewiesen.
+- Die kanonische Dateikennung bleibt erhalten. Vor dem Wechsel die bisherige Version archivieren, den neuen Stand im autorisierten System einspielen und per SHA-256 prüfen.
 
 ## 13 Was v007.1 gegenueber v007 aendert
 - NEU: Abschnitt 8a und Verweis in Abschnitt 0, 4 und 11 auf _TROUBLESHOOTING.md.
@@ -142,12 +135,16 @@ Für jeden NEXUS-GitHub-Copilot-Task die Task-URL, das vollständige Repository 
 LOG: v007.1 2026-11-17 21:35, aufbauend auf freigegebener v007.
 
 ## ID01-Ergänzung 2026-11-23 · Kontrollpanel und Meldepflicht
-Bei jedem neuen NEXUS-Chat liest die Rolle diese Steuerdatei und öffnet https://nexus-sync-diagnose.julianzotter.chatgpt.site. Sie meldet im zentralen WORK (Drive-ID 1HEcfQaf0JlsMPKXlDOz-z6yrVL72ifgP) ein START_ACK mit UTC-Zeit, Run-ID, Rolle/Modell, gelesener Regelversion und Work-Order. Fehlt der Zugriff, meldet sie BLOCKED. Zu Annahme, Blocker und Abschluss schreibt sie dort Status, Ordner, Artefakte, Quellen und nächsten Schritt. ID02 sichert jede veröffentlichte Panel-Version als rekonstruierbares Paket in WORK und im privaten GitHub-Repo julianzotter/nexus-platform unter backups/control-panel und dokumentiert Version, Commit und SHA-256 nach Readback. Ein fehlendes ACK gilt als unbestätigter Start.
+Zu Beginn den aktuellen Steuerstand und das Kontrollpanel prüfen. START_ACK intern mit UTC, Run-ID, Rolle, Runtime, Modell, Regelversion und Auftrag ablegen. Bei Zugriffsproblemen BLOCKED melden. Annahme, Blocker und Abschluss mit Beleg und nächstem Schritt festhalten. ID02 archiviert jede Panel-Version als rekonstruierbares Paket mit Version, Commit und geprüftem SHA-256 im vorgesehenen geschützten Bereich. Ohne ACK bleibt der Start unbestätigt.
 
 ## Änderungsnachweis vom 24.11.2026
-[Manifest §4](https://drive.google.com/file/d/1POfiQCWHDU_7iVMj_A2X3mxNvEjR5Lvn/view) · [ID01-Entscheidung vom 24.11.2026](https://docs.google.com/document/d/1lLqeLzUrJPnKd027M7q3XFzPZvu-0AXMpAuuAsZvbu0/edit) · [Vorgängersnapshot](https://drive.google.com/file/d/11H_r85rkEsQAMm9brsR2jRqxWmUt1_uv/view)
+ID01 beschloss NEXUS-ROLES-v1.2 am 24.11.2026. Diese frühere Zuordnung bleibt für historische Belege erhalten.
 
 ## Änderungsnachweis vom 06.12.2026 (v007.3)
 - Nur Abschnitt 9 (Rollen-ID Claude = ID06), Abschnitt 6 Punkt 6 (Ledger-Schreiber = ID06) und Frontmatter geändert. Sonst identisch mit v007.2.
 - Quelle: ID01-Chat 2026-12-06 13:02, Bericht 26_12_06_1303_ID06_ID01-ENTSCHEID_CLAUDE-CODE-KIT_RUN2-GO_0274.md.
 - Freigabe: ID01 im Chat 2026-12-06 14:44 ("AGBs v007.3 jetzt anpassen und verteilen an alle IDs"). Aktivierung: `python id06_a_agbs_replace.py "<WORK>" --src _AGBS_v007.3.md --apply` (T01).
+
+## Rollenänderung vom 10.12.2026
+
+ID01 hat v1.3 freigegeben. Diese öffentliche Fassung aktualisiert die Rollenzuordnung und lässt interne Fundstellen aus. Die operative Steuerdatei bleibt im internen System.

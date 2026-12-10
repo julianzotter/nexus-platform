@@ -51,3 +51,66 @@ def test_rename_map_points_to_existing_files() -> None:
         assert (ROOT / r["new"]).exists(), r["new"]
         assert not (ROOT / r["old"]).exists(), r["old"]
         assert r["new"] in nrs, r["new"]
+
+
+def test_allocation_separates_legacy_from_current_roles() -> None:
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+
+    with TemporaryDirectory() as root, patch.object(rl, "LEDGER", Path(root) / "test.jsonl"):
+        for actor in ("ID09", "ID10"):
+            assert not rl.entry_errors(1, entry("0001", role=actor), rl.role_ids())
+        for actor in ("ID09", "ID10", "ID21", "ID93"):
+            for role, by in [(actor, "ID06"), ("ID06", actor)]:
+                try:
+                    rl.allocate(role, "TEST", "AGENTS.md", by)
+                except SystemExit as exc:
+                    assert actor in str(exc)
+                else:
+                    raise AssertionError((role, by))
+        assert not rl.LEDGER.exists()
+        allowed = [f"ID{n:02}" for n in range(1, 21) if n not in (9, 10)]
+        for actor in allowed:
+            rl.allocate(actor, "TEST", "AGENTS.md", "ID06")
+        assert [e["id"] for e in rl.load(rl.LEDGER)] == allowed
+
+
+def test_external_names_detect_unregistered_and_colliding_numbers() -> None:
+    entries = [
+        {"nr": "0281", "path": "WORK/REPORTS/26_12_10_2106_ID06_A_0281.md", "status": "ALLOCATED"},
+        {"nr": "0283", "path": "WORK/26_12_07_1122_ID06_B_0283.md", "status": "RETIRED"},
+    ]
+    names = [
+        "26_12_10_2106_ID06_A_0281.md",   # owner of 0281: ok
+        "26_12_07_0030_ID06_C_0281.md",   # collision with 0281
+        "26_12_07_1122_ID06_B_0283.md",   # RETIRED owner: ok
+        "26_12_07_1950_ID06_D_0283.md",   # collision with RETIRED 0283
+        "26_12_07_2016_ID06_E_0299.md",   # not in ledger
+        "Folder.md",                      # no number: ignored
+    ]
+    errs = rl.external_errors(entries, names)
+    assert errs == [
+        "number 0281 belongs to WORK/REPORTS/26_12_10_2106_ID06_A_0281.md, also used by 26_12_07_0030_ID06_C_0281.md",
+        "number 0283 belongs to WORK/26_12_07_1122_ID06_B_0283.md, also used by 26_12_07_1950_ID06_D_0283.md",
+        "unregistered number 0299: 26_12_07_2016_ID06_E_0299.md",
+    ]
+
+
+def test_next_number_includes_numbers_reserved_on_other_refs() -> None:
+    entries = [{"nr": "0282"}]
+    assert rl.next_number(entries) == "0283"
+    assert rl.next_number(entries, {283, 281}) == "0284"
+
+
+def test_ledger_lock_is_exclusive(tmp_path) -> None:
+    import fcntl
+    ledger = tmp_path / "report-ledger.jsonl"
+    ledger.write_text("", encoding="utf-8")
+    with rl.ledger_lock(ledger):
+        with open(ledger.with_suffix(".lock"), "w") as fh:
+            try:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                acquired = True
+            except BlockingIOError:
+                acquired = False
+    assert acquired is False

@@ -65,3 +65,6 @@ body[data-density="compact"] .panel-head{padding:9px 12px}body[data-density="com
 .snapshot.fresh-conflict i { background: var(--red); }
 .snapshot.fresh-stale, .snapshot.fresh-conflict { border-color: #f0d595; color: #6d5523; }
 .proof-empty .panel-head { border-bottom: 0; }
+
+/* #control (control.js) */
+.badge.grey{color:#5d6778;background:#eef1f5}.cp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.cp-tabs .btn.on{background:#193a77;color:#fff;border-color:#193a77}.cp-form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;padding:16px 19px}.cp-form label{display:grid;gap:4px;font-size:12px;color:#5f6b7e}.cp-form .wide,.cp-form textarea#cpBoot{grid-column:1/-1}.cp-form textarea{width:100%;border:1px solid #ced5e0;border-radius:6px;padding:9px 10px;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}.cp-form fieldset{border:1px solid #ced5e0;border-radius:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cp-form .chk{display:flex;gap:4px;align-items:center}.cp-form .chk input{width:auto}@media(max-width:800px){.cp-form{grid-template-columns:1fr}}

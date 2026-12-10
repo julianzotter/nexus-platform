@@ -7,7 +7,7 @@ const app = document.querySelector('#app');
 const names = {
   overview: 'Übersicht', orders: 'Work Orders', p205: 'P205 · FT-Träger',
   l1: 'Eibengasse · L1', ebi: 'Eibengasse · I', system: 'Systemprüfung',
-  jobs: 'Chats & Computer-Use', roles: 'Rollen & Capabilities',
+  jobs: 'Chats & Computer-Use', roles: 'Rollen & Capabilities', control: 'Steuerung & Einstellungen',
   governance: 'Steuerdateien & Pfade', reports: 'Reports & Nachweise', registry: 'NEXUS-Registry', live: 'Live-Meldungen'
 };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -306,6 +306,7 @@ function render() {
   else if (state.view === 'governance') app.innerHTML = governanceView();
   else if (state.view === 'reports') app.innerHTML = reportsView();
   else if (state.view === 'registry') app.innerHTML = registryView();
+  else if (state.view === 'control') { app.innerHTML = window.nexusControl.view(state.data, esc); window.nexusControl.bind(state.data); }
   else if (state.view === 'live') {
     app.innerHTML = liveView(); void fetchLive(); state.timer = setInterval(fetchLive, 10000);
     document.querySelector('#liveRefresh').addEventListener('click', fetchLive);

@@ -1,0 +1,61 @@
+{
+  "observed_at": "2026-12-07T08:39:02+01:00",
+  "classification": "PUBLIC_SAFE_REVIEW",
+  "role_id": "ID03",
+  "repo_head": "d2544123da413d9676df77bf7c72f2ac3457eb49",
+  "baseline_commit": "805d7ddc2f2933892050b043cd8ff6765b126737",
+  "previous_main": "4e13cb22bdfabbede3bd7ef36cf13b1045f2f3dd",
+  "scope": {
+    "document_candidates": 216,
+    "previous": 154,
+    "new": 62,
+    "missing": 0,
+    "master_direct_documents": 86,
+    "folder_candidates": 609,
+    "previous_folders": 553,
+    "pagination_exhausted": true,
+    "recursive_global_scan": false
+  },
+  "git": {
+    "commits": 92,
+    "added": 91,
+    "modified": 15,
+    "removed": 0,
+    "tree_truncated": false
+  },
+  "runs": [
+    {
+      "id": 47657888261,
+      "name": "CI",
+      "head_sha": "d2544123da413d9676df77bf7c72f2ac3457eb49",
+      "date": "2026-12-06T13:57:48Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 47715847536,
+      "name": "NEXUS Monitor",
+      "head_sha": "d2544123da413d9676df77bf7c72f2ac3457eb49",
+      "date": "2026-12-06T23:23:02Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 47715893137,
+      "name": "NEXUS GitHub to WORK",
+      "head_sha": "d2544123da413d9676df77bf7c72f2ac3457eb49",
+      "date": "2026-12-06T23:23:43Z",
+      "conclusion": "success"
+    },
+    {
+      "id": 47719917912,
+      "name": "NEXUS Drive to GitHub",
+      "head_sha": "d2544123da413d9676df77bf7c72f2ac3457eb49",
+      "date": "2026-12-07T00:04:19Z",
+      "conclusion": "success"
+    }
+  ],
+  "sqlite_accessed": false,
+  "current_db_snapshot": "BLOCKED_NOT_FOUND_IN_SCOPE",
+  "local_tests": "NOT_RUN",
+  "registration_status": "PENDING_DESIGNATED_WRITER",
+  "production": "NOT_RELEASED"
+}

@@ -1,18 +1,15 @@
-> **ID01 OVERRIDE – 2026-11-24 – NEXUS-ROLES-v1.2 (CURRENT)**  
-> ID01 Julian Zotter: höchste Entscheidungs- und Freigabeinstanz.  
-> ID02 = **ChatGPT Business**, gleichberechtigter NEXUS AI Knowledge System Engineer und Administrator.  
-> ID03 = **ChatGPT Private**, gleichberechtigter NEXUS AI Knowledge System Engineer und Administrator; zusätzlich **Chief Orchestrator**.  
-> Beide assistieren ID01; die Chief-Orchestrator-Funktion hebt die administrative Gleichberechtigung nicht auf.  
-> **ID93 ist ein Tippfehler für ID03 und keine gültige Rolle.**  
-> Widersprechende ältere Rollenangaben sind historisch und durch diese explizite ID01-Entscheidung ersetzt. Andere Governance-Gates, unabhängige Prüfung, ACK/Protokollierung und technische Berechtigungsgrenzen bleiben bestehen.  
-> [Entscheidungsnachweis](https://github.com/julianzotter/nexus-platform/blob/main/governance/2026-11-24-ID01-ROLES-v1.2-BASELINE-v2.2-AMENDMENT.md).  
+## NEXUS-ROLES-v1.3 · ID01 · 2026-12-10
+
+For new work, the current public role rule is in governance/current/ROLE-ADOPTION-v1.3.md. The retained v1.2 repository snapshot is historical for role assignment. ID01 decides. ID02 ChatGPT Business and ID03 ChatGPT Private have equal administrative rank. ID03 is Chief Orchestrator. ID06 is the sole file-registry writer. Codex is ID14. ID09 and ID10 are inactive. ID93 is invalid. ID13 must declare provider, model and runtime in its own START_ACK before further writes. No permission changes are implied.
+
+Use the private canonical source and the authorized internal channel for evidence. Never include private locations, workspace identifiers or account details in public files, issues or reviews.
 
 # NEXUS repository agent entrypoint — review candidate
 
 `AGENTS.md` is a stable-name entrypoint exception to the report timestamp rule.
 These instructions do not authenticate agents or constrain tools outside this repository.
 
-1. Read the complete current WORK `Folder.md` before action: https://drive.google.com/file/d/1nDjF78dq3l8PGpXsauzBz1bzHescDSwv/view (current file discovered 2026-11-16; predecessor `11Z66aRKzFHfPp2rgUYl26Yd_kA46HWgH` is SUPERSEDED). Resolve the exact current `Folder.md` in WORK before each run; a renamed historical file is not current authority. Follow its registry and current requirement links; read relevant original Work Orders, not memory snippets.
+1. Read the complete current WORK Folder.md in its designated folder at the start of each run. Use the linked requirements and original work orders. Historical copies do not establish the current source.
 2. If live WORK access is unavailable, report that limitation immediately. A repository snapshot permits explicitly scoped local investigation; it is not evidence of current cloud-governance compliance.
 3. Establish shared scope, terminology, boundaries and observable acceptance criteria. Prefer one small executable slice and tests of behaviour.
 4. Publish WORK communication as actual UTF-8 Markdown, never a new Google Doc. Report names use `YY_MM_DD_HHMM_ID##_THEMA_###.md` (Europe/Vienna; artifact number from the ID ledger `registry/report-ledger.jsonl` via `python tools/report_ledger.py allocate`, never inferred from filenames); `Folder.md` and its stable log are documented exceptions.
@@ -26,7 +23,7 @@ These instructions do not authenticate agents or constrain tools outside this re
 11. Before local bridge writes, require the complete `_AGBS.md` from WORK, Manifest, Baseline and WORK/Folder.md; missing/native/unreadable/oversized policies block the write. Local hashes prove bytes, not authorization. Stable source-code, host-entry and runtime-state filenames retain their contracts.
 
 ## Historical role designation 2026-11-11 — SUPERSEDED
-The 2026-11-11 mapping (NEXUS-ROLES-v1.1) is historical and replaced by NEXUS-ROLES-v1.2 above; original text kept in `governance/roles-v1.1/`. Capability view: `governance/ROLE-ID-CAPABILITY-MATRIX-v1.2.md`.
+The 2026-11-11 mapping (NEXUS-ROLES-v1.1) is historical and replaced by NEXUS-ROLES-v1.3 above; original text kept in `governance/roles-v1.1/`. Capability view: `governance/ROLE-ID-CAPABILITY-MATRIX-v1.3.md`.
 
 ## NEXUS Control Panel / WORK startup gate — ID01 2026-11-23
 
@@ -35,5 +32,4 @@ The 2026-11-11 mapping (NEXUS-ROLES-v1.1) is historical and replaced by NEXUS-RO
 3. The live panel is a status projection, not an engineering or registry authority. Its 10-s browser refresh only detects a newly published panel snapshot; Drive/GitHub watcher receipts and local watchdog evidence remain separate gates.
 4. After every material authorized NEXUS status change, the designated single writer MUST persist a UTF-8 Markdown status report in the Drive communication folder `WORK`, mirror the reviewed report and panel manifest/archive in GitHub, then perform readback/hash verification. Read-only agents submit content to the designated writer; they do not bypass write authorization.
 5. Publication, delivery, readback, agent ACK, independent review, registry reconciliation and ID01 technical approval are separate states. Absence of any required receipt remains `UNKNOWN` or `BLOCKED`.
-6. Canonical panel: https://nexus-sync-diagnose.julianzotter.chatgpt.site · Drive WORK: https://drive.google.com/drive/folders/1HEcfQaf0JlsMPKXlDOz-z6yrVL72ifgP · GitHub: https://github.com/julianzotter/nexus-platform
-
+6. Resolve the canonical panel, WORK and repository from the authorized internal configuration. Do not publish their addresses or access details.

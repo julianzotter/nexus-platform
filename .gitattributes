@@ -29,3 +29,4 @@ prototypes/vibe-coder-v2.3/index.html -text
 reports/2026-10-13_parsing-pipeline/NEXUS_PARSE_DASHBOARD_v1.0.html -text
 reports/2026-10-13_parsing-pipeline/NEXUS_PARSE_DASHBOARD_v1.1.html -text
 usecases/control-panel/26_11_27_ID03_NEXUS_ID01_DECISION_PANEL_v0.1.0.html -text
+tools/windows/nexus_l1_utf8_check.ps1 -text
