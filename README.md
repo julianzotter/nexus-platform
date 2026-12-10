@@ -3,6 +3,7 @@ NEXUS Platform Hub: Unified registry, coordinated execution, evidence-based lear
 
 ## Dokumentation
 - [NEXUS-AI Kurz-Manual](docs/NEXUS-AI-Kurz-Manual.md) – die zwei Perplexity-Aufgaben (Recherche-Anbindung, Multi-LLM-System), PDF-exportierbar.
+- [Holzwerkstoffe & Baukonstruktion (Ambrozy RAG) v1.0.0](https://github.com/julianzotter/nexus-skills-factory/blob/7492955c3bbe731e324c869e76dd3fd650fb71a1/backups/plugins/holzwerkstoffe-ambrozy-rag/v1.0.0/skills/holzwerkstoffe-ambrozy-rag/SKILL.md) – Skill für Holzwerkstoffe, Bauphysik und konstruktiven Holzschutz. Das Quell-Repository ist privat.
 
 ## Authority and storage
 
