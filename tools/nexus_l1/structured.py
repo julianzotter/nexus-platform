@@ -4,7 +4,7 @@ Clause id grammar:  <DOC_ID>#<section>[(<para>)][:<kind-suffix>]
   heading   SAMPLE-EC5#6.1.2
   paragraph SAMPLE-EC5#6.1.2(3)         (EC style "(3)" / "(3)P")
   formula   SAMPLE-EC5#6.1.2:eq(6.11)
-  table     SAMPLE-EC5#3.1:tab(3.1)
+  table     SAMPLE-EC5#3.1:tab(3.1) or SAMPLE#TABLES:tab(1a):part2
   note      SAMPLE-EC5#6.1.2(3):note1
   annex     SAMPLE-EC5#B  / SAMPLE-EC5#B.2(1)
 """
@@ -19,7 +19,7 @@ RE_HEADING = re.compile(r"^(?:#+\s*)?((?:[A-Z]\.)?\d+(?:\.\d+){0,5})\s+(\S.*)$")
 RE_ANNEX = re.compile(r"^(?:#+\s*)?(?:Annex|Anhang)\s+([A-Z])\b\s*(.*)$")
 RE_PARA = re.compile(r"^\((\d+)\)(P?)\s+")
 RE_NOTE = re.compile(r"^(?:NOTE|ANMERKUNG)\s*(\d*)", re.I)
-RE_TABLE = re.compile(r"^(?:Table|Tabelle)\s+((?:[A-Z]\.)?\d+(?:\.\d+)*)", re.I)
+RE_TABLE = re.compile(r"^(?:Table|Tabelle)\s+((?:[A-Z]\.)?\d+(?:\.\d+)*[a-z]?)\b", re.I)
 RE_EQNO = re.compile(r"\(((?:[A-Z]\.)?\d+\.\d+[a-z]?)\)\s*$")
 RE_TOC = re.compile(r"(\.{4,}|…)\s*\d{1,4}\s*$")
 UNITS = {"mpa", "mm", "cm", "m", "kn", "kn/m", "kn/m²", "n/mm²", "n/mm2", "%", "°c", "kg", "min", "h", "m²", "m2"}
@@ -73,7 +73,10 @@ def classify(block: Block, st: _State) -> tuple[str, str, str | None]:
     if RE_NOTE.match(t):
         st.notes += 1
         return "note", st.section, st.para
-    if RE_TABLE.match(t):
+    if m := RE_TABLE.match(t):
+        # A wrapped reference to a subtable in running prose is not its caption.
+        if m[1][-1].isalpha() and t.endswith(".") and not t[m.end():].lstrip().startswith(":"):
+            return "paragraph", st.section, st.para
         return "table", st.section, st.para
     if RE_EQNO.search(t):
         return "formula", st.section, st.para
@@ -91,24 +94,62 @@ def _clause_id(doc_id: str, kind: str, section: str, para: str | None, block: Bl
     return base
 
 
+def _inline_row(b: Block, section: str) -> bool:
+    """Conservative fallback for a numbered list below a plain-text caption."""
+    m = RE_HEADING.match(b.text_norm)
+    if not m or not m[1].isdigit() or b.text_norm.startswith("#"):
+        return False
+    parent = section.split(".")[0]
+    # A real successor (2 -> 3) and numbered prose must still advance the outline.
+    return (parent.isdigit() and int(m[1]) <= int(parent)
+            and not _is_body(b, m[2]) and not RE_EQNO.search(b.text_norm))
+
+
 def structure(blocks: list[Block], doc_id: str) -> list[Clause]:
     """Group blocks into clauses. Continuation blocks are merged into the open clause id."""
     st, out, by_id = _State(), [], {}
+    table = None
+    parts: dict[str, int] = {}
+    captions: set[str] = set()
     for b in blocks:
+        anchor = {"page": b.page, "line": b.line, "line_end": b.line_end or b.line}
+        # Intercept rows BEFORE classify() changes heading state. Separate
+        # evidence spans avoid supporting a claim with numbers from other rows.
+        if b.table_label or (table and _inline_row(b, st.section)):
+            if b.table_label:
+                table = None
+                section, path = "TABLES", []
+                base = f"{doc_id}#{section}:tab({b.table_label})"
+            else:
+                section, path, base = st.section, list(st.path), table
+            # Reserve the bare ID for the caption even when extracted last.
+            caption = RE_TABLE.match(b.text_norm)
+            if caption and caption[1] == b.table_label and base not in captions:
+                cid = base
+                captions.add(base)
+            else:
+                parts[base] = parts.get(base, 0) + 1
+                cid = f"{base}:part{parts[base]}"
+            out.append(Clause(cid, doc_id, section, None, "table", path, b.text_raw, [b.block_hash], anchor))
+            continue
+        table = None
         kind, section, para = classify(b, st)
         if kind == "toc":
             continue                                       # table of contents is never content
         cid = _clause_id(doc_id, kind, section, para, b, st)
+        if kind == "table":
+            table = cid
         if cid in by_id and kind in ("heading", "annex"):
             out.remove(by_id.pop(cid))                     # later (body) heading wins over earlier one
         if cid in by_id and kind in ("paragraph", "formula", "table", "note"):
             c = by_id[cid]
             c.text += "\n" + b.text_raw
             c.block_hashes.append(b.block_hash)
-            c.anchor["line_end"] = b.line
+            c.anchor["line_end"] = anchor["line_end"]
+            if b.page != c.anchor["page"]:
+                c.anchor["page_end"] = b.page
             continue
-        c = Clause(cid, doc_id, section, para, kind, list(st.path), b.text_raw,
-                   [b.block_hash], {"page": b.page, "line": b.line, "line_end": b.line})
+        c = Clause(cid, doc_id, section, para, kind, list(st.path), b.text_raw, [b.block_hash], anchor)
         by_id[cid] = c
         out.append(c)
     return out

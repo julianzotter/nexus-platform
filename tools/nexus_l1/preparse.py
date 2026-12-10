@@ -59,12 +59,15 @@ def _is_garbled(page: str) -> bool:
     return sum(w in STOPWORDS for w in words) / len(words) < 0.02
 
 
-def clean_pages(pages: list[str]) -> tuple[list[str], Quality]:
+def clean_pages(pages: list[str], table_pages: set[int] | None = None) -> tuple[list[str], Quality]:
     q = Quality(pages=len(pages))
     rep = _repeated_lines(pages)
     out = []
     for no, p in enumerate(pages, start=1):
-        kept = [ln for ln in p.splitlines() if ln.strip() not in rep]
+        # Repeated numeric cells and captions are data, even on short multi-page tables.
+        tagged = table_pages is not None and no in table_pages
+        kept = [ln for ln in p.splitlines() if ln.strip() not in rep
+                or (tagged and re.match(r"^(?:\(?\d|Table\s|Tabelle\s)", ln.strip(), re.I))]
         q.removed_repeated_lines += len(p.splitlines()) - len(kept)
         text = "\n".join(kept)
         q.glyph_tokens += len(RE_GLYPH.findall(text))
@@ -75,22 +78,36 @@ def clean_pages(pages: list[str]) -> tuple[list[str], Quality]:
     return out, q
 
 
-def _pdf_pages(path: Path) -> list[str]:
+def _pdf_pages(path: Path, table_pages: set[int] | None = None) -> list[str]:
     try:
         from pypdf import PdfReader
     except ImportError as exc:  # pragma: no cover - environment dependent
         raise UnsupportedFormat("pypdf not installed") from exc
     reader = PdfReader(str(path))
-    return [(p.extract_text() or "") for p in reader.pages]
+    pages = []
+    for no, page in enumerate(reader.pages, 1):
+        tags: Counter[str] = Counter()
+
+        def visit(op, args, _cm, _tm):
+            if op in (b"BDC", b"BMC") and args:
+                tags[str(args[0])] += 1
+
+        pages.append(page.extract_text(visitor_operand_before=visit) or "")
+        # OIB table sheets have many cells and at most one caption paragraph.
+        # Never treat a mixed page with headings as a single table.
+        if (table_pages is not None and tags["/TD"] >= 2 and tags["/P"] <= 1
+                and not any(re.fullmatch(r"/H\d*|/LBody", tag) for tag in tags)):
+            table_pages.add(no)
+    return pages
 
 
-def load_pages(path: Path) -> list[str]:
+def load_pages(path: Path, table_pages: set[int] | None = None) -> list[str]:
     """Return one string per page (text files = one page)."""
     suffix = path.suffix.lower()
     if suffix in {".md", ".txt"}:
         return [path.read_text(encoding="utf-8")]
     if suffix == ".pdf":
-        return _pdf_pages(path)
+        return _pdf_pages(path, table_pages)
     raise UnsupportedFormat(f"format not supported: {suffix}")
 
 
@@ -108,32 +125,49 @@ def _join_lines(lines: list[str]) -> str:
 def _is_break(line: str) -> bool:
     """Blank line, or a new structural start (heading/paragraph no.) begins a block."""
     s = line.strip()
-    return (not s) or bool(re.match(r"^(#+\s|\d+(\.\d+)*\s+\S|\(\d+\)P?\s|NOTE|ANMERKUNG|Tab|Annex|Anhang)", s))
+    return (not s) or bool(re.match(r"^(#+\s|(?:[A-Z]\.)?\d+(\.\d+)*\s+\S|\(\d+\)P?\s|NOTE|ANMERKUNG|Tab|Annex|Anhang)", s))
 
 
 def preparse(path: Path, quality: Quality | None = None) -> list[Block]:
     """Clean pages, split into paragraph blocks; deterministic order page -> line.
 
     Raises QualityError when more than half of the pages are garbled (OCR required)."""
-    pages, q = clean_pages(load_pages(path))
+    table_pages: set[int] = set()
+    raw_pages = load_pages(path, table_pages)
+    pages, q = clean_pages(raw_pages, table_pages)
     if quality is not None:
         quality.__dict__.update(q.__dict__)
     if q.garbled_share > GARBLED_MAX_SHARE:
         raise QualityError(f"{len(q.garbled_pages)}/{q.pages} pages garbled (font encoding) - OCR required")
     blocks: list[Block] = []
+    label = None
     for pno, page in enumerate(pages, start=1):
+        if pno in table_pages:
+            # Content streams can emit the caption *after* the rows. Only carry
+            # it across contiguous table pages, never across an ordinary page.
+            labels = set(re.findall(r"^\s*(?:Tabelle|Table)\s+(\d+[a-z]?)\s*:", page, re.M | re.I))
+            if labels:
+                label = next(iter(labels)) if len(labels) == 1 else None
+        else:
+            label = None
         buf: list[str] = []
         start = 1
+
+        def flush() -> None:
+            if buf:
+                block = Block(len(blocks), pno, start, _join_lines(buf),
+                              table_label=label, line_end=start + len(buf) - 1)
+                blocks.append(block.finalize())
+                buf.clear()
+
         for lno, line in enumerate(page.splitlines() + [""], start=1):
             eq_line = bool(RE_EQ_END.search(line))
             if (_is_break(line) or eq_line) and buf:
-                blocks.append(Block(len(blocks), pno, start, _join_lines(buf)).finalize())
-                buf = []
+                flush()
             if line.strip():
                 if not buf:
                     start = lno
                 buf.append(line)
             if eq_line and buf:                              # numbered equation = own block
-                blocks.append(Block(len(blocks), pno, start, _join_lines(buf)).finalize())
-                buf = []
+                flush()
     return [b for b in blocks if b.text_norm]

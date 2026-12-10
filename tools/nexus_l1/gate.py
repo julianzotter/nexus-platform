@@ -22,7 +22,7 @@ from .common import normalize, tokenize
 
 MIN_SCORE = 1.0
 MIN_OVERLAP = 0.3
-RE_CID = re.compile(r"\b([A-Z0-9][A-Z0-9-]*#[A-Z0-9.()]+(?::[a-z]+\(?[0-9.A-Z]*\)?)?)")
+RE_CID = re.compile(r"\b([A-Z0-9][A-Z0-9-]*#[A-Z0-9.()]+(?::[a-z]+\(?[0-9.A-Za-z]*\)?(?::part\d+)?)?)")
 RE_NUM = re.compile(r"(?<![\w.])(\d+(?:[.,]\d+)?)(?![\w])")
 POLICY = {  # target -> allowed classes for TEXT export (metadata always allowed)
     "local_processing": {"public", "internal", "confidential", "restricted"},
