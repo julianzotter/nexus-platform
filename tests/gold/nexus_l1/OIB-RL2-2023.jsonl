@@ -1,0 +1,22 @@
+{"id": "OIB-RL2-2023-Q01", "doc_id": "OIB-RL2-2023", "query": "maximale Größe Brandabschnitt in unterirdischen Geschoßen", "expected_section": "3.1.2"}
+{"id": "OIB-RL2-2023-Q02", "doc_id": "OIB-RL2-2023", "query": "brandabschnittsbildende Wand Überstand über Dach", "expected_section": "3.1.5"}
+{"id": "OIB-RL2-2023-Q03", "doc_id": "OIB-RL2-2023", "query": "Außenwand-Wärmedämmverbundsysteme Gebäudeklasse 4 und 5", "expected_section": "3.5.1"}
+{"id": "OIB-RL2-2023-Q04", "doc_id": "OIB-RL2-2023", "query": "Aufzüge die Brandabschnitte verbinden eigener Schacht", "expected_section": "3.6.1"}
+{"id": "OIB-RL2-2023-Q05", "doc_id": "OIB-RL2-2023", "query": "Brandfallsteuerung von Aufzügen zur Personenbeförderung", "expected_section": "3.6.3"}
+{"id": "OIB-RL2-2023-Q06", "doc_id": "OIB-RL2-2023", "query": "Abstand Feuerstätten Verbindungsstücke zu brennbaren Bauteilen", "expected_section": "3.7.2"}
+{"id": "OIB-RL2-2023-Q07", "doc_id": "OIB-RL2-2023", "query": "Abgasanlagen rußbrandbeständig", "expected_section": "3.8.1"}
+{"id": "OIB-RL2-2023-Q08", "doc_id": "OIB-RL2-2023", "query": "Wände und Decken von Räumen mit erhöhter Brandgefahr", "expected_section": "3.9.2"}
+{"id": "OIB-RL2-2023-Q09", "doc_id": "OIB-RL2-2023", "query": "wann ist ein Heizraum erforderlich", "expected_section": "3.9.4"}
+{"id": "OIB-RL2-2023-Q10", "doc_id": "OIB-RL2-2023", "query": "Batterieräume für stationäre Batterieanlagen", "expected_section": "3.9.11"}
+{"id": "OIB-RL2-2023-Q11", "doc_id": "OIB-RL2-2023", "query": "Rauchwarnmelder in Aufenthaltsräumen von Wohnungen", "expected_section": "3.11"}
+{"id": "OIB-RL2-2023-Q12", "doc_id": "OIB-RL2-2023", "query": "Rauchableitung aus unterirdischen Geschoßen Vorkehrungen", "expected_section": "3.12.1"}
+{"id": "OIB-RL2-2023-Q13", "doc_id": "OIB-RL2-2023", "query": "Photovoltaikanlagen auf Dächern Anforderungen", "expected_section": "3.13"}
+{"id": "OIB-RL2-2023-Q14", "doc_id": "OIB-RL2-2023", "query": "Abstand eines Bauwerks von der Nachbargrundstücksgrenze brandabschnittsbildende Wand", "expected_section": "4.1"}
+{"id": "OIB-RL2-2023-Q15", "doc_id": "OIB-RL2-2023", "query": "Gänge Unterteilung durch Rauchabschlusstüren alle 40 m", "expected_section": "5.3.3"}
+{"id": "OIB-RL2-2023-Q16", "doc_id": "OIB-RL2-2023", "query": "Sicherheitsbeleuchtung Nutzungen", "expected_section": "5.4"}
+{"id": "OIB-RL2-2023-Q17", "doc_id": "OIB-RL2-2023", "query": "Rettungsweg mit Geräten der Feuerwehr zulässig", "expected_section": "5.2.1"}
+{"id": "OIB-RL2-2023-Q18", "doc_id": "OIB-RL2-2023", "query": "Schulen Brandabschnitt Netto-Grundfläche oberirdische Geschoße", "expected_section": "7.2.5"}
+{"id": "OIB-RL2-2023-Q19", "doc_id": "OIB-RL2-2023", "query": "Verkaufsstätten Verkaufsfläche mehr als 600 m²", "expected_section": "7.4.2"}
+{"id": "OIB-RL2-2023-Q20", "doc_id": "OIB-RL2-2023", "query": "Fassadenbegrünungen Anforderungen", "expected_section": "3.5.12"}
+{"id": "OIB-RL2-2023-Q21", "doc_id": "OIB-RL2-2023", "query": "tragbare Feuerlöscher Mittel der ersten Löschhilfe", "expected_section": "3.10.1"}
+{"id": "OIB-RL2-2023-Q22", "doc_id": "OIB-RL2-2023", "query": "Ställe gegen darüberliegende Gebäudeteile Decke", "expected_section": "7.1.5"}
