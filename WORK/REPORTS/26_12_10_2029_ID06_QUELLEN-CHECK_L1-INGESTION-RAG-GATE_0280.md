@@ -25,7 +25,7 @@ registration_status: REGISTRATION_PENDING
 | Bau-/Abbruchabfall | KORR | EU-27 2024: 2 196 Mio. t gesamt, Bau 38,2 % (2022: 38,4 %) | [Eurostat Waste statistics](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Waste_statistics) (P2) |
 
 Offen: Patentschrift-PDF DEPATISnet (Ausgabedatum), Blezard-Primärquelle, aktueller GCB-Anteil (OWID-Host im Netz gesperrt), AT-Abfallwert (BAWP).
-Maschinenlesbar: `knowledge/source-checks/26_12_10_milestones.jsonl`.
+Maschinenlesbar: `knowledge/source-checks/26_12_10_2029_milestones.jsonl`.
 
 ## 2 L1-Ingestion + RAG-Gate (#11)
 | Stufe | Modul | Prüfung |
