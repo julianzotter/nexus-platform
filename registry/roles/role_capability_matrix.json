@@ -1,21 +1,22 @@
 {
  "name": "NEXUS_ROLE_CAPABILITY_MATRIX",
- "version": "1.2.1",
- "status": "ENTWURF",
- "as_of": "2026-11-25T00:10:00+01:00",
- "author": "ID06",
- "executor": "Claude Opus 5.5, claude.ai cloud session (gh REST, Google-Drive connector)",
- "role_register_version": "NEXUS-ROLES-v1.2",
+ "version": "1.3.0",
+ "status": "CURRENT",
+ "as_of": "2026-12-10T14:07:36+01:00",
+ "author": "ID03",
+ "executor": "OpenAI ChatGPT, implementation of ID01 decision dated 2026-12-10",
+ "role_register_version": "NEXUS-ROLES-v1.3",
  "role_authority": {
-  "source": "Manifest §4",
-  "repo_path": "governance/current/00_NEXUS_MANIFEST__CURRENT__2026-09-28.md",
-  "drive_id": "1POfiQCWHDU_7iVMj_A2X3mxNvEjR5Lvn"
+  "source": "Canonical Drive Manifest §4",
+  "repo_path": "governance/current/ROLE-ADOPTION-v1.3.md",
+  "source_sha256": "81f8b9017c687e0071c309ad69a6cd740324af6732ae0dd5f974674990919ddf",
+  "hash_scope": "full_manifest_bytes"
  },
- "note": "Derived view of Manifest §4 (sole role authority). Roles/functions follow the manifest and are checked by tests; this file adds observed capabilities only. A role label grants no platform rights; a capability is per runtime, session and operation.",
+ "note": "This public view tracks the roles approved by ID01 on 2026-12-10 in Manifest §4. ACTIVE means enrolled. Capabilities require operation-specific evidence from the current runtime in its own START_ACK. Earlier observations belong to the v1.2 snapshot only. This view contains no current access attestations. Report unverified model IDs and runtime instance IDs as null.",
  "legend": {
   "VERIFIED": "operation succeeded in a run whose evidence the author checked",
   "OBSERVED": "artifacts attributed to this role exist; executing run not checked by the author",
-  "NOT_TESTED": "no current evidence",
+  "NOT_TESTED": "no current per-operation evidence in this view",
   "BLOCKED": "attempt failed or was denied",
   "NONE": "inactive role (Manifest §4)",
   "HUMAN_RELAY": "only via ID01 copy/upload"
@@ -23,20 +24,17 @@
  "roles": [
   {
    "id": "ID01",
-   "actor": "Julian Zotter (human)",
-   "manifest_key": "Julian Zotter",
+   "actor": "Human-AI",
+   "manifest_key": "Human-AI",
    "function": "strategic authority, priorities, final decisions and approvals",
    "status": "ACTIVE",
-   "drive_read": "OBSERVED",
-   "drive_write": "OBSERVED",
-   "github_read": "OBSERVED",
-   "github_write": "OBSERVED",
-   "merge": "OBSERVED",
-   "runtimes": [
-    "workstation",
-    "GitHub account julianzotter"
-   ],
-   "evidence": "owner of WORK files; PR #123 merged as a0d739e (2026-11-24 21:51Z)"
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [],
+   "evidence": "Manifest §4. Earlier observations remain in the v1.2 snapshot."
   },
   {
    "id": "ID02",
@@ -45,15 +43,14 @@
    "function": "NEXUS AI Knowledge System Engineer and Administrator; equal rank with ID03; assists ID01",
    "status": "ACTIVE",
    "drive_read": "NOT_TESTED",
-   "drive_write": "OBSERVED",
+   "drive_write": "NOT_TESTED",
    "github_read": "NOT_TESTED",
    "github_write": "NOT_TESTED",
    "merge": "NOT_TESTED",
    "runtimes": [
-    "chatgpt.com Business",
-    "executor per run (e.g. OpenAI Codex)"
+    "ChatGPT Business"
    ],
-   "evidence": "WORK raw MD gdrive:1z78MpMDV__ett23O1BlOpCY3HmHi1lrW named ID02 (2026-11-24 20:55); executor not checked; Business runtime untested per ID03 pass"
+   "evidence": "Manifest §4. Earlier observations remain in the v1.2 snapshot."
   },
   {
    "id": "ID03",
@@ -61,17 +58,15 @@
    "manifest_key": "ChatGPT Private",
    "function": "NEXUS AI Knowledge System Engineer and Administrator; equal rank with ID02; additionally Chief Orchestrator; assists ID01",
    "status": "ACTIVE",
-   "drive_read": "OBSERVED",
-   "drive_write": "OBSERVED",
-   "github_read": "OBSERVED",
-   "github_write": "OBSERVED",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
    "merge": "NOT_TESTED",
    "runtimes": [
-    "chatgpt.com Private (GitHub + Drive connectors)",
-    "OpenAI Codex /root",
-    "GitHub Copilot cloud agent (per task)"
+    "ChatGPT Private"
    ],
-   "evidence": "ID03 pass 2026-11-24 22:38Z: Drive read, GitHub read/write via connector (commits 1b5071b..3372255); WORK raw MD gdrive:1AqhLUApBtkwwuaLBQvfjq2shpe5iyggC; _FRONTMATTER v008 executor OpenAI Codex /root"
+   "evidence": "Manifest §4. Earlier observations remain in the v1.2 snapshot."
   },
   {
    "id": "ID04",
@@ -89,7 +84,7 @@
     "Colab",
     "NotebookLM"
    ],
-   "evidence": "historical only (capability matrix v0.1, 2026-10-14)"
+   "evidence": "Manifest §4. Earlier observations remain in the v1.2 snapshot."
   },
   {
    "id": "ID05",
@@ -97,33 +92,35 @@
    "manifest_key": "Perplexity",
    "function": "targeted external research, primary sources, cross-check, contradiction search",
    "status": "ACTIVE",
-   "drive_read": "HUMAN_RELAY",
-   "drive_write": "HUMAN_RELAY",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
    "github_read": "NOT_TESTED",
    "github_write": "NOT_TESTED",
    "merge": "NOT_TESTED",
    "runtimes": [
-    "perplexity.ai"
+    "Perplexity",
+    "Comet",
+    "pplx-cli"
    ],
-   "evidence": "historical only (v0.1)"
+   "evidence": "Manifest §4. Earlier observations remain in the v1.2 snapshot."
   },
   {
    "id": "ID06",
    "actor": "Claude",
    "manifest_key": "Claude",
-   "function": "responsible coding and implementation; parser/registry, deterministic tools, evaluation, tests, regression loops",
+   "function": "coding, implementation, parser and registry integration, deterministic tools, evaluation, tests and regression loops, sole file-registry writer (_AGBS §6.6)",
    "status": "ACTIVE",
-   "drive_read": "VERIFIED",
-   "drive_write": "VERIFIED",
-   "github_read": "VERIFIED",
-   "github_write": "VERIFIED",
-   "merge": "BLOCKED",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
    "runtimes": [
-    "claude.ai cloud session + connectors",
+    "Claude Chat",
     "Claude Code",
-    "claude.ai scheduled tasks"
+    "Claude Cowork"
    ],
-   "evidence": "2026-11-24 22:3xZ Opus 5.5: Drive download Manifest 1POfiQ… (sha 09c8786b); Drive write 1d8ikFWZOPEBQUjKYIdvmAbFN_nOGWcmu readback sha 38a1ad5c match; clone a0d739e; push 8326ea0; merge via API denied by session permission policy"
+   "evidence": "Manifest §4. Earlier observations remain in the v1.2 snapshot."
   },
   {
    "id": "ID07",
@@ -132,21 +129,21 @@
    "function": "independent architecture/engineering auditor; never sole author and sole reviewer",
    "status": "ACTIVE",
    "drive_read": "NOT_TESTED",
-   "drive_write": "BLOCKED",
+   "drive_write": "NOT_TESTED",
    "github_read": "NOT_TESTED",
    "github_write": "NOT_TESTED",
    "merge": "NOT_TESTED",
    "runtimes": [
-    "chat.deepseek.com",
-    "DeepSeek Harness (Windows, Drive mount G:)"
+    "DeepSeek Chat",
+    "DeepSeek Harness"
    ],
-   "evidence": "DSH log pasted by ID01 2026-11-24: pwsh Win32 87 (ACL grant) and write tool EISDIR on G:\\Meine Ablage"
+   "evidence": "Manifest §4. Earlier observations remain in the v1.2 snapshot."
   },
   {
    "id": "ID08",
-   "actor": "Ollama (local)",
+   "actor": "Ollama + LM Studio",
    "manifest_key": "Ollama",
-   "function": "delegated local/private model execution; optional",
+   "function": "optional local or private inference and embeddings",
    "status": "OPTIONAL",
    "drive_read": "NOT_TESTED",
    "drive_write": "NOT_TESTED",
@@ -154,9 +151,10 @@
    "github_write": "NOT_TESTED",
    "merge": "NOT_TESTED",
    "runtimes": [
-    "local workstation"
+    "Ollama",
+    "LM Studio"
    ],
-   "evidence": "historical only"
+   "evidence": "ID01 decision 2026-12-10. Record local model, version and capability check per run."
   },
   {
    "id": "ID09",
@@ -185,6 +183,173 @@
    "merge": "NONE",
    "runtimes": [],
    "evidence": "Manifest §4"
+  },
+  {
+   "id": "ID11",
+   "actor": "Microsoft 365 Copilot",
+   "manifest_key": "Microsoft 365 Copilot",
+   "function": "Office workflows with Graph grounding, export via ID01, registration by ID06",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "Microsoft 365 Copilot",
+    "Copilot Chat",
+    "Microsoft 365 Family Copilot"
+   ],
+   "evidence": "ID01 decision 2026-12-10. No operating permissions inferred from registration."
+  },
+  {
+   "id": "ID12",
+   "actor": "Kimi",
+   "manifest_key": "Kimi",
+   "function": "long-context extraction and independent second analysis, export via ID01, registration by ID06",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "Kimi Chat",
+    "Kimi Code",
+    "Kimi Work"
+   ],
+   "evidence": "ID01 decision 2026-12-10. No operating permissions inferred from registration."
+  },
+  {
+   "id": "ID13",
+   "actor": "Nexus-AI-Assistent(dot)",
+   "manifest_key": "Nexus-AI-Assistent(dot)",
+   "function": "filing, evidence review, work-order coordination and GPT configuration backup",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "OpenAI ChatGPT Dot"
+   ],
+   "evidence": "ID01 decision 2026-12-10. Before further writes, report provider, model and runtime in the actor's START_ACK."
+  },
+  {
+   "id": "ID14",
+   "actor": "OpenAI Codex",
+   "manifest_key": "OpenAI Codex",
+   "function": "repository coding and implementation for explicitly assigned tickets",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "Codex CLI",
+    "Codex Cloud"
+   ],
+   "evidence": "ID01 decision 2026-12-10. No operating permissions inferred from registration."
+  },
+  {
+   "id": "ID15",
+   "actor": "GitHub Copilot",
+   "manifest_key": "GitHub Copilot",
+   "function": "code completion, implementation and pull request review with task, PR and commit provenance",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "GitHub Copilot IDE",
+    "GitHub Copilot CLI",
+    "GitHub Copilot cloud agent"
+   ],
+   "evidence": "ID01 decision 2026-12-10. No operating permissions inferred from registration."
+  },
+  {
+   "id": "ID16",
+   "actor": "Google Antigravity",
+   "manifest_key": "Google Antigravity",
+   "function": "agent-assisted development in the local IDE",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "Google Antigravity IDE"
+   ],
+   "evidence": "ID01 decision 2026-12-10. No operating permissions inferred from registration."
+  },
+  {
+   "id": "ID17",
+   "actor": "Augment Code",
+   "manifest_key": "Augment Code",
+   "function": "coding with repository context",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "Augment Code"
+   ],
+   "evidence": "ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK."
+  },
+  {
+   "id": "ID18",
+   "actor": "OpenClaw",
+   "manifest_key": "OpenClaw",
+   "function": "self-hosted agent and automation",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "OpenClaw"
+   ],
+   "evidence": "ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK."
+  },
+  {
+   "id": "ID19",
+   "actor": "Mistral",
+   "manifest_key": "Mistral",
+   "function": "model evaluation and test harness checks",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "Mistral"
+   ],
+   "evidence": "ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK."
+  },
+  {
+   "id": "ID20",
+   "actor": "Kilo Code",
+   "manifest_key": "Kilo Code",
+   "function": "coding with a configurable model provider",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "Kilo Code CLI"
+   ],
+   "evidence": "ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK."
   }
  ],
  "invalid_ids": {
@@ -192,21 +357,25 @@
  },
  "runtimes_without_role_id": [
   {
-   "runtime": "OpenAI Codex",
-   "rule": "coding tickets under ID06 responsibility (Manifest §4) unless the work order names another role; declare executor/provider/model per run"
+   "runtime": "ChatGPT Work / Cowork / Cloud Computer",
+   "rule": "Use ID02 or ID03 according to the verified workspace and record the executing instance."
   },
   {
-   "runtime": "GitHub Copilot cloud agent / Copilot CLI",
-   "rule": "role = ordering ID recorded in the task (task URL, PR, full SHA); else UNRESOLVED"
+   "runtime": "Claude Code / Claude Cowork",
+   "rule": "ID06 runtimes."
   },
   {
-   "runtime": "Microsoft 365 Copilot",
-   "rule": "no role ID; ID01 decision open"
+   "runtime": "Google AI Studio / Colab / NotebookLM",
+   "rule": "ID04 runtimes."
   },
   {
-   "runtime": "Kimi",
-   "rule": "no role ID; ID01 decision open"
+   "runtime": "Perplexity Computer / Comet",
+   "rule": "ID05 runtimes."
+  },
+  {
+   "runtime": "NVIDIA NIM / GitHub Models",
+   "rule": "API gateways. Record the actual model provider, executor and runtime per run."
   }
  ],
- "superseded": "governance/ROLE-ID-CAPABILITY-MATRIX-v1.2 hand-written ID03 version (commit 25bb3a3): ID05/ID06/ID07 descriptions contradicted Manifest §4; replaced by this generated view"
+ "superseded": "ROLE-ID-CAPABILITY-MATRIX-v1.2.md is historical. Preserve the original identity of earlier work orders. Assign new Codex tickets to ID14 and GitHub Copilot tickets to ID15 separately from the ordering role."
 }

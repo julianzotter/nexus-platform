@@ -36,3 +36,24 @@ class TestC2(unittest.TestCase):
     def test_determinism_no_mutation(self):
         orig=copy.deepcopy((self.subject,self.r,self.v));self.assertEqual(self.runp(),self.runp());self.assertEqual(orig,(self.subject,self.r,self.v))
     def test_unknown_human_approval_ignored(self): self.subject['release_status']='RELEASED';self.assertEqual(self.runp()['release_status'],'NO_RELEASE')
+
+    def test_v13_role_ids_do_not_grant_release_or_self_review(self):
+        for actor in ("ID08", *(f"ID{n}" for n in range(11, 21))):
+            self.subject["author_roles"] = [actor]
+            self.v[0]["reviewer_role"] = "ID02"
+            result = self.runp()
+            self.assertEqual(result["state"], "READY_FOR_ID01_DECISION_PREVIEW")
+            self.assertEqual(result["release_status"], "NO_RELEASE")
+            self.v[0]["reviewer_role"] = actor
+            self.blocked()
+            self.subject["author_roles"] = ["ID03"]
+            self.assertEqual(self.runp()["state"], "READY_FOR_ID01_DECISION_PREVIEW")
+
+    def test_legacy_and_unknown_roles_remain_blocked(self):
+        for actor in ("ID09", "ID10", "ID21", "ID93"):
+            self.subject["author_roles"] = [actor]
+            self.v[0]["reviewer_role"] = "ID02"
+            self.blocked()
+            self.subject["author_roles"] = ["ID03"]
+            self.v[0]["reviewer_role"] = actor
+            self.blocked()

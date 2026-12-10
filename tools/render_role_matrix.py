@@ -1,22 +1,47 @@
 """Render registry/roles/role_capability_matrix.json as a Markdown table.
 
-Usage: python tools/render_role_matrix.py [--check] [--panel CONTROL_DATA_JSON]
+Usage: python tools/render_role_matrix.py [--check] [--panel CONTROL_DATA_JSON] [--verify-source PATH]
+--verify-source verifies a private, local copy of the full canonical Manifest before use.
+The input path and the source bytes are never included in generated outputs.
 --check exits 1 if the committed Markdown or panel roles differ from the rendering.
 --panel writes the generated roles into the "roles" key of a Control Panel
         control-data.json (schema 4.1.x) in place; other keys stay untouched.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "registry" / "roles" / "role_capability_matrix.json"
-OUT = ROOT / "governance" / "ROLE-ID-CAPABILITY-MATRIX-v1.2.md"
+OUT = ROOT / "governance" / "ROLE-ID-CAPABILITY-MATRIX-v1.3.md"
 PANEL_OUT = ROOT / "registry" / "roles" / "panel_roles.json"
 COLS = ["drive_read", "drive_write", "github_read", "github_write", "merge"]
 PANEL_STATUS = {"ACTIVE": "ACTIVE", "OPTIONAL": "AVAILABLE", "INACTIVE": "UNASSIGNED"}
+
+
+def verify_source(raw: bytes, data: dict) -> None:
+    """Compare original bytes and declared assignments without publishing the private source."""
+    authority = data["role_authority"]
+    if (authority["hash_scope"] != "full_manifest_bytes" or
+            hashlib.sha256(raw).hexdigest() != authority["source_sha256"]):
+        raise ValueError("Canonical manifest SHA-256 mismatch")
+    text = raw.decode("utf-8").replace(r"\.", ".")
+    section = text.split("4. AUTHORITY AND ROLES", 1)
+    if len(section) != 2 or "5. LEADERSHIP" not in section[1]:
+        raise ValueError("Missing manifest section 4 boundaries")
+    roles = section[1].split("5. LEADERSHIP", 1)[0]
+    if data["role_register_version"] not in roles:
+        raise ValueError("Manifest role version mismatch")
+    for role in data["roles"]:
+        key = re.escape(role["manifest_key"])
+        if not re.search(rf"\b{role['id']}\b[^\n]{{0,32}}{key}", roles):
+            raise ValueError(f"Manifest role mismatch: {role['id']}")
+    if not re.search(r"\bID08\b[^\n]*LM Studio", roles) or not re.search(r"\bID93\b[^\n]*invalid", roles, re.I):
+        raise ValueError("Local runtimes or invalid identity mismatch")
 
 
 def render(data: dict) -> str:
@@ -26,7 +51,8 @@ def render(data: dict) -> str:
         "",
         f"Generated from `{SRC.relative_to(ROOT).as_posix()}` - do not edit by hand.",
         f"Status {data['status']} - as of {data['as_of']} - author {data['author']}.",
-        f"Role authority: {a['source']} (`{a['repo_path']}`, Drive `{a['drive_id']}`).",
+        f"Role authority: {a['source']}. Public projection: `{a['repo_path']}`.",
+        f"SHA-256 of the complete source manifest: `{a['source_sha256']}`.",
         "",
         data["note"],
         "",
@@ -85,6 +111,9 @@ def check(outputs: dict[Path, str]) -> int:
 
 def main(argv: list[str]) -> int:
     data = json.loads(SRC.read_text(encoding="utf-8"))
+    if "--verify-source" in argv:
+        path = Path(argv[argv.index("--verify-source") + 1])
+        verify_source(path.read_bytes(), data)
     outputs = {OUT: render(data), PANEL_OUT: panel_json(data)}
     if "--check" in argv:
         return check(outputs)

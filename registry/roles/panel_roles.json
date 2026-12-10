@@ -1,8 +1,8 @@
 {
   "generated_from": "registry/roles/role_capability_matrix.json",
-  "matrix_version": "1.2.1",
-  "role_register_version": "NEXUS-ROLES-v1.2",
-  "as_of": "2026-11-25T00:10:00+01:00",
+  "matrix_version": "1.3.0",
+  "role_register_version": "NEXUS-ROLES-v1.3",
+  "as_of": "2026-12-10T14:07:36+01:00",
   "columns": [
     "id",
     "actor",
@@ -13,23 +13,23 @@
   "roles": [
     [
       "ID01",
-      "Julian Zotter (human)",
+      "Human-AI",
       "strategic authority, priorities, final decisions and approvals",
-      "drive_read=OBSERVED · drive_write=OBSERVED · github_read=OBSERVED · github_write=OBSERVED · merge=OBSERVED",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
       "OWNER"
     ],
     [
       "ID02",
       "ChatGPT Business",
       "NEXUS AI Knowledge System Engineer and Administrator; equal rank with ID03; assists ID01",
-      "drive_read=NOT_TESTED · drive_write=OBSERVED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
       "ACTIVE"
     ],
     [
       "ID03",
       "ChatGPT Private",
       "NEXUS AI Knowledge System Engineer and Administrator; equal rank with ID02; additionally Chief Orchestrator; assists ID01",
-      "drive_read=OBSERVED · drive_write=OBSERVED · github_read=OBSERVED · github_write=OBSERVED · merge=NOT_TESTED",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
       "ACTIVE"
     ],
     [
@@ -43,27 +43,27 @@
       "ID05",
       "Perplexity",
       "targeted external research, primary sources, cross-check, contradiction search",
-      "drive_read=HUMAN_RELAY · drive_write=HUMAN_RELAY · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
       "ACTIVE"
     ],
     [
       "ID06",
       "Claude",
-      "responsible coding and implementation; parser/registry, deterministic tools, evaluation, tests, regression loops",
-      "drive_read=VERIFIED · drive_write=VERIFIED · github_read=VERIFIED · github_write=VERIFIED · merge=BLOCKED",
+      "coding, implementation, parser and registry integration, deterministic tools, evaluation, tests and regression loops, sole file-registry writer (_AGBS §6.6)",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
       "ACTIVE"
     ],
     [
       "ID07",
       "DeepSeek",
       "independent architecture/engineering auditor; never sole author and sole reviewer",
-      "drive_read=NOT_TESTED · drive_write=BLOCKED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
       "ACTIVE"
     ],
     [
       "ID08",
-      "Ollama (local)",
-      "delegated local/private model execution; optional",
+      "Ollama + LM Studio",
+      "optional local or private inference and embeddings",
       "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
       "AVAILABLE"
     ],
@@ -82,6 +82,76 @@
       "UNASSIGNED"
     ],
     [
+      "ID11",
+      "Microsoft 365 Copilot",
+      "Office workflows with Graph grounding, export via ID01, registration by ID06",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
+      "ID12",
+      "Kimi",
+      "long-context extraction and independent second analysis, export via ID01, registration by ID06",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
+      "ID13",
+      "Nexus-AI-Assistent(dot)",
+      "filing, evidence review, work-order coordination and GPT configuration backup",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
+      "ID14",
+      "OpenAI Codex",
+      "repository coding and implementation for explicitly assigned tickets",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
+      "ID15",
+      "GitHub Copilot",
+      "code completion, implementation and pull request review with task, PR and commit provenance",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
+      "ID16",
+      "Google Antigravity",
+      "agent-assisted development in the local IDE",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
+      "ID17",
+      "Augment Code",
+      "coding with repository context",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
+      "ID18",
+      "OpenClaw",
+      "self-hosted agent and automation",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
+      "ID19",
+      "Mistral",
+      "model evaluation and test harness checks",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
+      "ID20",
+      "Kilo Code",
+      "coding with a configurable model provider",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
       "ID93",
       "INVALID",
       "typo for ID03",
@@ -90,29 +160,36 @@
     ],
     [
       "—",
-      "OpenAI Codex",
-      "coding tickets under ID06 responsibility (Manifest §4) unless the work order names another role; declare executor/provider/model per run",
+      "ChatGPT Work / Cowork / Cloud Computer",
+      "Use ID02 or ID03 according to the verified workspace and record the executing instance.",
       "no role ID",
       "UNASSIGNED"
     ],
     [
       "—",
-      "GitHub Copilot cloud agent / Copilot CLI",
-      "role = ordering ID recorded in the task (task URL, PR, full SHA); else UNRESOLVED",
+      "Claude Code / Claude Cowork",
+      "ID06 runtimes.",
       "no role ID",
       "UNASSIGNED"
     ],
     [
       "—",
-      "Microsoft 365 Copilot",
-      "no role ID; ID01 decision open",
+      "Google AI Studio / Colab / NotebookLM",
+      "ID04 runtimes.",
       "no role ID",
       "UNASSIGNED"
     ],
     [
       "—",
-      "Kimi",
-      "no role ID; ID01 decision open",
+      "Perplexity Computer / Comet",
+      "ID05 runtimes.",
+      "no role ID",
+      "UNASSIGNED"
+    ],
+    [
+      "—",
+      "NVIDIA NIM / GitHub Models",
+      "API gateways. Record the actual model provider, executor and runtime per run.",
       "no role ID",
       "UNASSIGNED"
     ]
