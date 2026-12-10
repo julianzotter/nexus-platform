@@ -178,3 +178,15 @@ def test_r12_error_exit_codes_unaltered(tmp_path: Path) -> None:
     r = _run(["ingest", str(junk), "--doc-id", "G", "--out", str(tmp_path / "o"),
               "--classification", "internal"], tmp_path)
     assert r.returncode == 13 and "QUALITY" in r.stderr.decode("utf-8")
+
+
+def test_r13_source_check_validator_cp1252(tmp_path: Path) -> None:
+    row = {"fact_id": "F-Größe-γ", "claim": "Prüfwert", "status": "VER", "atoms": [],
+           "checked_by": "ID06", "checked_at": "2026-12-10"}
+    src = tmp_path / "prüfung.jsonl"
+    src.write_text(json.dumps(row, ensure_ascii=False) + "\n", encoding="utf-8")
+    env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0", PYTHONPATH=str(ROOT))
+    r = subprocess.run([sys.executable, str(ROOT / "tools/source_check_validate.py"), str(src)],
+                       env=env, capture_output=True, timeout=60, check=False)
+    assert r.returncode == 1 and r.stderr == b""                    # finding, not a crash
+    assert json.loads(r.stdout.decode("utf-8"))["fact_id"] == "F-Größe-γ"

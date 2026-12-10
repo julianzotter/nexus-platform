@@ -1,7 +1,7 @@
 """Validate source-check JSONL rows against the nexus-source-check hard gates.
 
 Usage: python tools/source_check_validate.py knowledge/source-checks/<file>.jsonl
-Exit 0 = all rows valid, 1 = findings (printed as JSON lines).
+Exit 0 = all rows valid, 1 = findings (printed as JSON lines, always UTF-8 - also on a cp1252 console).
 """
 from __future__ import annotations
 
@@ -44,7 +44,15 @@ def check_row(row: dict[str, Any]) -> list[str]:
     return errs
 
 
+def _utf8_stdio() -> None:
+    """Non-ASCII fact ids/claims must not crash on cp1252 (crash = exit 1 = indistinguishable from findings)."""
+    for stream in (sys.stdout, sys.stderr):
+        if (reconf := getattr(stream, "reconfigure", None)) is not None:
+            reconf(encoding="utf-8", errors="strict")
+
+
 def main(argv: list[str]) -> int:
+    _utf8_stdio()
     bad = 0
     for i, line in enumerate(Path(argv[1]).read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
