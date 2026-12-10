@@ -46,5 +46,5 @@ Status im Dashboard nach eingearbeiteter Korrektur: KORR → VER (Fassung ist da
 Ein Ablauf, keine eigene Laufzeit, keine Hooks/MCP-Server; nutzt vorhandene Connectoren. Aufnahme in das Plugin `nexus-aec-engineering` erst, wenn ein eigener Prüf-Connector (z. B. DEPATISnet-Abruf) entsteht.
 
 ## Log
-- 2026-12-10 ID06: MVP aus IMPROVEMENT#10, erster Lauf an 4 Meilenstein-Fakten (siehe knowledge/source-checks/26_12_10_2029_milestones.jsonl).
+- 2026-12-10 ID06: MVP aus IMPROVEMENT#10, erster Lauf an 4 Meilenstein-Fakten (siehe knowledge/source-checks/dashboard-milestones.jsonl).
 - 2026-12-10 ID06: v0.2.0 – Validator ergänzt; Erstlauf fand M1824-RELEVANZ als KORR mit nur P4 → auf CHK gesetzt (Dashboard V3 führt es bereits als CHK). Tests tests/test_source_check_validate.py.

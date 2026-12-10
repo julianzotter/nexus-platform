@@ -33,7 +33,7 @@ def test_v03_missing_url_is_no_source() -> None:
 
 
 def test_v04_committed_milestones_valid(tmp_path: Path) -> None:
-    assert main(["x", str(ROOT / "knowledge/source-checks/26_12_10_2029_milestones.jsonl")]) == 0
+    assert main(["x", str(ROOT / "knowledge/source-checks/dashboard-milestones.jsonl")]) == 0
     bad = tmp_path / "b.jsonl"
     bad.write_text(json.dumps(_row("VER", "P5")) + "\n", encoding="utf-8")
     assert main(["x", str(bad)]) == 1
