@@ -4,6 +4,7 @@
 9d4595d14698481f953a3a4fe48cbd2b0f8f968457d92d9e1df814c0f07c89e8  ./artifacts-capabilities/SKILL.md
 dda769b6f09429b50a486efe3686bf4103ac082ebea96b3e54ca0968734f4e44  ./daily-gpt-developement-report/SKILL.md
 3997d70242f1cb03dbed740effc4a311ef80114d794432ffa15b7e9542af0100  ./daily-recall/SKILL.md
+31d5f75b1717149664ced6d714b709127f7490c830cbe17d7bce79b449ebffe5  ./grill-me/SKILL.md
 b39beb054c9ab04f80df052462d3a2eff00e13cf206806630b499815f46ebeed  ./knowledge-ingestion/SKILL.md
 d55ff703bff5bc6851ad7494f452f197b066e9b33480d56d4f5744f4fe0024ed  ./knowledge-quality-gate/SKILL.md
 316cf1e0bb2ccc8675e2a679a5563cbf10dc12fb0147bcaf02c8be44f7c11d3f  ./mail-harvester/SKILL.md
@@ -19,6 +20,7 @@ a0289e60efd9ce5fa8cc94809430dc4ead515f78cd50d776e6057774deaf028d  ./mail-harvest
 e11872f303684003a4acccebb037ac7e16058cef6ac74a9256c7f92c41594526  ./mail-harvester/search_mail.py
 0cbeef9bc5dd98ffa6cbb639457552870d77c8c4c0f831210c2c110d84a10b92  ./mail-harvester/secrets.cmd.example
 e30318c647c8439eb4c5bc52720ee4253b21afb97f8488479201da08bf0bad94  ./mail-harvester/secrets.env.example
+0379916840c92c33b49273a24960a0effc83f763570990dfa74070ef21ae83f8  ./nexus-emerging-oneshot/SKILL.md
 2539b999c3098b574ac5e8235d319303176aaff31a35081efc14cc15661bdec9  ./reuse-cot-workflow/SKILL.md
 59e58944bd105a7a60d5c37e206908fcbc475e4ecb818c9a4199a080dfa199da  ./source-governance/SKILL.md
 16a361dd414b6fa64ca96cef1e9d85233b03cfd54419afd932a049cddcb9b40d  ./speed-team/SKILL.md
