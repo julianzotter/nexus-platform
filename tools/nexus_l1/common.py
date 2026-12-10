@@ -68,6 +68,9 @@ class Block:
     text_raw: str
     text_norm: str = ""
     block_hash: str = ""
+    table_label: str | None = None   # only on dedicated PDF table pages
+
+    line_end: int | None = None       # end before dehyphenation
 
     def finalize(self) -> "Block":
         self.text_norm = normalize(self.text_raw)
