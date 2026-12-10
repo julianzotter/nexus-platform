@@ -6,10 +6,8 @@ status: MVP
 code: tools/nexus_l1/
 timestamp: "2026-10-13"
 priority: 2
-depends_on:
-- source-governance
-replaces:
-- pdf-ground-truth-freeze
+depends_on: [source-governance]
+replaces: [pdf-ground-truth-freeze]
 ---
 
 # knowledge-ingestion
