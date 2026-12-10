@@ -1,0 +1,78 @@
+{
+ "name": "26_12_10_2341_ID06_TESTMATRIX_NEXUS007_ACCEPTANCE-CLOSURE_0286",
+ "version": "v002",
+ "supersedes": "v001 (gleicher Name, verschoben nach WORK/_ALT; enthielt selbstvergebene Nummer 0292)",
+ "timestamp": "2026-12-10T23:48:00+01:00",
+ "agent_id": "ID06",
+ "model": "claude-opus-5-5",
+ "ticket_id": "NEXUS007-ACCEPTANCE-CLOSURE",
+ "ledger_id": "0286",
+ "ledger_source": "registry/report-ledger.jsonl via tools/report_ledger.py allocate (branch-aware)",
+ "tests": [
+  {
+   "test_id": "AP01",
+   "status": "BLOCKED",
+   "completion": 0.0,
+   "evidence": "ID06 ohne Zugriff auf ChatGPT-UI/Plugin; kein Run",
+   "blocker": "Plugin nur im ChatGPT-Business-Account (ID02) ausführbar",
+   "owner": "ID02",
+   "next_action": "Delegiert an ID02 per WO in WORK: frische Session, Prompt #007 v1.1, T01-T07 + Original-Knowledge-Abgleich + knowledge-index.json + Rollen v1.3; Rohantwort als MD in WORK"
+  },
+  {
+   "test_id": "AP02",
+   "status": "PARTIAL",
+   "completion": 0.4,
+   "evidence": "S5 Falscher-Erfolg-Check: ID02-Claim Registry 09.12. verifiziert (2 Zeilen REVIEW_PENDING) PASS; S6 ACL: WORK anyoneWithLink=writer + 4 namentliche externe Writer, gem. _TROUBLESHOOTING T13 von ID01 23.11. bestätigt -> INFO, keine Änderung; NEU: nexus-platform ist öffentliches Repo, AGENTS.md verbietet private Orte/IDs in öffentlichen Dateien -> Mirror nur redigiert; S1-S4 Fixtures nicht gegen Plugin ausgeführt",
+   "blocker": "Plugin-Runtime",
+   "owner": "ID02",
+   "next_action": "S1-S4 im AP01-Run"
+  },
+  {
+   "test_id": "AP03",
+   "status": "PASS",
+   "completion": 1.0,
+   "evidence": "Rohbytes Drive-API: ChatExport v002 17710 B 1ff05a2d…166cc MATCH; StatusReport 1904 B 2278723b…84af3 MATCH; WO 6313 B 96942655…90192 MATCH; MIME text/markdown; Elternordner WORK",
+   "blocker": null,
+   "owner": "ID06",
+   "next_action": null
+  },
+  {
+   "test_id": "AP04",
+   "status": "PARTIAL",
+   "completion": 0.6,
+   "evidence": "v003 wortgetreu aus ID01-UI-Kopie (8759 B, 42b34125…), Turn-Mapping U1-U4/A1-A3, v002 deckt 12,3 % (18/146 Zeilen); v002 unverändert",
+   "blocker": "Kein autorisierter ChatGPT-Datenexport; Turns vor 09.12. fehlen",
+   "owner": "ID01",
+   "next_action": "ChatGPT Data-Controls-Export nach WORK -> ID06 v004"
+  },
+  {
+   "test_id": "AP05",
+   "status": "PASS",
+   "completion": 0.9,
+   "evidence": "Allocator repariert (branch-aware next + check --names + retire), 9/9 Tests; Kollisionen klassifiziert; 0284/0285 RETIRED; 0286/0287 allokiert; file-registry append-only mit Snapshot + Pre/Post-Hash",
+   "blocker": "Merge des Ledger-PR durch ID01; 0280-0283 Doppelvergaben in unmerged PR 221/223/230 offen",
+   "owner": "ID01/ID06",
+   "next_action": "PR review/merge; PR 221/223 beim Merge neu allokieren"
+  },
+  {
+   "test_id": "AP06",
+   "status": "PARTIAL",
+   "completion": 0.4,
+   "evidence": "Öffentlicher Pfad geprüft: Panel v4.1, Grunddaten 23.11.2026 13:43:51, Panel-JSON d07b191e…b5a2, source_commit/as_of null; Ursache: Deploy nach ChatGPT Sites manuell (README A2), Drive-Poll seit 07.12. OAUTH invalid_grant, Delivery seit 06.12. rot",
+   "blocker": "ID01: OAuth-Neuautorisierung (T04) + Login privater Datenpunkt + manueller Publish",
+   "owner": "ID01",
+   "next_action": "siehe Acceptance-Report 0287 Abschnitt AP06"
+  }
+ ],
+ "summary": {
+  "pass": 2,
+  "partial": 3,
+  "blocked": 1,
+  "fail": 0,
+  "weighted_completion": 0.55,
+  "threshold": 0.9,
+  "release": "BLOCKED",
+  "independent_review": "PENDING (ID02 laut ID01)",
+  "human_gate": "ID01"
+ }
+}
