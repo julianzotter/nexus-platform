@@ -1,4 +1,4 @@
-"""CLI: python -m tools.nexus_l1.cli {ingest|query|check} ...  Exit codes: 0 ok, 2 BLOCK, 11 governance, 12 format."""
+"""CLI: python -m tools.nexus_l1.cli {ingest|query|check} ...  Exit codes: 0 ok, 2 BLOCK, 11 governance, 12 format, 13 quality/OCR."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .gate import Package, check_claim
 from .pipeline import GovernanceError, ingest
-from .preparse import UnsupportedFormat
+from .preparse import QualityError, UnsupportedFormat
 
 
 def _args(argv: list[str] | None) -> argparse.Namespace:
@@ -43,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"GOVERNANCE: {e}", file=sys.stderr); return 11
     except UnsupportedFormat as e:
         print(f"FORMAT: {e}", file=sys.stderr); return 12
+    except QualityError as e:
+        print(f"QUALITY: {e}", file=sys.stderr); return 13
 
 
 if __name__ == "__main__":

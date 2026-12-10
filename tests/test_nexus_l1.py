@@ -122,3 +122,35 @@ def test_l07_symbols_and_heading_not_evidence(pkg: Package) -> None:
     assert pkg.clauses["SAMPLE-EC5#2.4(2):note1"]["semantic"]["symbols"] == []    # no word noise
     d = check_claim(pkg, "Teilsicherheitsbeiwerte", ["SAMPLE-EC5#2.4"])
     assert "G3_INFORMATIVE_SOURCE_ONLY" in d.reasons
+
+
+# --- hardening on real-norm failure modes (generated fixtures, no norm text) ---
+from tools.nexus_l1.evaluate import evaluate, is_hit, section_of  # noqa: E402
+from tools.nexus_l1.preparse import QualityError, clean_pages  # noqa: E402
+
+BODY = "Die Bemessung erfolgt nach den Regeln und der Nachweis ist für die Bauteile zu führen und es gilt die Tabelle."
+
+
+def test_h01_repeated_lines_removed() -> None:
+    pages = [f"Lizenznehmer Muster GmbH Musterstraße 1\n{i}.1 Abschnitt\n{BODY} Seite {i}." for i in range(1, 6)]
+    out, q = clean_pages(pages)
+    assert q.removed_repeated_lines == 5
+    assert all("Lizenznehmer" not in p for p in out)
+
+
+def test_h02_garbled_pdf_raises_quality_error(tmp_path: Path) -> None:
+    junk = " ".join(f"x{i}q zr{i}k" for i in range(40))
+    src = tmp_path / "garbled.md"
+    src.write_text("\f".join([junk] * 4), encoding="utf-8")
+    with pytest.raises(QualityError):
+        preparse(src)
+    assert main(["ingest", str(src), "--doc-id", "G", "--out", str(tmp_path / "o"),
+                 "--classification", "internal"]) == 13
+
+
+def test_h03_evaluator_section_matching(pkg: Package) -> None:
+    assert section_of("D#6.2.2(1):eq(6.2)") == "6.2.2"
+    assert is_hit("6.2.2", "6.2") and not is_hit("6.20", "6.2")
+    gold = [{"id": "q1", "doc_id": DOC, "query": "SAMPLE-EC5#6.1.2(1)", "expected_section": "6.1.2"}]
+    res = evaluate(pkg, gold, k=5)
+    assert res["recall_at_k"] == 1.0 and res["mrr"] == 1.0

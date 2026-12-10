@@ -8,7 +8,7 @@ from typing import Any
 from . import __version__
 from .common import CLASSES, canonical_json, sha256_bytes, sha256_text
 from .index import package_files, write_package
-from .preparse import preparse
+from .preparse import Quality, preparse
 from .semantic import semantic_parse
 from .structured import structure
 
@@ -34,7 +34,8 @@ def ingest(src: Path, doc_id: str, out_dir: Path, classification: str = "unknown
     src_hash = sha256_bytes(src.read_bytes())
     cls = _check_decision(src_hash, classification, decision)
     config = {"doc_id": doc_id, "informative_annexes": sorted(informative_annexes), "version": __version__}
-    blocks = preparse(src)
+    quality = Quality()
+    blocks = preparse(src, quality)
     clauses = structure(blocks, doc_id)
     clauses = semantic_parse(clauses, set(informative_annexes))
     steps: list[dict[str, Any]] = [
@@ -43,5 +44,7 @@ def ingest(src: Path, doc_id: str, out_dir: Path, classification: str = "unknown
         {"step": "semantic", "out": sha256_text(canonical_json([c.semantic for c in clauses]))},
     ]
     meta = {"source_name": src.name, "source_sha256": src_hash, "classification": cls,
-            "config_sha256": sha256_text(canonical_json(config)), "config": config, "steps": steps}
+            "config_sha256": sha256_text(canonical_json(config)), "config": config, "steps": steps,
+            "quality": {"pages": quality.pages, "removed_repeated_lines": quality.removed_repeated_lines,
+                        "glyph_tokens": quality.glyph_tokens, "garbled_pages": len(quality.garbled_pages)}}
     return write_package(package_files(clauses, meta), out_dir)

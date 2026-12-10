@@ -21,6 +21,10 @@ RE_PARA = re.compile(r"^\((\d+)\)(P?)\s+")
 RE_NOTE = re.compile(r"^(?:NOTE|ANMERKUNG)\s*(\d*)", re.I)
 RE_TABLE = re.compile(r"^(?:Table|Tabelle)\s+((?:[A-Z]\.)?\d+(?:\.\d+)*)", re.I)
 RE_EQNO = re.compile(r"\(((?:[A-Z]\.)?\d+\.\d+[a-z]?)\)\s*$")
+RE_TOC = re.compile(r"(\.{4,}|…)\s*\d{1,4}\s*$")
+UNITS = {"mpa", "mm", "cm", "m", "kn", "kn/m", "kn/m²", "n/mm²", "n/mm2", "%", "°c", "kg", "min", "h", "m²", "m2"}
+MODAL_HINT = re.compile(r"\b(gilt|gelten|ist|sind|muss|müssen|darf|dürfen|shall|should|may|must)\b", re.I)
+MAX_TOP_SECTION = 20
 
 
 @dataclass
@@ -37,15 +41,32 @@ def _update_heading(st: _State, section: str, title: str) -> None:
     st.section, st.para, st.notes = section, None, 0
 
 
-def classify(block: Block, st: _State) -> tuple[str, str, str | None]:
-    """Return (kind, section, para) and advance state. Pure rule order, no heuristics on content."""
+def _plausible_section(sec: str, title: str) -> bool:
+    """Reject numbers that are values ('50 MPa'), page numbers or out-of-range sections."""
+    top = sec.split(".")[0]
+    first = title.split()[0].lower().rstrip(".,;:") if title.split() else ""
+    return ((not top.isdigit() or 0 < int(top) <= MAX_TOP_SECTION) and first not in UNITS
+            and title[:1].isalpha())
+
+
+def _is_body(block: Block, title: str) -> bool:
+    """Numbered clause with body text (OIB/ÖNORM style '3.1.2 Brandabschnitte ... dürfen ...')."""
     t = block.text_norm
+    return len(t) > 80 or "\n" in block.text_raw.strip() or t.endswith((":", ".")) or bool(MODAL_HINT.search(title))
+
+
+def classify(block: Block, st: _State) -> tuple[str, str, str | None]:
+    """Return (kind, section, para) and advance state. Fixed rule order, layout-free."""
+    t = block.text_norm
+    if RE_TOC.search(t):
+        return "toc", st.section, None
     if m := RE_ANNEX.match(t):
         _update_heading(st, m.group(1), m.group(2) or f"Annex {m.group(1)}")
         return "annex", st.section, None
-    if (m := RE_HEADING.match(t)) and len(t) < 120 and not RE_EQNO.search(t):
-        _update_heading(st, m.group(1), m.group(2))
-        return "heading", st.section, None
+    if (m := RE_HEADING.match(t)) and not RE_EQNO.search(t) and _plausible_section(m.group(1), m.group(2)):
+        body = _is_body(block, m.group(2))
+        _update_heading(st, m.group(1), m.group(2)[:60] if body else m.group(2))
+        return ("paragraph" if body else "heading"), st.section, None
     if m := RE_PARA.match(t):
         st.para, st.notes = m.group(1) + m.group(2), 0
         return "paragraph", st.section, st.para
@@ -75,8 +96,12 @@ def structure(blocks: list[Block], doc_id: str) -> list[Clause]:
     st, out, by_id = _State(), [], {}
     for b in blocks:
         kind, section, para = classify(b, st)
+        if kind == "toc":
+            continue                                       # table of contents is never content
         cid = _clause_id(doc_id, kind, section, para, b, st)
-        if cid in by_id and kind == "paragraph":
+        if cid in by_id and kind in ("heading", "annex"):
+            out.remove(by_id.pop(cid))                     # later (body) heading wins over earlier one
+        if cid in by_id and kind in ("paragraph", "formula", "table", "note"):
             c = by_id[cid]
             c.text += "\n" + b.text_raw
             c.block_hashes.append(b.block_hash)

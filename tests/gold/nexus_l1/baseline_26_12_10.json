@@ -1,0 +1,20 @@
+{
+ "EN1992-1-1": {
+  "root_hash": "646e687d612bd436a7cf381aed77fc98ad1c9d1998c7aed1ea1c0dee4d5a5110",
+  "k": 5,
+  "n": 22,
+  "recall_at_k": 0.9545,
+  "mrr": 0.8447,
+  "misses": [
+   "EN1992-1-1-Q19"
+  ]
+ },
+ "OIB-RL2-2023": {
+  "root_hash": "ee1580b2f96067563cd2ce1df6dce7a93bc2023359da813c50f47faa20a24413",
+  "k": 5,
+  "n": 22,
+  "recall_at_k": 1.0,
+  "mrr": 0.9773,
+  "misses": []
+ }
+}

@@ -1,8 +1,8 @@
 ---
 name: nexus-source-check
 description: "Prüft offene CHK-Fakten (Meilensteine, Kennzahlen, Patente) gegen Primär- und Open-Access-Quellen und liefert je Fakt Status VER/KORR/CHK/BLK mit Zitat, URL, Abrufdatum. Bei 'Quellen-Check', 'check source', CHK-Status oder vor Veröffentlichung."
-version: "0.1.0"
-status: MVP
+version: "0.2.0"
+status: BETA
 owner: ID06
 depends_on: [source-governance]
 ---
@@ -32,6 +32,10 @@ Jeder Fakt mit Status `CHK` wird zu `VER` (belegt), `KORR` (belegt, Formulierung
 ## Ausgabeschema (jsonl)
 `{"fact_id","claim","status","corrected_claim","atoms":[{"atom","value","source_level","url","quote","retrieved"}],"open":[...],"checked_by":"ID06","checked_at"}`
 
+## Validator (Pflicht vor Ablage)
+`python tools/source_check_validate.py <file>.jsonl` → Exit 1 bei Regelverstoß: VER braucht P1/P2 mit URL+Datum; KORR braucht ≤ P3 und `corrected_claim`; Zitate < 25 Wörter.
+Status im Dashboard nach eingearbeiteter Korrektur: KORR → VER (Fassung ist dann belegt).
+
 ## Hard Gates
 - Kein `VER` ohne geöffnete Quelle ≥ P2 (bzw. P1 bei Patent/Norm).
 - Netzwerk-Block / Paywall → Fakt bleibt `CHK` mit Grund, nie raten.
@@ -43,3 +47,4 @@ Ein Ablauf, keine eigene Laufzeit, keine Hooks/MCP-Server; nutzt vorhandene Conn
 
 ## Log
 - 2026-12-10 ID06: MVP aus IMPROVEMENT#10, erster Lauf an 4 Meilenstein-Fakten (siehe knowledge/source-checks/26_12_10_milestones.jsonl).
+- 2026-12-10 ID06: v0.2.0 – Validator ergänzt; Erstlauf fand M1824-RELEVANZ als KORR mit nur P4 → auf CHK gesetzt (Dashboard V3 führt es bereits als CHK). Tests tests/test_source_check_validate.py.
