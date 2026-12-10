@@ -328,6 +328,29 @@ function render() {
   }));
 }
 
+// T13 (#151): WORK lists (Drive = document SSOT) overlay the static panel snapshot. A new static
+// revision replaces every field except a list that carries a WORK overlay. A list counts as overlaid
+// when it is not the array taken from the last static payload (identity check, no content guess).
+const WORK_LISTS = ['orders', 'reports'];
+let staticLists = {};
+function workOverlayKeys(data) {
+  return WORK_LISTS.filter(key => Array.isArray(data?.[key]) && data[key] !== staticLists[key]);
+}
+function mergeStatic(prev, raw) {
+  const next = { ...raw };
+  for (const key of workOverlayKeys(prev)) next[key] = prev[key];
+  staticLists = Object.fromEntries(WORK_LISTS.map(key => [key, raw[key]]));
+  return next;
+}
+function applyWorkLists(lists) {
+  if (!state.data) throw new Error('Keine Paneldaten geladen');
+  const keys = WORK_LISTS.filter(key => Object.hasOwn(lists || {}, key));
+  if (!keys.length || keys.some(key => !Array.isArray(lists[key]))) throw new Error('WORK-Listen ungültig');
+  state.data = { ...state.data, ...Object.fromEntries(keys.map(key => [key, lists[key]])) };
+  document.querySelector('#orderCount').textContent = state.data.orders.length;
+  render();
+}
+
 let pendingRead = null;
 function loadData() {
   if (pendingRead) return pendingRead;
@@ -347,14 +370,16 @@ function loadData() {
       state.panelRead = new Date().toISOString();
       state.panelHash = revision;
       if (changed) {
-        state.data = raw;
-        document.querySelector('#orderCount').textContent = raw.orders.length;
+        state.data = mergeStatic(state.data, raw);
+        document.querySelector('#orderCount').textContent = state.data.orders.length;
         render();
       } else {
         const proof = document.querySelector('.proof');
         if (proof) proof.outerHTML = orderEvidenceView();
       }
-      const result = hadData ? (changed ? 'Neue Panelrevision' : 'Panelrevision unverändert') : 'Panelrevision geladen';
+      const overlay = workOverlayKeys(state.data);
+      const result = (hadData ? (changed ? 'Neue Panelrevision' : 'Panelrevision unverändert') : 'Panelrevision geladen')
+        + (overlay.length ? ' · WORK-Stand behalten: ' + overlay.join(', ') : '');
       const fresh = window.nexusFreshness(raw, Date.now());
       const freshText = fresh.state === 'NO_DATA' ? 'Monitor-Beobachtung: keine (NO_DATA)'
         : 'Monitor-Beobachtung ' + localTime(fresh.observedAt) + ' · Alter ' + fresh.ageHours + ' h · ' + fresh.state + (fresh.state === 'FRESH' ? '' : ' (Grenze ' + fresh.limitHours + ' h)');
