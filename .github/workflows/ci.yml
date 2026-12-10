@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: L1 CLI UTF-8 regression on Windows pipes
+        run: python -m unittest discover -s tests -p test_nexus_l1_cli_encoding.py
       - name: P2 local reports and exit codes on Windows PowerShell 5.1
         shell: powershell
         run: .\tests\windows\test_verify_nexus_sync_p2.ps1
@@ -45,7 +47,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: python -m pip install jsonschema pytest
+      - run: python -m pip install jsonschema pytest pypdf reportlab
       - run: python -m pytest -q tests
       - name: Report naming gate (YY_MM_DD_HHMM_ID##_THEMA_###, files added in this PR)
         if: github.event_name == 'pull_request'
