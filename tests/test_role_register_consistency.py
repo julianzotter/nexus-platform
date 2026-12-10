@@ -1,4 +1,4 @@
-"""NEXUS-ROLES v1.2 consistency: governance entrypoints, Manifest §4 and the capability matrix."""
+"""NEXUS-ROLES v1.3 consistency: governance entrypoints, public projection of Manifest §4 and the capability matrix."""
 from __future__ import annotations
 
 import json
@@ -10,9 +10,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GOV = ROOT / "governance" / "current"
-MANIFEST = GOV / "00_NEXUS_MANIFEST__CURRENT__2026-09-28.md"
+ADOPTION = GOV / "ROLE-ADOPTION-v1.3.md"
+SOURCE_SHA256 = "81f8b9017c687e0071c309ad69a6cd740324af6732ae0dd5f974674990919ddf"
 MATRIX = ROOT / "registry" / "roles" / "role_capability_matrix.json"
-VERSION = "NEXUS-ROLES-v1.2"
+VERSION = "NEXUS-ROLES-v1.3"
 CAP_COLS = ("drive_read", "drive_write", "github_read", "github_write", "merge")
 STALE = [
     re.compile(r"ChatGPT Private\s*\\?=\s*ID02"),
@@ -39,18 +40,12 @@ def current_text(text: str) -> str:
     return "\n".join(out)
 
 
-def manifest_section4() -> str:
-    text = MANIFEST.read_text(encoding="utf-8")
-    start = text.index("4\\. AUTHORITY AND ROLES") if "4\\. AUTHORITY" in text else text.index("4. AUTHORITY")
-    return text[start:text.index("5\\. LEADERSHIP") if "5\\. LEADERSHIP" in text else text.index("5. LEADERSHIP")]
-
-
 class RoleRegisterConsistency(unittest.TestCase):
     def setUp(self) -> None:
         self.matrix = json.loads(MATRIX.read_text(encoding="utf-8"))
 
-    def test_entrypoints_declare_v12(self) -> None:
-        for path in [ROOT / "AGENTS.md", MANIFEST]:
+    def test_entrypoints_declare_v13(self) -> None:
+        for path in [ROOT / "AGENTS.md", ADOPTION]:
             self.assertIn(VERSION, path.read_text(encoding="utf-8"), path.name)
 
     def test_no_stale_mapping_outside_historical_sections(self) -> None:
@@ -63,20 +58,70 @@ class RoleRegisterConsistency(unittest.TestCase):
             for pattern in STALE:
                 self.assertIsNone(pattern.search(body), f"{path.name}: {pattern.pattern}")
 
-    def test_every_role_key_appears_in_manifest_section4(self) -> None:
-        sec = manifest_section4()
+    def test_adoption_pins_the_complete_canonical_source(self) -> None:
+        authority = self.matrix["role_authority"]
+        self.assertEqual(authority["repo_path"], ADOPTION.relative_to(ROOT).as_posix())
+        self.assertEqual(authority["hash_scope"], "full_manifest_bytes")
+        self.assertEqual(authority["source_sha256"], SOURCE_SHA256)
+        self.assertIn(SOURCE_SHA256, current_text(ADOPTION.read_text(encoding="utf-8")))
+
+    def test_every_role_key_appears_in_public_section4_projection(self) -> None:
+        sec = current_text(ADOPTION.read_text(encoding="utf-8"))
         for role in self.matrix["roles"]:
-            self.assertRegex(sec, rf"{role['id']}\b[^\n]{{0,12}}{re.escape(role['manifest_key'])}", role["id"])
+            self.assertRegex(sec, rf"{role['id']}\b[^\n]{{0,48}}{re.escape(role['manifest_key'])}", role["id"])
+        self.assertRegex(sec, r"ID08\b[^\n]*LM Studio")
         self.assertIn("ID93", sec)
 
-    def test_v12_assignments(self) -> None:
+    def test_v13_assignments(self) -> None:
         roles = {r["id"]: r for r in self.matrix["roles"]}
-        self.assertEqual(sorted(roles), [f"ID{n:02d}" for n in range(1, 11)])
-        self.assertEqual(roles["ID02"]["actor"], "ChatGPT Business")
-        self.assertEqual(roles["ID03"]["actor"], "ChatGPT Private")
+        self.assertEqual([r["id"] for r in self.matrix["roles"]], [f"ID{n:02d}" for n in range(1, 21)])
+        expected_actors = [
+            "Human-AI", "ChatGPT Business", "ChatGPT Private", "Gemini", "Perplexity",
+            "Claude", "DeepSeek", "Ollama + LM Studio", "legacy DeepSeek alias", "Meta AI",
+            "Microsoft 365 Copilot", "Kimi", "Nexus-AI-Assistent(dot)", "OpenAI Codex",
+            "GitHub Copilot", "Google Antigravity", "Augment Code", "OpenClaw", "Mistral", "Kilo Code",
+        ]
+        self.assertEqual([r["actor"] for r in self.matrix["roles"]], expected_actors)
+        for key, role in roles.items():
+            expected = {"ID08": "OPTIONAL", "ID09": "INACTIVE", "ID10": "INACTIVE"}.get(key, "ACTIVE")
+            self.assertEqual(role["status"], expected, key)
+            if expected == "INACTIVE":
+                self.assertTrue(all(role[c] == "NONE" for c in CAP_COLS), key)
+        self.assertTrue(set(roles).isdisjoint(self.matrix["invalid_ids"]))
         self.assertIn("Chief Orchestrator", roles["ID03"]["function"])
         self.assertIn("ID93", self.matrix["invalid_ids"])
         self.assertEqual(self.matrix["role_register_version"], VERSION)
+
+    def test_identified_actors_are_not_unassigned_runtimes(self) -> None:
+        for item in self.matrix["runtimes_without_role_id"]:
+            for role in self.matrix["roles"][10:]:
+                self.assertNotIn(role["manifest_key"].casefold(), item["runtime"].casefold())
+
+    def test_panel_contains_every_role_once_with_current_status(self) -> None:
+        panel = json.loads((MATRIX.parent / "panel_roles.json").read_text(encoding="utf-8"))
+        self.assertEqual(panel["role_register_version"], VERSION)
+        self.assertEqual(panel["matrix_version"], self.matrix["version"])
+        rows = [row for row in panel["roles"] if row[0] != "—"]
+        expected = {"ID01": "OWNER", "ID08": "AVAILABLE", "ID09": "UNASSIGNED", "ID10": "UNASSIGNED"}
+        self.assertEqual([r[0] for r in rows], [r["id"] for r in self.matrix["roles"]] + ["ID93"])
+        for row, role in zip(rows, self.matrix["roles"]):
+            self.assertEqual(row[:3], [role["id"], role["actor"], role["function"]])
+            self.assertEqual(row[-1], expected.get(role["id"], "ACTIVE"), role["id"])
+        self.assertEqual(rows[-1][-1], "INVALID")
+
+    def test_source_check_rejects_unrelated_input(self) -> None:
+        tool = ROOT / "tools" / "render_role_matrix.py"
+        result = subprocess.run([sys.executable, str(tool), "--verify-source", str(MATRIX), "--check"],
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Canonical manifest SHA-256 mismatch", result.stderr)
+
+    def test_public_matrix_omits_private_references(self) -> None:
+        self.assertNotIn("drive_id", self.matrix["role_authority"])
+        for path in (ADOPTION, MATRIX, MATRIX.parent / "panel_roles.json",
+                     ROOT / "governance" / "ROLE-ID-CAPABILITY-MATRIX-v1.3.md"):
+            self.assertNotRegex(path.read_text(encoding="utf-8"),
+                                r"(?i)(?:gdrive:|(?:drive|docs)\.google\.com/|[\w.+-]+@[\w.-]+\.[a-z]{2,})", path.name)
 
     def test_capability_values_use_legend(self) -> None:
         allowed = set(self.matrix["legend"])

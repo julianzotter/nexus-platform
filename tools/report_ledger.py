@@ -37,8 +37,10 @@ def load(path: Path = LEDGER) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def role_ids() -> set[str]:
-    return {r["id"] for r in json.loads(MATRIX.read_text(encoding="utf-8"))["roles"]}
+def role_ids(*, assignable: bool = False) -> set[str]:
+    """Retain historical IDs for prior records. New entries require current roles."""
+    rows = json.loads(MATRIX.read_text(encoding="utf-8"))["roles"]
+    return {r["id"] for r in rows if not assignable or r["status"] in {"ACTIVE", "OPTIONAL"}}
 
 
 def next_number(entries: list[dict]) -> str:
@@ -91,9 +93,11 @@ def check(entries: list[dict]) -> list[str]:
 
 
 def allocate(role: str, thema: str, path: str, by: str) -> dict:
-    entries = load()
-    if role not in role_ids():
-        raise SystemExit(f"unknown role {role}")
+    current = role_ids(assignable=True)
+    for field, actor in (("id", role), ("registered_by", by)):
+        if actor not in current:
+            raise SystemExit(f"unknown or inactive {field}: {actor}")
+    entries = load(LEDGER)
     e = dict(zip(KEYS, [next_number(entries), role, thema, path, "ALLOCATED",
                         datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), by, "report_ledger.py allocate"]))
     with LEDGER.open("a", encoding="utf-8") as fh:

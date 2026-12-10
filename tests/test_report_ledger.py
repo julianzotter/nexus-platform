@@ -51,3 +51,25 @@ def test_rename_map_points_to_existing_files() -> None:
         assert (ROOT / r["new"]).exists(), r["new"]
         assert not (ROOT / r["old"]).exists(), r["old"]
         assert r["new"] in nrs, r["new"]
+
+
+def test_allocation_separates_legacy_from_current_roles() -> None:
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+
+    with TemporaryDirectory() as root, patch.object(rl, "LEDGER", Path(root) / "test.jsonl"):
+        for actor in ("ID09", "ID10"):
+            assert not rl.entry_errors(1, entry("0001", role=actor), rl.role_ids())
+        for actor in ("ID09", "ID10", "ID21", "ID93"):
+            for role, by in [(actor, "ID06"), ("ID06", actor)]:
+                try:
+                    rl.allocate(role, "TEST", "AGENTS.md", by)
+                except SystemExit as exc:
+                    assert actor in str(exc)
+                else:
+                    raise AssertionError((role, by))
+        assert not rl.LEDGER.exists()
+        allowed = [f"ID{n:02}" for n in range(1, 21) if n not in (9, 10)]
+        for actor in allowed:
+            rl.allocate(actor, "TEST", "AGENTS.md", "ID06")
+        assert [e["id"] for e in rl.load(rl.LEDGER)] == allowed
