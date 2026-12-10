@@ -73,3 +73,44 @@ def test_allocation_separates_legacy_from_current_roles() -> None:
         for actor in allowed:
             rl.allocate(actor, "TEST", "AGENTS.md", "ID06")
         assert [e["id"] for e in rl.load(rl.LEDGER)] == allowed
+
+
+def test_external_names_detect_unregistered_and_colliding_numbers() -> None:
+    entries = [
+        {"nr": "0281", "path": "WORK/REPORTS/26_12_10_2106_ID06_A_0281.md", "status": "ALLOCATED"},
+        {"nr": "0283", "path": "WORK/26_12_07_1122_ID06_B_0283.md", "status": "RETIRED"},
+    ]
+    names = [
+        "26_12_10_2106_ID06_A_0281.md",   # owner of 0281: ok
+        "26_12_07_0030_ID06_C_0281.md",   # collision with 0281
+        "26_12_07_1122_ID06_B_0283.md",   # RETIRED owner: ok
+        "26_12_07_1950_ID06_D_0283.md",   # collision with RETIRED 0283
+        "26_12_07_2016_ID06_E_0299.md",   # not in ledger
+        "Folder.md",                      # no number: ignored
+    ]
+    errs = rl.external_errors(entries, names)
+    assert errs == [
+        "number 0281 belongs to WORK/REPORTS/26_12_10_2106_ID06_A_0281.md, also used by 26_12_07_0030_ID06_C_0281.md",
+        "number 0283 belongs to WORK/26_12_07_1122_ID06_B_0283.md, also used by 26_12_07_1950_ID06_D_0283.md",
+        "unregistered number 0299: 26_12_07_2016_ID06_E_0299.md",
+    ]
+
+
+def test_next_number_includes_numbers_reserved_on_other_refs() -> None:
+    entries = [{"nr": "0282"}]
+    assert rl.next_number(entries) == "0283"
+    assert rl.next_number(entries, {283, 281}) == "0284"
+
+
+def test_ledger_lock_is_exclusive(tmp_path) -> None:
+    import fcntl
+    ledger = tmp_path / "report-ledger.jsonl"
+    ledger.write_text("", encoding="utf-8")
+    with rl.ledger_lock(ledger):
+        with open(ledger.with_suffix(".lock"), "w") as fh:
+            try:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                acquired = True
+            except BlockingIOError:
+                acquired = False
+    assert acquired is False

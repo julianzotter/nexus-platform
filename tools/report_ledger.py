@@ -6,9 +6,13 @@ this ledger, never from file names. Numbers are global, 4 digits, unique, never 
 
 Usage:
   python tools/report_ledger.py check               # CI: schema, uniqueness, paths, unregistered numbers
+  python tools/report_ledger.py check --names F     # also check file names listed in F (one per line,
+                                                    #   e.g. a WORK folder listing) for numbers outside the ledger
   python tools/report_ledger.py next                # print next free number (read-only)
   python tools/report_ledger.py allocate --id ID06 --thema STATUSREPORT_X --path <repo path> [--by ID01]
       appends one ALLOCATED entry and prints the number; the caller then names the file with it.
+  python tools/report_ledger.py retire --nr 0283 --id ID06 --thema X --path <name outside repo> --why TEXT [--by ID06]
+      appends one RETIRED entry that blocks a number already used outside the ledger (never reused).
 
 Entries with status IMPORTED record numbers found in file names before the ledger existed
 (2026-11-27, ID01 decision in the control-panel thread); they reserve the number, they do not
@@ -16,6 +20,8 @@ assign one.
 """
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
 import re
 import subprocess
@@ -43,8 +49,37 @@ def role_ids(*, assignable: bool = False) -> set[str]:
     return {r["id"] for r in rows if not assignable or r["status"] in {"ACTIVE", "OPTIONAL"}}
 
 
-def next_number(entries: list[dict]) -> str:
-    return f"{max((int(e['nr']) for e in entries), default=0) + 1:04d}"
+@contextlib.contextmanager
+def ledger_lock(path: Path = LEDGER):
+    """Exclusive lock around read-next-append; a second writer in the same tree waits.
+
+    2026-12-11 finding: two sessions allocated in the same working tree within seconds."""
+    with open(path.with_suffix(".lock"), "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def remote_numbers() -> set[int]:
+    """Numbers allocated in the ledger of any remote ref (branches, fetched PR heads).
+
+    Allocation on a feature branch is otherwise invisible to other branches; unmerged PRs then
+    reuse the same numbers (2026-12-10 finding: PR 221/223/230 vs main 0280-0283).
+    Fetch PR heads first: git fetch origin '+refs/pull/*/head:refs/remotes/pr/*'."""
+    refs = subprocess.run(["git", "for-each-ref", "--format=%(refname)", "refs/remotes"], cwd=ROOT,
+                          capture_output=True, text=True).stdout.split()
+    found: set[int] = set()
+    for ref in refs:
+        blob = subprocess.run(["git", "show", f"{ref}:registry/report-ledger.jsonl"], cwd=ROOT,
+                              capture_output=True, text=True)
+        found |= {int(m) for m in re.findall(r'"nr": "(\d{4})"', blob.stdout)}
+    return found
+
+
+def next_number(entries: list[dict], extra: set[int] = frozenset()) -> str:
+    return f"{max([int(e['nr']) for e in entries] + list(extra), default=0) + 1:04d}"
 
 
 def numbered_files() -> dict[str, str]:
@@ -57,6 +92,25 @@ def numbered_files() -> dict[str, str]:
         if m:
             found[p] = m.group(3)
     return found
+
+
+def external_errors(entries: list[dict], names: list[str]) -> list[str]:
+    """Numbers carried by file names outside the repository (e.g. Drive WORK) but not owned by them.
+
+    A number is fine when its ledger entry has the same file name; RETIRED entries block reuse
+    and are reported only when the name differs from the recorded one."""
+    by_nr = {e["nr"]: e for e in entries if "nr" in e}
+    errs = []
+    for name in sorted({n.strip() for n in names if n.strip()}):
+        m = NUMBERED.match(re.sub(r"\.[A-Za-z0-9]+$", "", name))
+        if not m:
+            continue
+        e = by_nr.get(m.group(3))
+        if e is None:
+            errs.append(f"unregistered number {m.group(3)}: {name}")
+        elif e["path"].rsplit("/", 1)[-1] != name:
+            errs.append(f"number {m.group(3)} belongs to {e['path']}, also used by {name}")
+    return errs
 
 
 def entry_errors(i: int, e: dict, ids: set[str]) -> list[str]:
@@ -97,9 +151,28 @@ def allocate(role: str, thema: str, path: str, by: str) -> dict:
     for field, actor in (("id", role), ("registered_by", by)):
         if actor not in current:
             raise SystemExit(f"unknown or inactive {field}: {actor}")
+    with ledger_lock():
+        entries = load(LEDGER)
+        e = dict(zip(KEYS, [next_number(entries, remote_numbers()), role, thema, path, "ALLOCATED",
+                            datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), by, "report_ledger.py allocate"]))
+        with LEDGER.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(e, ensure_ascii=False) + "\n")
+    return e
+
+
+def retire(nr: str, role: str, thema: str, path: str, by: str, why: str) -> dict:
+    with ledger_lock():
+        return _retire(nr, role, thema, path, by, why)
+
+
+def _retire(nr: str, role: str, thema: str, path: str, by: str, why: str) -> dict:
     entries = load(LEDGER)
-    e = dict(zip(KEYS, [next_number(entries), role, thema, path, "ALLOCATED",
-                        datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), by, "report_ledger.py allocate"]))
+    if not re.fullmatch(r"\d{4}", nr) or any(e["nr"] == nr for e in entries):
+        raise SystemExit(f"nr {nr} invalid or already in ledger")
+    if by not in role_ids(assignable=True) or role not in role_ids():
+        raise SystemExit(f"unknown role {role} or writer {by}")
+    e = dict(zip(KEYS, [nr, role, thema, path, "RETIRED",
+                        datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), by, f"report_ledger.py retire: {why}"]))
     with LEDGER.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(e, ensure_ascii=False) + "\n")
     return e
@@ -116,12 +189,19 @@ def arg(argv: list[str], name: str, default: str | None = None) -> str:
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else "check"
     if cmd == "next":
-        print(next_number(load()))
+        print(next_number(load(), remote_numbers()))
         return 0
     if cmd == "allocate":
         print(allocate(arg(argv, "--id"), arg(argv, "--thema"), arg(argv, "--path"), arg(argv, "--by", "ID01"))["nr"])
         return 0
+    if cmd == "retire":
+        print(retire(arg(argv, "--nr"), arg(argv, "--id"), arg(argv, "--thema"), arg(argv, "--path"),
+                     arg(argv, "--by", "ID06"), arg(argv, "--why"))["nr"])
+        return 0
     errs = check(load())
+    if "--names" in argv:
+        names = Path(arg(argv, "--names")).read_text(encoding="utf-8").splitlines()
+        errs += external_errors(load(), names)
     print("\n".join(errs) if errs else f"report-ledger: {len(load())} entries, OK")
     return 1 if errs else 0
 
