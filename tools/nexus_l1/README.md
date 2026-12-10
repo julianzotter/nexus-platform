@@ -1,4 +1,4 @@
-# nexus_l1 · L1-Ingestion + RAG-Gate (MVP v0.1.0)
+# nexus_l1 · L1-Ingestion + RAG-Gate (v0.2.1 BETA)
 
 Deterministische CoT-Ingestion für Norm-PDFs/MD: **Preparse → Structured → Semantic → Index → Gate**. Stdlib, `pypdf` optional. Kein Netz, kein LLM.
 
@@ -15,3 +15,14 @@ Skills: `skills/knowledge-ingestion` (v0.2.0), `skills/nexus-rag-gate`. Lizenzie
 Baseline 2026-12-10 (`tests/gold/nexus_l1/baseline_26_12_10.json`): EN1992-1-1 Recall@5 0.955 / MRR 0.845; OIB-RL2-2023 1.000 / 0.977.
 Norm PDFs are not in the repo (licence); gold files hold questions + section IDs only.
 Exit 13 = quality gate (>50 % font-encoded pages, OCR required).
+
+## v0.2.1 BETA (2026-12-10, WO-OIB-UTF8-20261210)
+- Tabellenkontext: nach `Tabelle N`/`Table N` werden nummerierte Zeilen (`1 Decke A`) der Tabelle zugeordnet,
+  nie als Abschnitt. Tabelle endet bei Markdown-Überschrift, Nachfolger-Abschnitt (`is_successor`: 2.2 → 2.2.1 | 2.3 | 3),
+  Anhang, `(n)`, Anmerkung, Formel, neuer Tabelle oder Fließtext > 160 Zeichen. Mehrseitig: `anchor.page_end`.
+- Provenienz-Invariante `block_coverage`: jeder Nicht-TOC-Quellblock genau einmal (Manifest `coverage`).
+  Doppelte Überschrift: Blöcke werden übernommen, nicht verworfen.
+- UTF-8: stdout/stderr immer UTF-8 (cp1252-Konsole, Umleitung, Pipe); `--json-out <datei>` schreibt UTF-8 ohne BOM.
+  Exitcodes bleiben unverfälscht (vorher: `UnicodeEncodeError` → Exit 1).
+- Windows-Prüfung: `tools\windows\nexus_l1_utf8_check.ps1`. Tests: `tests/test_nexus_l1_regression.py`.
+- Grenze: Vorwärtssprünge ohne Markdown (`3.1` → `6`) beenden eine offene Tabelle nicht; Recall/MRR auf echten PDFs offen.

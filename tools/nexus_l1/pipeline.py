@@ -10,7 +10,7 @@ from .common import CLASSES, canonical_json, sha256_bytes, sha256_text
 from .index import package_files, write_package
 from .preparse import Quality, preparse
 from .semantic import semantic_parse
-from .structured import structure
+from .structured import block_coverage, structure
 
 
 class GovernanceError(RuntimeError):
@@ -37,6 +37,7 @@ def ingest(src: Path, doc_id: str, out_dir: Path, classification: str = "unknown
     quality = Quality()
     blocks = preparse(src, quality)
     clauses = structure(blocks, doc_id)
+    coverage = block_coverage(blocks, clauses)              # provenance invariant (missing/duplicated = 0)
     clauses = semantic_parse(clauses, set(informative_annexes))
     steps: list[dict[str, Any]] = [
         {"step": "preparse", "in": src_hash, "out": sha256_text(canonical_json([b.block_hash for b in blocks]))},
@@ -46,5 +47,6 @@ def ingest(src: Path, doc_id: str, out_dir: Path, classification: str = "unknown
     meta = {"source_name": src.name, "source_sha256": src_hash, "classification": cls,
             "config_sha256": sha256_text(canonical_json(config)), "config": config, "steps": steps,
             "quality": {"pages": quality.pages, "removed_repeated_lines": quality.removed_repeated_lines,
-                        "glyph_tokens": quality.glyph_tokens, "garbled_pages": len(quality.garbled_pages)}}
+                        "glyph_tokens": quality.glyph_tokens, "garbled_pages": len(quality.garbled_pages)},
+            "coverage": coverage}
     return write_package(package_files(clauses, meta), out_dir)

@@ -3,4 +3,4 @@
 Deterministic, stdlib-only (pypdf optional for PDF). No network, no LLM.
 Rule: NO_SOURCE_NO_CLAIM - every claim must resolve to an indexed clause with matching evidence.
 """
-__version__ = "0.1.0"
+__version__ = "0.2.1"

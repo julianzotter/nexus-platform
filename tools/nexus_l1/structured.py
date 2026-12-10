@@ -7,6 +7,12 @@ Clause id grammar:  <DOC_ID>#<section>[(<para>)][:<kind-suffix>]
   table     SAMPLE-EC5#3.1:tab(3.1)
   note      SAMPLE-EC5#6.1.2(3):note1
   annex     SAMPLE-EC5#B  / SAMPLE-EC5#B.2(1)
+
+Table context (v0.2.1): after "Tabelle N"/"Table N" all following blocks belong to that table
+until an explicit markdown heading, a numbered heading that is a structural SUCCESSOR of the current section, an annex,
+a "(n)" paragraph, a note, a new table or long prose. Numbered table rows ("1 Decke A") are
+therefore never promoted to section headings. Every non-TOC source block ends up in exactly
+one clause (see block_coverage).
 """
 from __future__ import annotations
 
@@ -25,6 +31,7 @@ RE_TOC = re.compile(r"(\.{4,}|…)\s*\d{1,4}\s*$")
 UNITS = {"mpa", "mm", "cm", "m", "kn", "kn/m", "kn/m²", "n/mm²", "n/mm2", "%", "°c", "kg", "min", "h", "m²", "m2"}
 MODAL_HINT = re.compile(r"\b(gilt|gelten|ist|sind|muss|müssen|darf|dürfen|shall|should|may|must)\b", re.I)
 MAX_TOP_SECTION = 20
+TABLE_ROW_MAX_CHARS = 160            # longer unnumbered prose ends an open table
 
 
 @dataclass
@@ -33,12 +40,33 @@ class _State:
     path: tuple[str, ...] = ()
     para: str | None = None
     notes: int = 0
+    table: str | None = None         # number of the open table, None = no table context
 
 
 def _update_heading(st: _State, section: str, title: str) -> None:
     depth = section.count(".") + 1
     st.path = tuple(st.path[: depth - 1]) + (f"{section} {title}".strip(),)
-    st.section, st.para, st.notes = section, None, 0
+    st.section, st.para, st.notes, st.table = section, None, 0, None
+
+
+def _inc(part: str) -> str:
+    """Next sibling number/letter: '2' -> '3', 'B' -> 'C'."""
+    if part.isdigit():
+        return str(int(part) + 1)
+    return chr(ord(part) + 1) if len(part) == 1 and part.isalpha() else ""
+
+
+def is_successor(current: str, candidate: str) -> bool:
+    """True if candidate is the first child or a next sibling of current or of an ancestor.
+
+    current 2.2 -> allowed 2.2.1, 2.3, 3 ; not 1, 2, 2.1, 5 (gap) ."""
+    cur, cand = current.split("."), candidate.split(".")
+    if cand == cur + ["1"]:
+        return True
+    for i in range(len(cur)):
+        if len(cand) == i + 1 and cand[:i] == cur[:i] and cand[i] == _inc(cur[i]):
+            return True
+    return False
 
 
 def _plausible_section(sec: str, title: str) -> bool:
@@ -55,11 +83,28 @@ def _is_body(block: Block, title: str) -> bool:
     return len(t) > 80 or "\n" in block.text_raw.strip() or t.endswith((":", ".")) or bool(MODAL_HINT.search(title))
 
 
+def _table_row(t: str, st: _State) -> bool:
+    """Inside an open table: does this block belong to the table (row, header, value line)?"""
+    if st.table is None or t.startswith("#"):              # explicit markdown heading ends the table
+        return False
+    if (m := RE_HEADING.match(t)) and _plausible_section(m.group(1), m.group(2)):
+        return not is_successor(st.section, m.group(1))       # numbered row, not a real heading
+    if RE_ANNEX.match(t) or RE_PARA.match(t) or RE_NOTE.match(t) or RE_EQNO.search(t):
+        return False
+    return len(t) <= TABLE_ROW_MAX_CHARS
+
+
 def classify(block: Block, st: _State) -> tuple[str, str, str | None]:
     """Return (kind, section, para) and advance state. Fixed rule order, layout-free."""
     t = block.text_norm
     if RE_TOC.search(t):
         return "toc", st.section, None
+    if m := RE_TABLE.match(t):
+        st.table = m.group(1)                                 # new or continued table ("Fortsetzung")
+        return "table", st.section, st.para
+    if _table_row(t, st):
+        return "table", st.section, st.para
+    st.table = None
     if m := RE_ANNEX.match(t):
         _update_heading(st, m.group(1), m.group(2) or f"Annex {m.group(1)}")
         return "annex", st.section, None
@@ -73,8 +118,6 @@ def classify(block: Block, st: _State) -> tuple[str, str, str | None]:
     if RE_NOTE.match(t):
         st.notes += 1
         return "note", st.section, st.para
-    if RE_TABLE.match(t):
-        return "table", st.section, st.para
     if RE_EQNO.search(t):
         return "formula", st.section, st.para
     return "paragraph", st.section, st.para
@@ -84,8 +127,8 @@ def _clause_id(doc_id: str, kind: str, section: str, para: str | None, block: Bl
     base = f"{doc_id}#{section}" + (f"({para.rstrip('P')})" if para else "")
     if kind == "note":
         return f"{base}:note{st.notes}"
-    if kind == "table" and (m := RE_TABLE.match(block.text_norm)):
-        return f"{doc_id}#{section}:tab({m.group(1)})"
+    if kind == "table" and st.table:
+        return f"{doc_id}#{section}:tab({st.table})"
     if kind == "formula" and (m := RE_EQNO.search(block.text_norm)):
         return f"{base}:eq({m.group(1)})"
     return base
@@ -100,15 +143,31 @@ def structure(blocks: list[Block], doc_id: str) -> list[Clause]:
             continue                                       # table of contents is never content
         cid = _clause_id(doc_id, kind, section, para, b, st)
         if cid in by_id and kind in ("heading", "annex"):
-            out.remove(by_id.pop(cid))                     # later (body) heading wins over earlier one
+            old = by_id.pop(cid)                           # later heading wins position/anchor,
+            out.remove(old)                                # earlier blocks are carried over (no loss)
+            prev_text, prev_hashes = old.text + "\n", old.block_hashes
+        else:
+            prev_text, prev_hashes = "", []
         if cid in by_id and kind in ("paragraph", "formula", "table", "note"):
             c = by_id[cid]
             c.text += "\n" + b.text_raw
             c.block_hashes.append(b.block_hash)
             c.anchor["line_end"] = b.line
+            if b.page != c.anchor["page"]:
+                c.anchor["page_end"] = b.page              # multi-page clause/table
             continue
-        c = Clause(cid, doc_id, section, para, kind, list(st.path), b.text_raw,
-                   [b.block_hash], {"page": b.page, "line": b.line, "line_end": b.line})
+        c = Clause(cid, doc_id, section, para, kind, list(st.path), prev_text + b.text_raw,
+                   prev_hashes + [b.block_hash], {"page": b.page, "line": b.line, "line_end": b.line})
         by_id[cid] = c
         out.append(c)
     return out
+
+
+def block_coverage(blocks: list[Block], clauses: list[Clause]) -> dict[str, int]:
+    """Provenance invariant: every non-TOC source block appears exactly once in the clauses."""
+    from collections import Counter
+    toc = sum(RE_TOC.search(b.text_norm) is not None for b in blocks)
+    want = Counter(b.block_hash for b in blocks if not RE_TOC.search(b.text_norm))
+    have = Counter(h for c in clauses for h in c.block_hashes)
+    return {"blocks": sum(want.values()), "toc_skipped": toc,
+            "missing": sum((want - have).values()), "duplicated": sum((have - want).values())}
