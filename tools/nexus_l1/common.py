@@ -4,8 +4,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
 import unicodedata
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any
 
 CLASSES = ("public", "internal", "confidential", "restricted", "unknown")
@@ -22,6 +24,27 @@ def sha256_text(text: str) -> str:
 def canonical_json(obj: Any) -> str:
     """Sorted keys, compact separators, UTF-8: hash-stable serialisation."""
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def utf8_stdio() -> None:
+    """Force UTF-8 on stdout/stderr (Windows cp1252 console, PowerShell/cmd redirection, pipes).
+
+    Without this, printing γ/ß/≤ raises UnicodeEncodeError -> traceback exit 1, which hides
+    the real exit code (0/2/11/12/13). Idempotent; streams without reconfigure() are left as is."""
+    for stream in (sys.stdout, sys.stderr):
+        reconf = getattr(stream, "reconfigure", None)
+        if reconf is not None:
+            reconf(encoding="utf-8", errors="strict")
+
+
+def emit_json(obj: Any, out: Path | None = None) -> None:
+    """Pretty UTF-8 JSON to stdout, or to a file (written as UTF-8 bytes, LF, no BOM)."""
+    text = json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+    if out is None:
+        sys.stdout.write(text)
+        sys.stdout.flush()
+    else:
+        out.write_bytes(text.encode("utf-8"))
 
 
 def normalize(text: str) -> str:

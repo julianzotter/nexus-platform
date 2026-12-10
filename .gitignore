@@ -248,3 +248,4 @@ apps/control-panel/dist/
 # nexus_l1 knowledge packages (may contain licensed norm text)
 data/packages/
 data/quarantine/
+registry/report-ledger.lock
