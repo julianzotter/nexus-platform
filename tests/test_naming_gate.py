@@ -14,9 +14,12 @@ spec.loader.exec_module(ng)
 IDS = ng.valid_ids()
 
 
-def test_valid_ids_follow_roles_v12() -> None:
-    assert {"ID01", "ID02", "ID03", "ID06"} <= IDS
-    assert "ID93" not in IDS and "ID09" not in IDS and "ID10" not in IDS
+def test_valid_ids_follow_roles_v13() -> None:
+    assert IDS == {f"ID{n:02}" for n in range(1, 21) if n not in (9, 10)}
+    for role in IDS:
+        assert ng.judge(f"WORK/26_12_10_1400_{role}_STATUS_001.md", IDS)[0] == "konform"
+    for role in ("ID09", "ID10", "ID21", "ID93"):
+        assert ng.judge(f"WORK/26_12_10_1400_{role}_STATUS_LEDGER-PENDING.md", IDS)[0] == "Verstoss"
 
 
 def test_conforming_and_open_names() -> None:

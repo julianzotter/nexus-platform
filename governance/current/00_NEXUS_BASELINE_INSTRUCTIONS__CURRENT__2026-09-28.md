@@ -1,21 +1,14 @@
-> **ID01 OVERRIDE – 2026-11-24 – NEXUS-ROLES-v1.2 (CURRENT)**  
-> ID01 Julian Zotter: höchste Entscheidungs- und Freigabeinstanz.  
-> ID02 = **ChatGPT Business**, gleichberechtigter NEXUS AI Knowledge System Engineer und Administrator.  
-> ID03 = **ChatGPT Private**, gleichberechtigter NEXUS AI Knowledge System Engineer und Administrator; zusätzlich **Chief Orchestrator**.  
-> Beide assistieren ID01; die Chief-Orchestrator-Funktion hebt die administrative Gleichberechtigung nicht auf.  
-> **ID93 ist ein Tippfehler für ID03 und keine gültige Rolle.**  
-> Widersprechende ältere Rollenangaben sind historisch und durch diese explizite ID01-Entscheidung ersetzt. Andere Governance-Gates, unabhängige Prüfung, ACK/Protokollierung und technische Berechtigungsgrenzen bleiben bestehen.  
-> [Entscheidungsnachweis](../2026-11-24-ID01-ROLES-v1.2-BASELINE-v2.2-AMENDMENT.md).  
+## NEXUS-ROLES-v1.3 · ID01 · 2026-12-10
 
-## CURRENT ROLE RULE – NEXUS-ROLES-v1.2 / ID01 2026-11-24
+For new work, the current public role rule is in governance/current/ROLE-ADOPTION-v1.3.md. The retained v1.2 repository snapshot is historical for role assignment. ID01 decides. ID02 ChatGPT Business and ID03 ChatGPT Private have equal administrative rank. ID03 is Chief Orchestrator. ID06 is the sole file-registry writer. Codex is ID14. ID09 and ID10 are inactive. ID93 is invalid. ID13 must declare provider, model and runtime in its own START_ACK before further writes. No permission changes are implied.
 
-ID01: final decisions and approvals. ID02: ChatGPT Business, NEXUS AI Knowledge System Engineer and Administrator. ID03: ChatGPT Private, NEXUS AI Knowledge System Engineer and Administrator, equal rank with ID02, additionally Chief Orchestrator. ID93: invalid typo for ID03. The canonical role register is Manifest §4; no second role register is maintained here. Role assignment does not establish live API privileges; record verified read/write capabilities per operation.
+Use the private canonical source and the authorized internal channel for evidence. Never include private locations, workspace identifiers or account details in public files, issues or reviews.
 
 <details><summary>HISTORICAL / SUPERSEDED: ID01 role mapping from 2026-11-11 (non-normative)</summary>
 
 ID01-Festlegung 2026-11-11 — verbindliche Rollenbezeichnung  
 ChatGPT Private \= ID02 — ChatGPT Private / ChatGPT Chief Orchestrator.  
-Maßgeblich: NEXUS-ROLES-v1.1, Manifest §4: https\://docs.google.com/document/d/1o5ywhvaz0\_fDn10diIy4ZIhSyQsL3C\_3qODNNM5IGVg/edit  
+Historical role mapping v1.1, subsequently replaced.
 Historische Zuordnungen „ChatGPT Private \= ID03“ und „ChatGPT Business \= ID02“ sind für die aktuelle Benennung überholt. ID03 bleibt ChatGPT Assistant / Peer Reviewer; keine automatische Neuzuordnung anderer Instanzen.  
 Rollen-ID und tatsächliche Runtime getrennt dokumentieren. Für diesen autorisierten Lauf: agent\_id/role\_id ID02; agent\_name ChatGPT Private; executor OpenAI Codex; executor\_instance /root; provider OpenAI; model\_id null (nicht verifiziert).  
 Vor neuer Rollenentscheidung aktuellen Manifeststand lesen. Kennung ID02 in neuen Berichten dieser Instanz verwenden; historische Dateien unverändert erhalten.  
@@ -25,7 +18,7 @@ Koordination: WO-20261111-ID02-PRIVATE-ROLLOUT. Geltung ausschließlich Rollenbe
 
 NEXUS AI-OS — BASELINE INSTRUCTIONS  
 STATUS: CURRENT / ADOPTED  
-ADOPTED BY: ID01 — Julian Zotter / Human-AI  
+ADOPTED BY: ID01 — Human-AI  
 ADOPTION BASIS: explicit ID01 instruction in ChatGPT on 2026-09-26  
 CANONICAL FILE: 00\_NEXUS\_BASELINE\_INSTRUCTIONS\_\_CURRENT\_\_2026-09-28  
 
@@ -92,7 +85,7 @@ MUST-54. A DONE state is allowed only after the acceptance criteria and required
 MUST-55. Development artifacts MUST use one of:  
 REFERENCE \| INTENT\_TO\_IMPLEMENT \| EVALUATE \| PROPOSED \| IMPLEMENTED \| TESTED \| ADOPTED.  
 Nachtrag 2026-11-08 · NEXUS-WORK-Watch  
-ID03 vergibt Ledgernummern für NEXUS-WORK-Watchberichte. Jeder Watchlauf legt einen neuen History-Eintrag mit run\_id und Berichtslink in LLM-LOCAL-SSOT/LLM-HISTORY-LOG ab. Die Drive-ID des Ordners lautet [1uavEf5g\_ZisiEMsksrGi\_KYzMsx37DWc](https://drive.google.com/drive/folders/1uavEf5g_ZisiEMsksrGi_KYzMsx37DWc).  
+ID03 vergibt Ledgernummern für NEXUS-WORK-Watchberichte. Jeder Watchlauf dokumentiert run_id und Berichtsreferenz intern im LLM-HISTORY-LOG.
 ID01-Freigabe vom 08.11.2026. Dieser Nachtrag ergänzt Abschnitt 7 der Baseline vom 28.09.2026.  
 Bearbeitung durch OpenAI Codex Work (/root). Unabhängige Dokumentprüfung durch eine getrennte Codex-Instanz (/root/baseline\_review) mit Ergebnis PASS.
 
@@ -172,8 +165,8 @@ MUST-143. Agent bootstrap instructions SHOULD point first to CURRENT Manifest, t
 MUST-144. If a mirror differs from the canonical source, the canonical source wins.
 
 17\. CURRENT ROLE IDS  
-Single canonical role register: Manifest section 4, NEXUS-ROLES-v1.2 (ID01 adopted 2026-11-24).  
-https\://docs.google.com/document/d/1o5ywhvaz0\_fDn10diIy4ZIhSyQsL3C\_3qODNNM5IGVg/edit  
+Single canonical role register: Manifest section 4, NEXUS-ROLES-v1.3 (ID01 adopted 2026-12-10).
+The public projection is ROLE-ADOPTION-v1.3.md.
 Do not reproduce an independent role table here.
 
 18\. CANONICAL ENTRY POINTS  
@@ -194,7 +187,7 @@ MUST-150. Canonical role IDs are defined once in Manifest section 4\. Legacy ali
 MUST-151. Ticket status, development/adoption status, evidence status and eval status are separate fields. OUT\_EXISTENT/OUT\_MISSING are evidence observations, not DONE. PASS is a test result, not production acceptance. An old APPROVED header is not current adoption by itself.  
 MUST-152. Use existing Ticket Registry as the coordination source. The historical RUNLOG is evidence only. WO9-MVC, WO9-SEIL-FT, WO10-EVIDENCE and WO10-INDEX-FIRST are disambiguated references; preserve old WO numbers and Drive IDs as aliases. Do not allocate IDs from max(filename)+1 or perform global renumbering.  
 MUST-153. The source registry establishes identity before semantics. Source \-\> identity/version/representation/hash \-\> resource registry \-\> deterministic extraction \-\> candidate knowledge object \-\> labels/signals/keyvalues/anchored relations \-\> verified registry/index/graph projection \-\> retrieval \-\> engineering reuse. A retrieved answer or derived object retains its source links; it does not retrospectively create the original identity.  
-MUST-154. For the 25–50 resource pilot use existing registers with explicit field mapping. Canonical Semantic MVP input is Drive ID 1\_N-J3pSAcHtr5sv0jGFmyWHpYQYz4TJj; equivalent duplicate 1Di2Fr-pHFq0QRcCFcLyBmQpe6dD4jbTC is reference-only. WO12 and WO10-INDEX-FIRST are incorporated into that pilot under WO-GPT-03, not separately implemented pipelines.  
+MUST-154. For the 25–50 resource pilot use existing registers with explicit field mapping. Resolve the primary Semantic MVP input in the internal register. Its duplicate is reference-only. WO12 and WO10-INDEX-FIRST are incorporated into that pilot under WO-GPT-03.
 MUST-155. Pilot acceptance: schema-valid records; stable IDs and representation-specific versions/hashes; no unresolved source IDs or endpoints in approved objects; evidence locator for every confirmed relation; identical frozen input replays without unintended duplicate identities; independently prepared retrieval questions return correct source/locator or abstain. Keyword similarity produces candidates, not proven dependency/identity. Numerical values are calculated by Python/solver. Review and human promotion remain separate from run completion.  
 MUST-156. M2 may correct an injected unit error only against an explicit trusted fixture reference supplied with the test input. Hidden expected values never authorize changing user inputs. If that reference is absent, INPUT\_CONFLICT/fail-closed is correct; it is not a failed intelligence test. No auto-apply to real engineering inputs.  
 MUST-157. Hygiene scans respect existing naming conventions (MUST-33), legitimate IN/OUT and version pairs, and canonical registry scope. Same title/size is DUPLICATE\_CANDIDATE, not proven identity. MIME/extension and secret-like names are hints, not content findings. ID allocation belongs to the registry, never the scanner. Scanner stays read-only.  
@@ -207,7 +200,7 @@ END — CURRENT BASELINE
 
 ## ID01 ADOPTION 2026-11-25 — ARTIFACT TRACEABILITY / VERSION CONTROL (MUST-160–164)
 MUST-160. Every newly generated NEXUS project artifact MUST carry a Europe/Vienna timestamp, actual producing role ID, explicit semantic or draft version, provenance/source references and a stable artifact identity. The required filename for ordinary artifacts is `YY_MM_DD_HHMM_ID##_TOPIC_vX.Y.Z.ext` (or `DRAFT-Vn` where pre-release); for WORK communications follow the stricter existing `YY_MM_DD_HHMM_ID##_THEMA_###.md` rule with an actual ledger-assigned sequence. Do not invent a sequence; mark `LEDGER-PENDING` until assigned.
-MUST-161. Project artifacts MUST be placed in their designated USECASE working directory; for NEXUS Control Panel: `G:\\Meine Ablage\\_developement\\USECASES\\CONTROL-PANEL` (Drive folder ID `1t7T-KWn2s9HUctXGg-HY04z3xLamRJ5g`). A GitHub copy is versioned code/review evidence, not proof of Drive placement. Preserve the previous revision; no silent overwrites.
+MUST-161. Place project artifacts in the designated USECASE working directory, including CONTROL-PANEL for NEXUS Control Panel. Keep locations private. A GitHub copy is code and review evidence only. Preserve prior revisions. No silent overwrites.
 MUST-162. For each artifact record source location, target Drive file ID, GitHub path/commit if applicable, byte-level SHA-256 where actual bytes are accessible, creation timestamp, producer runtime, version, review and release state, and readback receipt. Do not claim hash parity unless the bytes were compared.
 MUST-163. Source code, stable entrypoints, `AGENTS.md`, `Folder.md`, schema contract filenames, and other established fixed-name artifacts are naming exceptions: maintain stable filenames and put timestamp/version in metadata, changelog, Git commit and associated report; never break runtime imports merely to satisfy filename convention.
 MUST-164. Workorder publication, actual delivery, ACK, independent review, ledger registration and human release remain separate gates. An index or link does not substitute for uploading the underlying artifact bytes. Any connector limitation must be recorded as an explicit GAP.
