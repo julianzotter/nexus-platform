@@ -10,6 +10,7 @@ from pathlib import Path
 from .common import emit_json, utf8_stdio
 from .gate import Package, check_claim
 from .pipeline import GovernanceError, ingest
+from .ocr import OcrUnavailable
 from .preparse import QualityError, UnsupportedFormat
 
 
@@ -21,6 +22,7 @@ def _args(argv: list[str] | None) -> argparse.Namespace:
     i.add_argument("--out", type=Path, default=Path("data/packages"))
     i.add_argument("--classification", default="unknown"); i.add_argument("--decision", type=Path)
     i.add_argument("--informative-annex", action="append", default=[])
+    i.add_argument("--ocr", action="store_true", help="PDF via pdftoppm + Tesseract (font-encoded sources)")
     q = sub.add_parser("query"); q.add_argument("pkg", type=Path); q.add_argument("text"); q.add_argument("-k", type=int, default=5)
     q.add_argument("--json-out", type=Path)
     c = sub.add_parser("check"); c.add_argument("pkg", type=Path); c.add_argument("claim")
@@ -35,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     a = _args(argv)
     try:
         if a.cmd == "ingest":
-            print(ingest(a.src, a.doc_id, a.out, a.classification, a.decision, tuple(a.informative_annex)))
+            print(ingest(a.src, a.doc_id, a.out, a.classification, a.decision, tuple(a.informative_annex), a.ocr))
             return 0
         pkg = Package(a.pkg)
         if a.cmd == "query":
@@ -48,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"GOVERNANCE: {e}", file=sys.stderr); return 11
     except UnsupportedFormat as e:
         print(f"FORMAT: {e}", file=sys.stderr); return 12
-    except QualityError as e:
+    except (QualityError, OcrUnavailable) as e:
         print(f"QUALITY: {e}", file=sys.stderr); return 13
 
 

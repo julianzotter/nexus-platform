@@ -190,3 +190,31 @@ def test_r13_source_check_validator_cp1252(tmp_path: Path) -> None:
                        env=env, capture_output=True, timeout=60, check=False)
     assert r.returncode == 1 and r.stderr == b""                    # finding, not a crash
     assert json.loads(r.stdout.decode("utf-8"))["fact_id"] == "F-Größe-γ"
+
+
+# --- T4 EC5-OCR preparation (synthetic PDF, skipped without Tesseract/Poppler) --------------
+
+def test_r14_ocr_path_synthetic_pdf(tmp_path: Path) -> None:
+    import shutil
+    if not (shutil.which("tesseract") and shutil.which("pdftoppm")):
+        pytest.skip("tesseract/pdftoppm not installed")
+    canvas = pytest.importorskip("reportlab.pdfgen.canvas")
+    pdf = tmp_path / "scan.pdf"
+    c = canvas.Canvas(str(pdf))
+    c.setFont("Helvetica", 14)
+    for i, line in enumerate(["6.1.2 Biegefestigkeit", "(1) Der Bemessungswert muss mit kmod bestimmt werden."]):
+        c.drawString(72, 750 - 30 * i, line)
+    c.save()
+    p = Package(ingest(pdf, "OCR-T", tmp_path / "o", classification="public", ocr=True))
+    assert p.manifest["config"]["ocr"]["engine"] == "tesseract"
+    assert "OCR-T#6.1.2(1)" in p.clauses
+
+
+def test_r15_ocr_unavailable_exit_13(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from tools.nexus_l1 import ocr
+    from tools.nexus_l1.cli import main
+    monkeypatch.setattr(ocr.shutil, "which", lambda _name: None)
+    pdf = tmp_path / "x.pdf"
+    pdf.write_bytes(b"%PDF-1.4\n")
+    assert main(["ingest", str(pdf), "--doc-id", "X", "--out", str(tmp_path / "o"), "--ocr",
+                 "--classification", "public"]) == 13

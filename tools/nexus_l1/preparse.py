@@ -84,9 +84,12 @@ def _pdf_pages(path: Path) -> list[str]:
     return [(p.extract_text() or "") for p in reader.pages]
 
 
-def load_pages(path: Path) -> list[str]:
-    """Return one string per page (text files = one page)."""
+def load_pages(path: Path, ocr: bool = False) -> list[str]:
+    """Return one string per page (text files = one page). ocr=True: PDF via pdftoppm + Tesseract."""
     suffix = path.suffix.lower()
+    if ocr and suffix == ".pdf":
+        from .ocr import ocr_pages
+        return ocr_pages(path)
     if suffix in {".md", ".txt"}:
         return [path.read_text(encoding="utf-8")]
     if suffix == ".pdf":
@@ -111,15 +114,16 @@ def _is_break(line: str) -> bool:
     return (not s) or bool(re.match(r"^(#+\s|\d+(\.\d+)*\s+\S|\(\d+\)P?\s|NOTE|ANMERKUNG|Tab|Annex|Anhang)", s))
 
 
-def preparse(path: Path, quality: Quality | None = None) -> list[Block]:
+def preparse(path: Path, quality: Quality | None = None, ocr: bool = False) -> list[Block]:
     """Clean pages, split into paragraph blocks; deterministic order page -> line.
 
     Raises QualityError when more than half of the pages are garbled (OCR required)."""
-    pages, q = clean_pages(load_pages(path))
+    pages, q = clean_pages(load_pages(path, ocr))
     if quality is not None:
         quality.__dict__.update(q.__dict__)
     if q.garbled_share > GARBLED_MAX_SHARE:
-        raise QualityError(f"{len(q.garbled_pages)}/{q.pages} pages garbled (font encoding) - OCR required")
+        raise QualityError(f"{len(q.garbled_pages)}/{q.pages} pages garbled (font encoding) - OCR required"
+                           + ("" if ocr else ", rerun ingest with --ocr"))
     blocks: list[Block] = []
     for pno, page in enumerate(pages, start=1):
         buf: list[str] = []

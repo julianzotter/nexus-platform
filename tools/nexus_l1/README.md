@@ -26,3 +26,10 @@ Exit 13 = quality gate (>50 % font-encoded pages, OCR required).
   Exitcodes bleiben unverfälscht (vorher: `UnicodeEncodeError` → Exit 1).
 - Windows-Prüfung: `tools\windows\nexus_l1_utf8_check.ps1`. Tests: `tests/test_nexus_l1_regression.py`.
 - Grenze: Vorwärtssprünge ohne Markdown (`3.1` → `6`) beenden eine offene Tabelle nicht; Recall/MRR auf echten PDFs offen.
+
+## EC5-OCR (vorbereitet, 0.2.2.dev0 – nicht Teil des v0.2.1-ZIP)
+- `ingest <pdf> --ocr`: Poppler `pdftoppm` (300 dpi, grau) + Tesseract `deu+eng`, `--psm 4`; danach normale Bereinigung.
+- Engine-Versionen, Sprache, dpi stehen in `config.ocr` → Teil des root_hash (reproduzierbar je Engine-Stand).
+- Fehlt Tesseract/Poppler → Exit 13 mit Installationshinweis. OCR-Text bleibt lokal (`data/`, gitignored).
+- Nächste Schritte: (1) Tesseract + `deu` auf dem Windows-Rechner prüfen, (2) EN 1995-1-1 lokal mit `--ocr` ingestieren,
+  (3) Gold-Set EN1995-1-1 (nur Fragen + Section-IDs) anlegen, (4) Recall@5/MRR + `coverage` berichten, (5) erst dann Freigabe-Antrag.
