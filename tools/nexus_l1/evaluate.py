@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
 from typing import Any
 
+from .common import emit_json, utf8_stdio
 from .gate import Package
 
 
@@ -51,10 +51,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("gold", type=Path)
     ap.add_argument("-k", type=int, default=5)
     ap.add_argument("--min-recall", type=float, default=0.0, help="exit 2 if recall@k is below")
+    ap.add_argument("--json-out", type=Path)
+    utf8_stdio()
     a = ap.parse_args(argv)
     res = evaluate(Package(a.pkg), load_gold(a.gold), a.k)
-    json.dump(res, sys.stdout, ensure_ascii=False, indent=1)
-    print()
+    emit_json(res, a.json_out)
     return 2 if res["recall_at_k"] < a.min_recall else 0
 
 
