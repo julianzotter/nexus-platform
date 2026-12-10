@@ -1,6 +1,6 @@
 window.NEXUS_DESIGNS = {
  "schema": "nexus-design-gallery/1",
- "commit": "1366e18f4cb6375d5459ef577b8a06d6a59d1f4d",
+ "commit": "7ca0755a52e013eeffe7610aba92cf06dd115b7d",
  "designs": [
   {
    "id": "HTML-2FFBC04F",
@@ -24,8 +24,8 @@ window.NEXUS_DESIGNS = {
    "kind": "html",
    "path": "apps/control-panel/site/index.html",
    "preview": "../../apps/control-panel/site/index.html",
-   "sha256": "347caea45edb59b06a9a8949e2cc8c1bcc61dda3603e4dc79fb132b765d14c5e",
-   "bytes": 3383,
+   "sha256": "db3320b62bf45685b607fdf8ab0e899ca3da3a7c1495d2d0e5b38443ee87269d",
+   "bytes": 3505,
    "status": "prototype_unreviewed",
    "summary": "",
    "tags": [
