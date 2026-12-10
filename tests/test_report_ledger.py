@@ -100,3 +100,17 @@ def test_next_number_includes_numbers_reserved_on_other_refs() -> None:
     entries = [{"nr": "0282"}]
     assert rl.next_number(entries) == "0283"
     assert rl.next_number(entries, {283, 281}) == "0284"
+
+
+def test_ledger_lock_is_exclusive(tmp_path) -> None:
+    import fcntl
+    ledger = tmp_path / "report-ledger.jsonl"
+    ledger.write_text("", encoding="utf-8")
+    with rl.ledger_lock(ledger):
+        with open(ledger.with_suffix(".lock"), "w") as fh:
+            try:
+                fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                acquired = True
+            except BlockingIOError:
+                acquired = False
+    assert acquired is False

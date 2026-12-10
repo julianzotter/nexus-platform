@@ -20,6 +20,8 @@ assign one.
 """
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
 import re
 import subprocess
@@ -45,6 +47,19 @@ def role_ids(*, assignable: bool = False) -> set[str]:
     """Retain historical IDs for prior records. New entries require current roles."""
     rows = json.loads(MATRIX.read_text(encoding="utf-8"))["roles"]
     return {r["id"] for r in rows if not assignable or r["status"] in {"ACTIVE", "OPTIONAL"}}
+
+
+@contextlib.contextmanager
+def ledger_lock(path: Path = LEDGER):
+    """Exclusive lock around read-next-append; a second writer in the same tree waits.
+
+    2026-12-11 finding: two sessions allocated in the same working tree within seconds."""
+    with open(path.with_suffix(".lock"), "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
 
 
 def remote_numbers() -> set[int]:
@@ -136,15 +151,21 @@ def allocate(role: str, thema: str, path: str, by: str) -> dict:
     for field, actor in (("id", role), ("registered_by", by)):
         if actor not in current:
             raise SystemExit(f"unknown or inactive {field}: {actor}")
-    entries = load(LEDGER)
-    e = dict(zip(KEYS, [next_number(entries, remote_numbers()), role, thema, path, "ALLOCATED",
-                        datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), by, "report_ledger.py allocate"]))
-    with LEDGER.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(e, ensure_ascii=False) + "\n")
+    with ledger_lock():
+        entries = load(LEDGER)
+        e = dict(zip(KEYS, [next_number(entries, remote_numbers()), role, thema, path, "ALLOCATED",
+                            datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), by, "report_ledger.py allocate"]))
+        with LEDGER.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(e, ensure_ascii=False) + "\n")
     return e
 
 
 def retire(nr: str, role: str, thema: str, path: str, by: str, why: str) -> dict:
+    with ledger_lock():
+        return _retire(nr, role, thema, path, by, why)
+
+
+def _retire(nr: str, role: str, thema: str, path: str, by: str, why: str) -> dict:
     entries = load(LEDGER)
     if not re.fullmatch(r"\d{4}", nr) or any(e["nr"] == nr for e in entries):
         raise SystemExit(f"nr {nr} invalid or already in ledger")
