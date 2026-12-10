@@ -55,3 +55,18 @@ def test_repo_stats_match_git(tmp_path: Path) -> None:
     assert stats["commits"] == int(commits)
     assert stats == bcd.build_repo_stats(ROOT, commit)  # deterministic
     assert len(stats["commitsPerDay"]) <= 14
+
+
+def test_control_plane_section_refs_only(tmp_path: Path) -> None:
+    """#control view data: present when registry/control-plane.json exists; secret-like values fail closed."""
+    data = bcd.build(ROOT, head(), Path("missing.json"))
+    cp = data["nexus"]["controlPlane"]
+    assert {"agents", "rules", "connectors", "api_keys", "schedules"} <= cp.keys()
+    assert all("value" not in k for k in cp["api_keys"])
+    bad = tmp_path / "cp.json"
+    bad.write_text('{"api_keys": [{"ref": "X", "note": "sk-' + "a" * 24 + '"}]}', encoding="utf-8")
+    try:
+        bcd.build_control_plane(bad)
+    except ValueError:
+        return
+    raise AssertionError("secret-like value not rejected")
