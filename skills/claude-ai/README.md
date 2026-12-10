@@ -8,4 +8,8 @@
   which the flat-frontmatter parser rejects). Function and release are not checked.
 - Status: REVIEW SNAPSHOT. No ledger ID allocated, no human release (ID01).
 - `README.md` and `MANIFEST.sha256` are not listed in the manifest.
+- 2026-12-10 (ID06): `grill-me` (NEXUS adaptation of mattpocock/skills grill-me, MIT) and `nexus-emerging-oneshot`
+  (uses `grill-me` in P3) added byte-identical from the synced account copy; status CANDIDATE, untested, test work order
+  to ID02–ID05 in WORK. Overlap note: `skills/grillme` (falsification gate) and `skills/nexus-grill-run` (ID02) are
+  related but separate; consolidation is an open ID01 decision.
 - `_proposed/`: three skills drafted by ID06 on 2026-11-10 from the Fable 5.2 / Mythos 5.2 release page (`model-effort-router`, `orchestrator-reviewer-split`, `model-release-watch`). Status PROPOSED: shown as proposal card in chat, not confirmed saved in the account, untested.
