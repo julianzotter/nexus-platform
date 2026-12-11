@@ -14,7 +14,8 @@ import math
 from typing import Any
 
 import numpy as np
-from scipy.linalg import lapack
+from scipy import sparse
+from scipy.sparse.linalg import eigsh, splu
 
 NDOF = 3
 DOF = {"u": 0, "v": 1, "phi": 2}
@@ -142,6 +143,8 @@ class Model:
         dx, dy = self.X[j] - self.X[i]
         L = math.hypot(dx, dy)
         mat, sec = self.d["materials"][e["mat"]], self.d["sections"][e["sec"]]
+        if not all(math.isfinite(v) and v > 0 for v in (L, mat["E"], sec["A"], sec["I"])):
+            raise ValueError("L, E, A and I must be finite and positive")
         idx = [NDOF * i + q for q in range(3)] + [NDOF * j + q for q in range(3)]
         return dict(id=e["id"], i=i, j=j, L=L, c=dx / L, s=dy / L, E=mat["E"], alpha=mat.get("alpha", 0.0),
                     A=sec["A"], I=sec["I"], h=sec.get("h", 1.0), idx=idx,
@@ -203,38 +206,50 @@ def element_data(e: dict[str, Any], loads: list[dict[str, Any]]) -> tuple[np.nda
     return t, k, f, ks, fs, cd
 
 
-def assemble(model: Model, mloads: list[list[dict[str, Any]]], F: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    K, Fg = np.zeros((model.N, model.N)), F.copy()
-    for e, loads in zip(model.els, mloads):
+def assemble(model: Model, mloads: list[list[dict[str, Any]]], F: np.ndarray) -> tuple[sparse.csr_matrix, np.ndarray]:
+    """COO scatter-add; conversion to CSR sums shared-node entries."""
+    rows, cols, values = [], [], []
+    Fg = F.copy()
+    for e, loads in zip(model.els, mloads, strict=True):
         t, _, _, ks, fs, _ = element_data(e, loads)
-        K[np.ix_(e["idx"], e["idx"])] += t.T @ ks @ t
-        Fg[e["idx"]] += t.T @ fs
+        idx = e["idx"]
+        rows.extend(np.repeat(idx, 6))
+        cols.extend(np.tile(idx, 6))
+        values.extend((t.T @ ks @ t).ravel())
+        Fg[idx] += t.T @ fs
+    K = sparse.coo_matrix((values, (rows, cols)), shape=(model.N, model.N)).tocsr()
+    K.eliminate_zeros()
     return K, Fg
 
 
-def support_q(model: Model) -> np.ndarray:
-    """Q maps support-system DOFs to global DOFs (S3 inclined supports): u = Q u~."""
-    Q = np.eye(model.N)
+def support_q(model: Model) -> sparse.csr_matrix:
+    """Map support-system DOFs to global DOFs."""
+    Q = sparse.eye(model.N, format="lil")
     for n, b in model.skew.items():
-        Q[NDOF * n:NDOF * n + 2, NDOF * n:NDOF * n + 2] = [[math.cos(b), -math.sin(b)], [math.sin(b), math.cos(b)]]
-    return Q
+        i = NDOF * n
+        Q[i:i+2, i:i+2] = [[math.cos(b), -math.sin(b)], [math.sin(b), math.cos(b)]]
+    return Q.tocsr()
 
 
-def factor_spd(K: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
-    """Mechanism guard (Plan v1.3 §3): K_ii<=0 check, diagonal scaling, dpotrf + dpocon."""
-    d = np.diag(K).copy()
-    if np.any(d <= 0):
-        raise MechanismError(f"K_ii<=0 at free DOF positions {np.where(d <= 0)[0].tolist()}")
-    s = 1.0 / np.sqrt(d)
-    Ks = K * s[:, None] * s[None, :]
-    anorm = np.linalg.norm(Ks, 1)
-    c, info = lapack.dpotrf(Ks, lower=0, clean=1)
-    if info != 0:
-        raise MechanismError(f"dpotrf info={info} (not positive definite)")
-    rc, _ = lapack.dpocon(c, anorm)
-    if rc < RCOND_MIN:
-        raise MechanismError(f"rcond={rc:.2e} < {RCOND_MIN}")
-    return c, s, rc
+def solve_scaled(K, rhs):
+    """Jacobi scaling; spectral condition of free block, sparse LU solve."""
+    d = K.diagonal()
+    if not np.all(np.isfinite(d) & (d > 0)):
+        raise MechanismError("invalid or unrestrained free DOF")
+    scale = 1 / np.sqrt(d)
+    S = sparse.diags(scale)
+    H = (S @ K @ S).tocsc()
+    if H.shape[0] <= 96:
+        spectrum = np.linalg.eigvalsh(H.toarray())
+        lo, hi = spectrum[0], spectrum[-1]
+    else:
+        start = np.random.default_rng(0).normal(size=len(d))
+        lo, hi = (eigsh(H, k=1, which=which, v0=start, return_eigenvectors=False)[0]
+                  for which in ("SA", "LA"))
+    rc = lo / hi
+    if not np.isfinite(rc) or rc < RCOND_MIN:
+        raise MechanismError(f"singular or ill-conditioned scaled free block: rcond2={rc:.3e}")
+    return scale * splu(H).solve(scale * rhs), float(rc)
 
 
 def solve_case(model: Model, factors: dict[str, float]) -> dict[str, Any]:
@@ -242,8 +257,10 @@ def solve_case(model: Model, factors: dict[str, float]) -> dict[str, Any]:
     K, Fg = assemble(model, mloads, F)
     Q = support_q(model)
     Ks = Q.T @ K @ Q
+    springs = np.zeros(model.N)
     for dof, kv in model.spr.items():
-        Ks[dof, dof] += kv
+        springs[dof] = kv
+    Ks = (Ks + sparse.diags(springs)).tocsr()
     Ft = Q.T @ Fg
     cfix = sorted(set(model.fixed) | set(model.auto))
     free = [i for i in range(model.N) if i not in cfix]
@@ -253,8 +270,7 @@ def solve_case(model: Model, factors: dict[str, float]) -> dict[str, Any]:
     rhs = Ft[free] - Ks[np.ix_(free, cfix)] @ ut[cfix]
     rc, res = 1.0, 0.0
     if free:                                  # fully constrained systems have no unknowns
-        c, s, rc = factor_spd(Ks[np.ix_(free, free)])
-        ut[free] = s * lapack.dpotrs(c, s * rhs, lower=0)[0]
+        ut[free], rc = solve_scaled(Ks[np.ix_(free, free)], rhs)
         res = np.linalg.norm(Ks[np.ix_(free, free)] @ ut[free] - rhs) / max(np.linalg.norm(rhs), 1e-300)
         if res > 1e-8:
             raise MechanismError(f"residual {res:.1e} > 1e-8")
@@ -377,3 +393,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
