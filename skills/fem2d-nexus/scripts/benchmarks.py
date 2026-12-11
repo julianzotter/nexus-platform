@@ -177,7 +177,7 @@ def c_checks() -> list[tuple[str, float, float]]:
     n, e = chain(3)
     m = fem2d.Model(model(n, e, []))
     K, _ = fem2d.assemble(m, [[] for _ in m.els], np.zeros(m.N))
-    ev = np.linalg.eigvalsh(K)
+    ev = np.linalg.eigvalsh(K.toarray())
     deficit = int(np.sum(np.abs(ev) < 1e-12 * ev.max()))
     k = fem2d.k_local(E, A, I, L)
     rigid = np.array([1.0, 2.0, 1e-3, 1.0, 2.0 + 1e-3 * L, 1e-3])  # translation + rotation 1e-3 rad
@@ -219,3 +219,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
