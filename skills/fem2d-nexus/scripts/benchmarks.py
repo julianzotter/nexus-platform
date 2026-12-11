@@ -73,19 +73,22 @@ def b3_b4() -> list[tuple[str, float, float]]:
     c3 = case(model(n, e, [{"node": 0, "dofs": ["u", "v", "phi"]}, {"node": 2, "dofs": ["u", "v", "phi"]}], udl(2)))
     n1, e1 = chain(1)
     c4 = case(model(n1, e1, [{"node": 0, "dofs": ["u", "v", "phi"]}, {"node": 1, "dofs": ["v"]}], udl(1)))
-    return [("B3 M_end", st(c3, 0, 0)["M"], -Q * L**2 / 12), ("B3 v_mid", c3["nodes"][1]["u"][1], -Q * L**4 / (384 * EI)),
+    return [("B3 M_end", st(c3, 0, 0)["M"], -Q * L**2 / 12),
+            ("B3 v_mid", c3["nodes"][1]["u"][1], -Q * L**4 / (384 * EI)),
             ("B4 R_B", c4["nodes"][1]["R"][1], 3 * Q * L / 8), ("B4 M_A", st(c4, 0, 0)["M"], -Q * L**2 / 8)]
 
 
 def b5_b6_b7() -> list[tuple[str, float, float]]:
     n, e = chain(2, 2 * L)
-    c5 = case(model(n, e, [{"node": 0, "dofs": ["u", "v"]}, {"node": 1, "dofs": ["v"]}, {"node": 2, "dofs": ["v"]}], udl(2)))
+    sup5 = [{"node": 0, "dofs": ["u", "v"]}, {"node": 1, "dofs": ["v"]}, {"node": 2, "dofs": ["v"]}]
+    c5 = case(model(n, e, sup5, udl(2)))
     n1, e1 = chain(1)
     c6 = case(model(n1, e1, [{"node": 0, "dofs": ["u", "v", "phi"]},
                              {"node": 1, "dofs": ["u", "phi"], "prescribed": {"v": -10.0}}]))
     c7 = case(model(n1, e1, [{"node": 0, "dofs": ["u", "v", "phi"]}], nodal=[{"node": 1, "Fx": P}]))
     return [("B5 M_B", st(c5, 0, -1)["M"], -Q * L**2 / 8), ("B5 R_B", c5["nodes"][1]["R"][1], 10 * Q * L / 8),
-            ("B6 |M|", abs(st(c6, 0, 0)["M"]), 6 * EI * 10 / L**2), ("B6 |V|", abs(st(c6, 0, 0)["V"]), 12 * EI * 10 / L**3),
+            ("B6 |M|", abs(st(c6, 0, 0)["M"]), 6 * EI * 10 / L**2),
+            ("B6 |V|", abs(st(c6, 0, 0)["V"]), 12 * EI * 10 / L**3),
             ("B7 u", c7["nodes"][1]["u"][0], P * L / (E * A))]
 
 
@@ -189,14 +192,115 @@ def c_checks() -> list[tuple[str, float, float]]:
         mech = 1.0
     m0 = 1.0e7
     c3 = case(model(n1, e1, [{"node": 0, "dofs": ["u", "v", "phi"]}], nodal=[{"node": 1, "M": m0}]))
-    return [("C1 rank deficit", float(deficit), 3.0), ("C1 |k d_rigid|/|k| (=0)", np.linalg.norm(k @ rigid) / np.linalg.norm(k) + 1, 1.0),
+    return [("C1 rank deficit", float(deficit), 3.0),
+            ("C1 |k d_rigid|/|k| (=0)", np.linalg.norm(k @ rigid) / np.linalg.norm(k) + 1, 1.0),
             ("C2 MechanismError raised", mech, 1.0),
-            ("C3 phi_tip", c3["nodes"][1]["u"][2], m0 * L / EI), ("C3 v_tip", c3["nodes"][1]["u"][1], m0 * L**2 / (2 * EI)),
+            ("C3 phi_tip", c3["nodes"][1]["u"][2], m0 * L / EI),
+            ("C3 v_tip", c3["nodes"][1]["u"][1], m0 * L**2 / (2 * EI)),
             ("C3 M const (mid)", st(c3, 0, 5)["M"], m0)]
 
 
+def raises(data: dict[str, Any], exc: type[BaseException]) -> float:
+    """1.0 if fem2d.run(data) raises exc, else 0.0."""
+    try:
+        fem2d.run(data)
+    except exc:
+        return 1.0
+    return 0.0
+
+
+def b21_b24() -> list[tuple[str, float, float]]:
+    """Review N1 (F8): propped cantilever point load, projection basis, spring reaction, settlement."""
+    n1, e1 = chain(10)
+    a, b = 0.3 * L, 0.7 * L
+    c = case(model(n1, e1, [{"node": 0, "dofs": ["u", "v", "phi"]}, {"node": 10, "dofs": ["v"]}],
+                   nodal=[{"node": 3, "Fy": -P}]))
+    beta = math.radians(30.0)
+    nb: list[tuple[float, float]] = [(0.0, 0.0), (L * math.cos(beta), L * math.sin(beta))]
+    eb: list[tuple[int, int, list[str]]] = [(0, 1, [])]
+    w = 0.4
+    cp = case(model(nb, eb, [{"node": 0, "dofs": ["u", "v"]}, {"node": 1, "dofs": ["v"]}],
+                    member=[{"el": 0, "type": "dist", "dir": "global_Y", "q1": -w, "basis": "projection"}]))
+    ns, es = chain(1)
+    k = 3 * EI / L**3
+    cs = case(model(ns, es, [{"node": 0, "dofs": ["u", "v", "phi"]}, {"node": 1, "springs": {"v": k}}],
+                    nodal=[{"node": 1, "Fy": -P}]))
+    dl = -5.0
+    cd = case(model(ns, es, [{"node": 0, "dofs": ["u", "v", "phi"]},
+                             {"node": 1, "dofs": ["v"], "prescribed": {"v": dl}}]))
+    return [("B21 R_B propped", c["nodes"][10]["R"][1], P * a**2 * (3 * L - a) / (2 * L**3)),
+            ("B21 M(0) propped", c["nodes"][0]["R"][2], P * a * b * (L + b) / (2 * L**2)),
+            ("B21 M under load", st(c, 3, 0)["M"], P * a**2 * (3 * L - a) / (2 * L**3) * b),
+            ("B22 R_A projection", cp["nodes"][0]["R"][1], w * L * math.cos(beta) / 2),
+            ("B22 M_mid projection", st(cp, 0, 5)["M"], w * (L * math.cos(beta))**2 / 8),
+            ("B23 spring reaction", cs["nodes"][1]["R"][1], k * P / (k + 3 * EI / L**3)),
+            ("B24 R_B settlement", cd["nodes"][1]["R"][1], 3 * EI * dl / L**3),
+            ("B24 M(0) settlement", st(cd, 0, 0)["M"], 3 * EI * dl / L**2)]
+
+
+def b25_b27() -> list[tuple[str, float, float]]:
+    """Rotational spring, slender cantilever L/h=1000, temperature gradient field value."""
+    ns, es = chain(1)
+    kphi = 5.0e10
+    cr = case(model(ns, es, [{"node": 0, "dofs": ["u", "v"], "springs": {"phi": kphi}}], nodal=[{"node": 1, "Fy": -P}]))
+    hs, Ls = 10.0, 10000.0
+    slim = model([(0.0, 0.0), (Ls, 0.0)], [(0, 1, [])], [{"node": 0, "dofs": ["u", "v", "phi"]}],
+                 nodal=[{"node": 1, "Fy": -1.0}])
+    slim["sections"] = {"IPE300": {"A": hs * hs, "I": hs**4 / 12, "h": hs}}
+    csl = case(slim)
+    dT, alpha = 20.0, 1.2e-5
+    nt, et = chain(1)
+    ct = case(model(nt, et, [{"node": 0, "dofs": ["u", "v"]}, {"node": 1, "dofs": ["v"]}],
+                    member=[{"el": 0, "type": "temp", "dT_M": dT}]))
+    return [("B25 v_tip rot. spring", cr["nodes"][1]["u"][1], -P * (L**3 / (3 * EI) + L**2 / kphi)),
+            ("B26 v_tip L/h=1000", csl["nodes"][1]["u"][1], -Ls**3 / (3 * E * hs**4 / 12)),
+            ("B27 v_mid temp gradient", st(ct, 0, 5)["v"], alpha * dT * L**2 / (8 * H))]
+
+
+def v_checks() -> list[tuple[str, float, float]]:
+    """Review N1 F1/F2/F3/F6/F9: invalid input must raise; valid edge cases must solve."""
+    n, e = chain(1)
+    sup = [{"node": 0, "dofs": ["u", "v"]}, {"node": 1, "dofs": ["v"]}]
+    bad = {"V1 key typo q": [{"el": 0, "type": "dist", "q": -Q}],
+           "V2 unknown type": [{"el": 0, "type": "udl", "q1": -Q}],
+           "V3 unknown dir": [{"el": 0, "type": "dist", "dir": "global_y", "q1": -Q}],
+           "V4 Px with global dir": [{"el": 0, "type": "point", "dir": "global_Y", "Py": -P, "a": 1000.0}],
+           "V5 a > L": [{"el": 0, "type": "point", "Py": -P, "a": 2 * L}],
+           "V6 a >= b": [{"el": 0, "type": "dist", "q1": -Q, "a": 3000.0, "b": 2000.0}]}
+    rows = [(k + " -> ModelError", raises(model(n, e, sup, member=m), fem2d.ModelError), 1.0) for k, m in bad.items()]
+    noh = model(n, e, sup, member=[{"el": 0, "type": "temp", "dT_M": 10.0}])
+    noh["sections"] = {"IPE300": {"A": A, "I": I}}
+    zero = model([(0.0, 0.0), (0.0, 0.0)], [(0, 1, [])], sup)
+    combo = model(n, e, sup)
+    combo["combinations"] = {"CO": {"LCX": 1.0}}
+    rows += [("V7 dT_M without h -> ModelError", raises(noh, fem2d.ModelError), 1.0),
+             ("V8 zero length -> ModelError", raises(zero, fem2d.ModelError), 1.0),
+             ("V9 unknown LC in combination", raises(combo, fem2d.ModelError), 1.0),
+             ("V10 ReleaseError [u_i,u_j]", raises(model(n, [(0, 1, ["u_i", "u_j"])], sup), fem2d.ReleaseError), 1.0)]
+    return rows + f2_f4_f9()
+
+
+def f2_f4_f9() -> list[tuple[str, float, float]]:
+    """F2 global point load on inclined member, F4 axially stiff portal, F9 long member with [phi_i, v_j]."""
+    nb: list[tuple[float, float]] = [(0.0, 0.0), (4000.0, 3000.0)]
+    eb: list[tuple[int, int, list[str]]] = [(0, 1, [])]
+    c = case(model(nb, eb, [{"node": 0, "dofs": ["u", "v"]}, {"node": 1, "dofs": ["v"]}],
+                   member=[{"el": 0, "type": "point", "dir": "global_Y", "P": -P, "a": 1500.0}]))
+    stiff = model([(0, 0), (0, 4000), (8000, 4000), (8000, 0)], [(0, 1, []), (1, 2, []), (3, 2, [])],
+                  [{"node": 0, "dofs": ["u", "v", "phi"]}, {"node": 3, "dofs": ["u", "v", "phi"]}],
+                  nodal=[{"node": 1, "Fx": 2e4}])
+    stiff["sections"] = {"IPE300": {"A": 1e10, "I": I, "h": H}}
+    longm = model([(0.0, 0.0), (1e6, 0.0)], [(0, 1, ["phi_i", "v_j"])],
+                  [{"node": 0, "dofs": ["u", "v"]}, {"node": 1, "dofs": ["u", "v", "phi"]}],
+                  member=[{"el": 0, "type": "dist", "q1": -Q}])
+    return [("F2 R_A global point load", c["nodes"][0]["R"][1], P * (4000.0 - 1500.0 * 0.8) / 4000.0),
+            ("F4 stiff portal solves", 1.0 - raises(stiff, fem2d.MechanismError), 1.0),
+            ("F9 long member [phi_i,v_j] solves", 1.0 - raises(longm, Exception), 1.0)]
+
+
 SUITES: list[Callable[[], list[tuple[str, float, float]]]] = [
-    b1, b2, b3_b4, b5_b6_b7, b8, b9_b10_b11, b13_b14_b15, b16_b17, b18_b19_b20, c_checks]
+    b1, b2, b3_b4, b5_b6_b7, b8, b9_b10_b11, b13_b14_b15, b16_b17, b18_b19_b20, c_checks,
+    b21_b24, b25_b27, v_checks]
 
 
 def main() -> int:

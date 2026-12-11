@@ -32,8 +32,9 @@ Knotenexakt (Tong 1969) gilt nur für Knotengrößen; Feldwerte aus T12/T13.
 - L1 Knotenlasten, L2 linear veränderliche Streckenlast (Teilbereich, global/lokal, Lauflänge/Projektion), L3 P/M₀ im Feld, L4 Temperatur, L5 Eigengewicht (→L2), L6 Setzung; Lastfälle + Kombinationen (Faktoren als Input).
 
 ## Numerik
-- Vorcheck K_ii≤0 → MechanismError; Skalierung S=diag(K_ff)^−½; anorm vor Faktorisierung; dpotrf; dpocon (kein `lower`-Keyword); rcond<1e-12 → MechanismError; Residuum >1e-8 → Fehler.
-- Toleranzen: Kräfte ‖ΣF‖≤tol·Σ|F|; Momente ‖ΣM‖≤tol·(Σ|F|·L_char+Σ|M|), L_char = max. Stablänge.
+- Vorcheck K_ii≤0 → MechanismError; Skalierung S=diag(K_ff)^−½; anorm vor Faktorisierung; dpotrf; dpocon (kein `lower`-Keyword); rcond<1e-12 → MechanismError; Residuum im skalierten System ‖SKS·y − S·b‖ / max(‖SKS‖‖y‖, ‖S·b‖) > 1e-8 → MechanismError (v0.3, F4).
+- Toleranzen: Kräfte ‖ΣF‖ ≤ tol·Σ(|F|+|R|) (mind. Σ|M|/L_char); Momente ‖ΣM‖ ≤ tol·(Σ(|F|+|R|)·L_char + Σ|M|); Feldschluss u, v, φ; tol = max(1e-9, 10·eps/rcond); erzwungen → GateError (v0.3, F5).
+- Gelenk-Kondensation: Kondition von k_bb diagonal skaliert bewertet (v0.3, F9).
 - Unskaliert führt ein schlanker Kragarm (L/h=500, N–mm) bereits zu rcond 2.6e-13 (Fehlalarm) – Skalierung ist Pflicht.
 
 ## RFEM-Mapping (QA/QB, rfem_mapping.py)

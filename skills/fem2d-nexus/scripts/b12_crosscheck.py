@@ -4,6 +4,7 @@ Optional run (needs `pip install PyNiteFEA calfem-python`). Both are used as
 independent oracles only; nothing is vendored. Units N, mm.
 Usage: python b12_crosscheck.py [--json out.json]
 """
+
 from __future__ import annotations
 
 import json
@@ -19,53 +20,93 @@ TOL = 1e-6
 N_ST = 11
 
 
-def base(nodes: list[tuple[str, float, float]], elems: list[tuple[str, str, str]],
-         supports: list[dict[str, Any]], member: list[dict[str, Any]],
-         nodal: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+def base(
+    nodes: list[tuple[str, float, float]],
+    elems: list[tuple[str, str, str]],
+    supports: list[dict[str, Any]],
+    member: list[dict[str, Any]],
+    nodal: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Build a fem2d model dict with one load case LC."""
-    return {"nodes": [{"id": n, "x": x, "y": y} for n, x, y in nodes],
-            "materials": {"S": {"E": E, "alpha": 1.2e-5}},
-            "sections": {"P": {"A": A, "I": I, "h": 300.0}},
-            "elements": [{"id": e, "i": i, "j": j, "mat": "S", "sec": "P", "release": []} for e, i, j in elems],
-            "supports": supports,
-            "load_cases": {"LC": {"member": member, "nodal": nodal or []}}}
+    return {
+        "nodes": [{"id": n, "x": x, "y": y} for n, x, y in nodes],
+        "materials": {"S": {"E": E, "alpha": 1.2e-5}},
+        "sections": {"P": {"A": A, "I": I, "h": 300.0}},
+        "elements": [{"id": e, "i": i, "j": j, "mat": "S", "sec": "P", "release": []} for e, i, j in elems],
+        "supports": supports,
+        "load_cases": {"LC": {"member": member, "nodal": nodal or []}},
+    }
 
 
 def cases() -> dict[str, dict[str, Any]]:
     """Six cross-check models C1-C6."""
     c: dict[str, dict[str, Any]] = {}
-    c["C1_two_span"] = base([("A", 0, 0), ("B", 6000, 0), ("C", 14000, 0)], [("AB", "A", "B"), ("BC", "B", "C")],
-                            [{"node": "A", "dofs": ["u", "v"]}, {"node": "B", "dofs": ["v"]}, {"node": "C", "dofs": ["v"]}],
-                            [{"el": "AB", "type": "dist", "dir": "global_Y", "q1": -10.0},
-                             {"el": "BC", "type": "dist", "dir": "global_Y", "q1": -10.0},
-                             {"el": "BC", "type": "point", "Px": 0.0, "Py": -50000.0, "a": 2500.0}])
-    portal = ([("A", 0, 0), ("B", 0, 4000), ("C", 6000, 4000), ("D", 6000, 0)],
-              [("AB", "A", "B"), ("BC", "B", "C"), ("DC", "D", "C")],
-              [{"node": "A", "dofs": ["u", "v", "phi"]}, {"node": "D", "dofs": ["u", "v", "phi"]}],
-              [{"el": "BC", "type": "dist", "dir": "global_Y", "q1": -15.0}], [{"node": "B", "Fx": 20000.0, "Fy": 0.0, "M": 0.0}])
+    c["C1_two_span"] = base(
+        [("A", 0, 0), ("B", 6000, 0), ("C", 14000, 0)],
+        [("AB", "A", "B"), ("BC", "B", "C")],
+        [{"node": "A", "dofs": ["u", "v"]}, {"node": "B", "dofs": ["v"]}, {"node": "C", "dofs": ["v"]}],
+        [
+            {"el": "AB", "type": "dist", "dir": "global_Y", "q1": -10.0},
+            {"el": "BC", "type": "dist", "dir": "global_Y", "q1": -10.0},
+            {"el": "BC", "type": "point", "Px": 0.0, "Py": -50000.0, "a": 2500.0},
+        ],
+    )
+    portal = (
+        [("A", 0, 0), ("B", 0, 4000), ("C", 6000, 4000), ("D", 6000, 0)],
+        [("AB", "A", "B"), ("BC", "B", "C"), ("DC", "D", "C")],
+        [{"node": "A", "dofs": ["u", "v", "phi"]}, {"node": "D", "dofs": ["u", "v", "phi"]}],
+        [{"el": "BC", "type": "dist", "dir": "global_Y", "q1": -15.0}],
+        [{"node": "B", "Fx": 20000.0, "Fy": 0.0, "M": 0.0}],
+    )
     c["C2_portal"] = base(*portal)
     c["C3_portal_hinge"] = base(*portal)
     c["C3_portal_hinge"]["elements"][1]["release"] = ["phi_j"]
-    c["C4_inclined_trapez"] = base([("A", 0, 0), ("B", 5000, 3000)], [("AB", "A", "B")],
-                                   [{"node": "A", "dofs": ["u", "v"]}, {"node": "B", "dofs": ["v"]}],
-                                   [{"el": "AB", "type": "dist", "dir": "global_Y", "q1": -5.0, "q2": -12.0,
-                                     "a": 1000.0, "b": 4500.0, "basis": "length"}])
-    c["C5_truss"] = base([("A", 0, 0), ("B", 4000, 0), ("C", 2000, 3000)], [("AB", "A", "B"), ("AC", "A", "C"), ("BC", "B", "C")],
-                         [{"node": "A", "dofs": ["u", "v"]}, {"node": "B", "dofs": ["v"]}], [],
-                         [{"node": "C", "Fx": 10000.0, "Fy": -30000.0, "M": 0.0}])
+    c["C4_inclined_trapez"] = base(
+        [("A", 0, 0), ("B", 5000, 3000)],
+        [("AB", "A", "B")],
+        [{"node": "A", "dofs": ["u", "v"]}, {"node": "B", "dofs": ["v"]}],
+        [
+            {
+                "el": "AB",
+                "type": "dist",
+                "dir": "global_Y",
+                "q1": -5.0,
+                "q2": -12.0,
+                "a": 1000.0,
+                "b": 4500.0,
+                "basis": "length",
+            }
+        ],
+    )
+    c["C5_truss"] = base(
+        [("A", 0, 0), ("B", 4000, 0), ("C", 2000, 3000)],
+        [("AB", "A", "B"), ("AC", "A", "C"), ("BC", "B", "C")],
+        [{"node": "A", "dofs": ["u", "v"]}, {"node": "B", "dofs": ["v"]}],
+        [],
+        [{"node": "C", "Fx": 10000.0, "Fy": -30000.0, "M": 0.0}],
+    )
     for e in c["C5_truss"]["elements"]:
         e["release"] = ["phi_i", "phi_j"]
-    c["C6_spring_settlement"] = base([("A", 0, 0), ("B", 5000, 0), ("C", 10000, 0)], [("AB", "A", "B"), ("BC", "B", "C")],
-                                     [{"node": "A", "dofs": ["u", "v", "phi"]}, {"node": "B", "dofs": [], "springs": {"v": 5000.0}},
-                                      {"node": "C", "dofs": ["v"], "prescribed": {"v": -10.0}}],
-                                     [{"el": "AB", "type": "dist", "dir": "global_Y", "q1": -8.0},
-                                      {"el": "BC", "type": "dist", "dir": "global_Y", "q1": -8.0}])
+    c["C6_spring_settlement"] = base(
+        [("A", 0, 0), ("B", 5000, 0), ("C", 10000, 0)],
+        [("AB", "A", "B"), ("BC", "B", "C")],
+        [
+            {"node": "A", "dofs": ["u", "v", "phi"]},
+            {"node": "B", "dofs": [], "springs": {"v": 5000.0}},
+            {"node": "C", "dofs": ["v"], "prescribed": {"v": -10.0}},
+        ],
+        [
+            {"el": "AB", "type": "dist", "dir": "global_Y", "q1": -8.0},
+            {"el": "BC", "type": "dist", "dir": "global_Y", "q1": -8.0},
+        ],
+    )
     return c
 
 
 def pynite_model(m: dict[str, Any]) -> Any:
     """Translate a fem2d model into PyNite (2D frame in the XY plane)."""
     from Pynite import FEModel3D
+
     p = FEModel3D()
     p.add_material("S", E, E / (2 * (1 + NU)), NU, 0.0)
     p.add_section("P", A, I, I, J)
@@ -80,8 +121,15 @@ def pynite_model(m: dict[str, Any]) -> Any:
     truss_nodes = all("phi_i" in e["release"] and "phi_j" in e["release"] for e in m["elements"])
     for n in m["nodes"]:
         d = sup.get(n["id"], {}).get("dofs", [])
-        p.def_support(n["id"], "u" in d, "v" in d or "v" in sup.get(n["id"], {}).get("prescribed", {}),
-                      True, True, True, "phi" in d or truss_nodes)
+        p.def_support(
+            n["id"],
+            "u" in d,
+            "v" in d or "v" in sup.get(n["id"], {}).get("prescribed", {}),
+            True,
+            True,
+            True,
+            "phi" in d or truss_nodes,
+        )
     for nid, s in sup.items():
         for dof, k in s.get("springs", {}).items():
             p.def_support_spring(nid, {"u": "DX", "v": "DY", "phi": "RZ"}[dof], k)
@@ -126,8 +174,13 @@ def pynite_results(p: Any, m: dict[str, Any], st: dict[str, list[float]]) -> dic
 def fem2d_results(m: dict[str, Any]) -> tuple[dict[str, Any], dict[str, list[float]], dict[str, float]]:
     """Nodal u/R, station N, V, M and station positions from fem2d."""
     r = fem2d.run(m, N_ST)["cases"]["LC"]
-    out: dict[str, Any] = {"u": {k: v["u"] for k, v in r["nodes"].items()},
-                           "R": {k: v["R"] for k, v in r["nodes"].items()}, "M": {}, "V": {}, "N": {}}
+    out: dict[str, Any] = {
+        "u": {k: v["u"] for k, v in r["nodes"].items()},
+        "R": {k: v["R"] for k, v in r["nodes"].items()},
+        "M": {},
+        "V": {},
+        "N": {},
+    }
     st: dict[str, list[float]] = {}
     for e in r["elements"]:
         st[e["id"]] = [s["x"] for s in e["stations"]]
@@ -136,11 +189,16 @@ def fem2d_results(m: dict[str, Any]) -> tuple[dict[str, Any], dict[str, list[flo
     return out, st, r["checks"]
 
 
-def calfem_solve(nodes: dict[str, tuple[float, float]], elems: list[tuple[str, str, str, float]],
-                 bc: dict[tuple[str, int], float], springs: dict[tuple[str, int], float],
-                 loads: dict[tuple[str, int], float]) -> dict[str, Any]:
+def calfem_solve(
+    nodes: dict[str, tuple[float, float]],
+    elems: list[tuple[str, str, str, float]],
+    bc: dict[tuple[str, int], float],
+    springs: dict[tuple[str, int], float],
+    loads: dict[tuple[str, int], float],
+) -> dict[str, Any]:
     """Solve a 2D frame with calfem beam2e/beam2s. elems: (id, i, j, local q_y)."""
     import calfem.core as cfc
+
     ids = list(nodes)
     dof = {n: [3 * k + 1, 3 * k + 2, 3 * k + 3] for k, n in enumerate(ids)}
     nd = 3 * len(ids)
@@ -159,8 +217,11 @@ def calfem_solve(nodes: dict[str, tuple[float, float]], elems: list[tuple[str, s
         f[dof[n][k] - 1, 0] += P
     bcp = np.array([dof[n][k] for (n, k) in bc])
     a, r = cfc.solveq(K, f, bcp, np.array([bc[key] for key in bc]))
-    out: dict[str, Any] = {"u": {n: [float(a[d - 1, 0]) for d in dof[n]] for n in ids},
-                           "R": {n: [float(r[d - 1, 0]) for d in dof[n]] for n in ids}, "end_M": {}}
+    out: dict[str, Any] = {
+        "u": {n: [float(a[d - 1, 0]) for d in dof[n]] for n in ids},
+        "R": {n: [float(r[d - 1, 0]) for d in dof[n]] for n in ids},
+        "end_M": {},
+    }
     for eid, ex, ey, ep, eq, edof in data:
         ed = cfc.extract_ed(edof, a)
         es = cfc.beam2s(ex, ey, ep, ed[0], eq, nep=2)
@@ -173,15 +234,27 @@ def calfem_solve(nodes: dict[str, tuple[float, float]], elems: list[tuple[str, s
 
 def calfem_cases() -> dict[str, dict[str, Any]]:
     """calfem equivalents of C1 (span 2 split at the point load), C2, C6."""
-    c1 = dict(nodes={"A": (0, 0), "B": (6000, 0), "P": (8500, 0), "C": (14000, 0)},
-              elems=[("AB", "A", "B", -10.0), ("BP", "B", "P", -10.0), ("PC", "P", "C", -10.0)],
-              bc={("A", 0): 0.0, ("A", 1): 0.0, ("B", 1): 0.0, ("C", 1): 0.0}, springs={}, loads={("P", 1): -50000.0})
-    c2 = dict(nodes={"A": (0, 0), "B": (0, 4000), "C": (6000, 4000), "D": (6000, 0)},
-              elems=[("AB", "A", "B", 0.0), ("BC", "B", "C", -15.0), ("DC", "D", "C", 0.0)],
-              bc={(n, k): 0.0 for n in ("A", "D") for k in range(3)}, springs={}, loads={("B", 0): 20000.0})
-    c6 = dict(nodes={"A": (0, 0), "B": (5000, 0), "C": (10000, 0)},
-              elems=[("AB", "A", "B", -8.0), ("BC", "B", "C", -8.0)],
-              bc={("A", 0): 0.0, ("A", 1): 0.0, ("A", 2): 0.0, ("C", 1): -10.0}, springs={("B", 1): 5000.0}, loads={})
+    c1 = dict(
+        nodes={"A": (0, 0), "B": (6000, 0), "P": (8500, 0), "C": (14000, 0)},
+        elems=[("AB", "A", "B", -10.0), ("BP", "B", "P", -10.0), ("PC", "P", "C", -10.0)],
+        bc={("A", 0): 0.0, ("A", 1): 0.0, ("B", 1): 0.0, ("C", 1): 0.0},
+        springs={},
+        loads={("P", 1): -50000.0},
+    )
+    c2 = dict(
+        nodes={"A": (0, 0), "B": (0, 4000), "C": (6000, 4000), "D": (6000, 0)},
+        elems=[("AB", "A", "B", 0.0), ("BC", "B", "C", -15.0), ("DC", "D", "C", 0.0)],
+        bc={(n, k): 0.0 for n in ("A", "D") for k in range(3)},
+        springs={},
+        loads={("B", 0): 20000.0},
+    )
+    c6 = dict(
+        nodes={"A": (0, 0), "B": (5000, 0), "C": (10000, 0)},
+        elems=[("AB", "A", "B", -8.0), ("BC", "B", "C", -8.0)],
+        bc={("A", 0): 0.0, ("A", 1): 0.0, ("A", 2): 0.0, ("C", 1): -10.0},
+        springs={("B", 1): 5000.0},
+        loads={},
+    )
     return {"C1_two_span": c1, "C2_portal": c2, "C6_spring_settlement": c6}
 
 
@@ -192,8 +265,10 @@ def rel(a: list[float], b: list[float], scale: float) -> float:
 
 def scales(f: dict[str, Any], o: dict[str, Any], lchar: float) -> dict[str, float]:
     """Case-level magnitudes: F forces, M=max(|M|, F*L), t=max(|u|, |phi|*L), r=max(|phi|, |u|/L)."""
+
     def mx(vals: list[float]) -> float:
         return float(np.max(np.abs(vals))) if len(vals) else 0.0
+
     R = [v for d in (f["R"], o["R"]) for n in d for v in d[n]]
     U = [v for d in (f["u"], o["u"]) for n in d for v in d[n]]
     Ff = [v for q in ("N", "V") for e in f[q] for v in f[q][e]] if "N" in f else []
@@ -234,7 +309,12 @@ def run_pynite(models: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
         nodes = [n["id"] for n in m["nodes"]]
         sup = [s["node"] for s in m["supports"]]
         sc = scales(f, o, lchar(m))
-        row = {"case": name, "oracle": "PyNite", "u": cmp_nodal(f, o, "u", nodes, sc), "R": cmp_nodal(f, o, "R", sup, sc)}
+        row = {
+            "case": name,
+            "oracle": "PyNite",
+            "u": cmp_nodal(f, o, "u", nodes, sc),
+            "R": cmp_nodal(f, o, "R", sup, sc),
+        }
         for q in ("M", "V", "N"):
             row[q], row["sign_" + q] = cmp_field(f, o, q, sc)
         row["fem2d_checks_ok"] = checks["rel_force"] <= 1e-9 and checks["rel_moment"] <= 1e-9
@@ -251,7 +331,12 @@ def run_calfem(models: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
         nodes = [n["id"] for n in models[name]["nodes"]]
         sup = [s["node"] for s in models[name]["supports"]]
         sc = scales(f, o, lchar(models[name]))
-        row = {"case": name, "oracle": "calfem", "u": cmp_nodal(f, o, "u", nodes, sc), "R": cmp_nodal(f, o, "R", sup, sc)}
+        row = {
+            "case": name,
+            "oracle": "calfem",
+            "u": cmp_nodal(f, o, "u", nodes, sc),
+            "R": cmp_nodal(f, o, "R", sup, sc),
+        }
         fe = {e: [f["M"][e][0], f["M"][e][-1]] for e in f["M"] if e in o["end_M"]}
         a = np.concatenate([fe[e] for e in fe])
         b = np.concatenate([o["end_M"][e] for e in fe])
@@ -282,11 +367,18 @@ def main() -> None:
         print(f"{r['case']:<24} {r['oracle']:<7} max_rel={e:.2e} {r['verdict']}")
     consistent = all(len(v) == 1 for v in signs.values())
     print("sign mapping:", {k: sorted(v) for k, v in signs.items()}, "consistent" if consistent else "INCONSISTENT")
-    print(f"SUMMARY B12: {ok}/{ok + bad} PASS (tol {TOL:g}); sign mapping {'consistent' if consistent else 'INCONSISTENT'}")
+    print(
+        f"SUMMARY B12: {ok}/{ok + bad} PASS (tol {TOL:g}); "
+        f"sign mapping {'consistent' if consistent else 'INCONSISTENT'}"
+    )
     if "--json" in sys.argv:
         out = sys.argv[sys.argv.index("--json") + 1]
-        json.dump({"rows": rows, "signs": {k: sorted(v) for k, v in signs.items()}, "tol": TOL},
-                  open(out, "w", encoding="utf-8"), indent=1, default=float)
+        json.dump(
+            {"rows": rows, "signs": {k: sorted(v) for k, v in signs.items()}, "tol": TOL},
+            open(out, "w", encoding="utf-8"),
+            indent=1,
+            default=float,
+        )
     sys.exit(0 if bad == 0 and consistent else 1)
 
 

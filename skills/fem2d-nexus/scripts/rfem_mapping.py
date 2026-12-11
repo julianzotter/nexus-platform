@@ -12,6 +12,7 @@ RFEM (2D model in the XZ plane, member rotation beta = 0), rules from Dlubal doc
 Status: derived from documentation; not yet verified against an RFEM run.
 Units (QB): kernel N-mm; RFEM-side kN, m (kNm, kN/m).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -25,13 +26,23 @@ N_F = np.cross(E_X, E_UP)  # fem2d out-of-plane axis (rotation axis of phi)
 TOL = 1e-12
 
 # unit factors RFEM-side (kN, m) -> kernel (N, mm)
-U = {"length": 1e3, "force": 1e3, "moment": 1e6, "line_load": 1.0, "stress": 1e-3,
-     "area": 1e6, "inertia": 1e12, "rotation": 1.0, "temperature": 1.0}
+U = {
+    "length": 1e3,
+    "force": 1e3,
+    "moment": 1e6,
+    "line_load": 1.0,
+    "stress": 1e-3,
+    "area": 1e6,
+    "inertia": 1e12,
+    "rotation": 1.0,
+    "temperature": 1.0,
+}
 
 
 @dataclass(frozen=True)
 class Axes:
     """RFEM axis settings: global Z downward (default in engineering) and local z orientation."""
+
     global_z_down: bool = True
     local_z_down: bool | None = None  # None: follows global Z
 
@@ -90,8 +101,9 @@ def nodal_to_rfem(u: list[float], ax: Axes, kind: str = "disp") -> dict[str, flo
     return {"PX": u[0] / U["force"], "PZ": sz * u[1] / U["force"], "MY": sy * u[2] / U["moment"]}
 
 
-def station_disp_to_rfem(u_loc: float, v_loc: float, xi: tuple[float, float], xj: tuple[float, float],
-                         ax: Axes) -> dict[str, float]:
+def station_disp_to_rfem(
+    u_loc: float, v_loc: float, xi: tuple[float, float], xj: tuple[float, float], ax: Axes
+) -> dict[str, float]:
     """Kernel station displacements (local u along x, v along y_f; mm) -> RFEM global uX, uZ (mm)."""
     f = member_frames(xi, xj, ax)
     d = u_loc * f["x"] + v_loc * f["y_f"]
@@ -115,20 +127,33 @@ def model_from_rfem(rm: dict[str, Any], ax: Axes) -> dict[str, Any]:
     lcs: dict[str, Any] = {}
     for lc, d in rm["load_cases"].items():
         mem = [_load_from_rfem(ld, els[ld["el"]], xy, ax) for ld in d.get("member", [])]
-        nod = [{"node": p["node"], **dict(zip(("Fx", "Fy", "M"), nodal_from_rfem(p, ax, "force")))}
-               for p in d.get("nodal", [])]
+        nod = [
+            {"node": p["node"], **dict(zip(("Fx", "Fy", "M"), nodal_from_rfem(p, ax, "force")))}
+            for p in d.get("nodal", [])
+        ]
         lcs[lc] = {"member": mem, "nodal": nod}
-    return {"nodes": nodes,
-            "materials": {k: {"E": v["E"] * U["stress"], "alpha": v.get("alpha", 1.2e-5)} for k, v in rm["materials"].items()},
-            "sections": {k: {"A": v["A"] * U["area"], "I": v["I"] * U["inertia"], "h": v.get("h", 0.3) * U["length"]}
-                         for k, v in rm["sections"].items()},
-            "elements": [{**{k: e[k] for k in ("id", "i", "j", "mat", "sec")}, "release": e.get("release", [])}
-                         for e in rm["elements"]],
-            "supports": [_support_from_rfem(s, ax) for s in rm["supports"]],
-            "load_cases": lcs, "combinations": rm.get("combinations", {})}
+    return {
+        "nodes": nodes,
+        "materials": {
+            k: {"E": v["E"] * U["stress"], "alpha": v.get("alpha", 1.2e-5)} for k, v in rm["materials"].items()
+        },
+        "sections": {
+            k: {"A": v["A"] * U["area"], "I": v["I"] * U["inertia"], "h": v.get("h", 0.3) * U["length"]}
+            for k, v in rm["sections"].items()
+        },
+        "elements": [
+            {**{k: e[k] for k in ("id", "i", "j", "mat", "sec")}, "release": e.get("release", [])}
+            for e in rm["elements"]
+        ],
+        "supports": [_support_from_rfem(s, ax) for s in rm["supports"]],
+        "load_cases": lcs,
+        "combinations": rm.get("combinations", {}),
+    }
 
 
-def _load_from_rfem(ld: dict[str, Any], e: dict[str, Any], xy: dict[str, tuple[float, float]], ax: Axes) -> dict[str, Any]:
+def _load_from_rfem(
+    ld: dict[str, Any], e: dict[str, Any], xy: dict[str, tuple[float, float]], ax: Axes
+) -> dict[str, Any]:
     """Distributed load q_Z (global) or q_z (local), kN/m, positions a/b in m."""
     out = {"el": ld["el"], "type": "dist", "basis": ld.get("basis", "length")}
     if "a" in ld:
@@ -150,6 +175,8 @@ def _support_from_rfem(s: dict[str, Any], ax: Axes) -> dict[str, Any]:
     if "springs" in s:  # kN/m -> N/mm (x1), kNm/rad -> Nmm/rad (x1e6)
         out["springs"] = {m[d]: k * (1e6 if d == "phiY" else 1.0) for d, k in s["springs"].items()}
     if "prescribed" in s:
-        out["prescribed"] = {m[d]: (sz if d == "uZ" else 1.0) * v * (1.0 if d == "phiY" else U["length"])
-                             for d, v in s["prescribed"].items()}
+        out["prescribed"] = {
+            m[d]: (sz if d == "uZ" else 1.0) * v * (1.0 if d == "phiY" else U["length"])
+            for d, v in s["prescribed"].items()
+        }
     return out

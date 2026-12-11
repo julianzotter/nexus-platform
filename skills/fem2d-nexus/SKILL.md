@@ -1,7 +1,7 @@
 ---
 name: fem2d-nexus
 description: Linear-elastic 2D Euler-Bernoulli frame analysis (direct stiffness method) with NEXUS conventions, verified benchmark suite B1-B20/C1-C3 and a FEM source index (SQLite-FTS5/JSONL). Use for beams, continuous beams, frames, trusses, hinges, springs, inclined supports, settlements, temperature, load cases/combinations, or to look up FEM theory/sources and verify another solver.
-version: 0.2.0
+version: 0.3.0
 owner: Julian Zotter
 tools: python3 (numpy, scipy)
 runtime: python>=3.10
@@ -21,8 +21,8 @@ KI plant – Python rechnet. Dieser Skill liefert einen geprüften Rechenkern, e
 1. **Seed laden** (optional): `python scripts/build_fem_index.py /tmp/fi && python scripts/query_fem_index.py /tmp/fi/fem_index.sqlite seed` → Quellen mit Status/Lizenz. Suche: `... search "hermite"`.
 2. **Modell als JSON** schreiben (Schema unten). Einheiten N, mm. Konventionen strikt einhalten (references/theory.md §SPEC).
 3. **Rechnen:** `python scripts/fem2d.py model.json -o result.json [--stations 11]`.
-4. **Gates prüfen** (in `result.cases.<LF>.checks`): `rel_force`, `rel_moment` ≤ 1e-9; `residual` ≤ 1e-8; `field_closure` ≤ 1e-9; `rcond_scaled` > 1e-12. Bei Verstoß: Ergebnis nicht verwenden, Ursache melden.
-5. **Benchmark-Lauf** vor jeder Weitergabe von Codeänderungen: `python scripts/benchmarks.py --json bm.json` → muss `46/46 PASS` liefern.
+4. **Gates** werden erzwungen (Standard `strict`): `rel_force`, `rel_moment`, `field_closure` (u, v, φ) ≤ max(1e-9, 10·eps/rcond) → sonst `GateError`; Residuum (skaliert) ≤ 1e-8 und `rcond_scaled` > 1e-12 → sonst `MechanismError`. `--no-strict` nur zur Diagnose.
+5. **Benchmark-Lauf** vor jeder Weitergabe von Codeänderungen: `python scripts/benchmarks.py --json bm.json` → muss `70/70 PASS` liefern (B1–B27, C1–C3, Eingabeprüfungen V1–V10, F2/F4/F9).
    Optional Fremdcode-Vergleich B12 (braucht `pip install PyNiteFEA calfem-python`, beide MIT, nur als Orakel): `python scripts/b12_crosscheck.py --json b12.json` → `9/9 PASS`, Vorzeichen-Mapping konsistent.
 6. **Bericht/Archiv** nach NEXUS-AGBs: Artefakt + Report-Log + Statusbericht; Autor ≠ Reviewer.
 
@@ -40,7 +40,10 @@ KI plant – Python rechnet. Dieser Skill liefert einen geprüften Rechenkern, e
 ```
 - `release` (Stabende): `phi_i`, `phi_j` (Momentengelenk), `u_i/u_j` (Normalkraftgelenk), `v_i/v_j` (Querkraftgelenk). Fachwerkstab = `["phi_i","phi_j"]`; nicht gelagerte Gelenkknoten werden automatisch gesperrt (K5).
 - `supports`: `dofs` starr, `springs` {dof: k}, `prescribed` {dof: Wert} (Setzung), `angle_deg` = geneigtes Lager (Rollrichtung (cosβ, sinβ)).
-- Lasten `type`: `dist` (q1,q2 quer bzw. p1,p2 axial, Teilbereich a,b; `dir` local_y | global_X | global_Y; `basis` length | projection), `point` (Px, Py, a), `moment` (M, a, CCW+), `temp` (dT_N, dT_M = T_oben − T_unten).
+- Lasten `type` (unbekannte Typen/Schlüssel/Richtungen → `ModelError`):
+  - `dist`: `dir` local_y (q1,q2 quer; p1,p2 axial) oder global_X/global_Y (nur q1,q2; `basis` length | projection); Teilbereich 0 ≤ a < b ≤ L.
+  - `point`: lokal `Px`, `Py` (ohne `dir`) **oder** global `dir` global_X/global_Y mit `P`; 0 ≤ a ≤ L.
+  - `moment`: `M` (CCW+), `a`. `temp`: `dT_N`, `dT_M` = T_oben − T_unten; `dT_M` braucht Querschnittshöhe `h`.
 
 ## Konventionen (Kurz)
 X→, Y↑, φ CCW+; lokal x: i→j. N Zug +, M positiv bei Zug unten (sagging), V = dM/dx (= klassisches Q mit z↓). „q abwärts" = negativer Wert. Details: references/theory.md.
@@ -55,7 +58,7 @@ X→, Y↑, φ CCW+; lokal x: i→j. N Zug +, M positiv bei Zug unten (sagging),
 Je Lastfall/Kombination: Knotenverschiebungen `u=[u,v,φ]`, Reaktionen `R` (inkl. Federkräfte), je Element `end_forces` (lokal, Knoten auf Stab), `stations` mit N, V, M, u, v (exakt nach T12/T13, auch zwischen Knoten), `checks`.
 
 ## Fehlerklassen
-`MechanismError` (verschieblich: K_ii≤0, dpotrf, rcond<1e-12, Residuum) · `ReleaseError` (instabile Gelenkkombination) · `LoadOnReleasedDOF` (Knotenmoment auf Gelenkknoten).
+`ModelError` (Eingabe: Schlüssel, Werte, Bezüge, Bereiche; Meldung mit IDs) · `MechanismError` (verschieblich; Meldung mit Knoten.DOF) · `ReleaseError` (instabile Gelenkkombination, skalierte Kondition) · `LoadOnReleasedDOF` (Knotenmoment auf Gelenkknoten) · `GateError` (Gleichgewicht/Feldschluss über Toleranz).
 
 ## Referenzen im Skill
 - references/theory.md – SPEC, Theoriekette T1–T13, Modellbildung S/K/L, Numerik-Regeln

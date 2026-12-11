@@ -1,4 +1,5 @@
 """Tests for rfem_mapping.py (run: python test_rfem_mapping.py, or pytest)."""
+
 from __future__ import annotations
 
 import itertools
@@ -6,8 +7,17 @@ import itertools
 import numpy as np
 
 import fem2d
-from rfem_mapping import (Axes, U, forces_from_rfem, forces_to_rfem, model_from_rfem, nodal_from_rfem,
-                          nodal_to_rfem, station_disp_to_rfem, tau)
+from rfem_mapping import (
+    Axes,
+    U,
+    forces_from_rfem,
+    forces_to_rfem,
+    model_from_rfem,
+    nodal_from_rfem,
+    nodal_to_rfem,
+    station_disp_to_rfem,
+    tau,
+)
 
 AXES = [Axes(True), Axes(False), Axes(False, True)]
 ORIENT = [((0, 0), (5, 0)), ((5, 0), (0, 0)), ((0, 0), (0, 4)), ((0, 4), (0, 0)), ((0, 0), (3, 2)), ((3, 2), (0, 0))]
@@ -40,27 +50,31 @@ def test_local_z_rules() -> None:
 
 def ss_beam(reverse: bool) -> dict:
     i, j = ("B", "A") if reverse else ("A", "B")
-    return {"nodes": [{"id": "A", "X": 0.0, "Z": 0.0}, {"id": "B", "X": L, "Z": 0.0}],
-            "materials": {"S": {"E": E_KN}}, "sections": {"P": {"A": A_M2, "I": I_M4, "h": 0.3}},
-            "elements": [{"id": "E1", "i": i, "j": j, "mat": "S", "sec": "P"}],
-            "supports": [{"node": "A", "dofs": ["uX", "uZ"]}, {"node": "B", "dofs": ["uZ"]}],
-            "load_cases": {"LC1": {"member": [{"el": "E1", "dir": "Z", "q1": Q}]}}}
+    return {
+        "nodes": [{"id": "A", "X": 0.0, "Z": 0.0}, {"id": "B", "X": L, "Z": 0.0}],
+        "materials": {"S": {"E": E_KN}},
+        "sections": {"P": {"A": A_M2, "I": I_M4, "h": 0.3}},
+        "elements": [{"id": "E1", "i": i, "j": j, "mat": "S", "sec": "P"}],
+        "supports": [{"node": "A", "dofs": ["uX", "uZ"]}, {"node": "B", "dofs": ["uZ"]}],
+        "load_cases": {"LC1": {"member": [{"el": "E1", "dir": "Z", "q1": Q}]}},
+    }
 
 
 def test_simply_supported_z_down() -> None:
-    """q_Z = +10 kN/m (downward): My_mid = +qL^2/8, Vz(0+) = +qL/2, uZ_mid = +5qL^4/(384EI) for both member directions."""
+    """q_Z = +10 kN/m downward: My_mid = +qL^2/8, Vz(0+) = +qL/2, uZ_mid = +5qL^4/(384EI), both member directions."""
     ax = Axes(True)
     for rev in (False, True):
         fm = model_from_rfem(ss_beam(rev), ax)
         r = fem2d.run(fm, 11)["cases"]["LC1"]
         st = r["elements"][0]["stations"]
-        xi, xj = [(n["x"], n["y"]) for n in fm["nodes"] if n["id"] == fm["elements"][0]["i"]][0], \
-                 [(n["x"], n["y"]) for n in fm["nodes"] if n["id"] == fm["elements"][0]["j"]][0]
+        xi, xj = [(n["x"], n["y"]) for n in fm["nodes"] if n["id"] == fm["elements"][0]["i"]][0], [
+            (n["x"], n["y"]) for n in fm["nodes"] if n["id"] == fm["elements"][0]["j"]
+        ][0]
         t = tau(xi, xj, ax)
         mid = forces_to_rfem(st[5]["N"], st[5]["V"], st[5]["M"], t, ax)
         left = st[0] if not rev else st[-1]
         vl = forces_to_rfem(left["N"], left["V"], left["M"], t, ax)["Vz"]
-        assert close(mid["My"], Q * L ** 2 / 8)
+        assert close(mid["My"], Q * L**2 / 8)
         assert close(vl, Q * L / 2) if not rev else close(vl, -Q * L / 2)
         uz = station_disp_to_rfem(st[5]["u"], st[5]["v"], xi, xj, ax)["uZ"]
         assert close(uz, 5 * Q * (L * 1e3) ** 4 / (384 * E_KN * 1e-3 * I_M4 * 1e12) * 1.0)
@@ -69,11 +83,14 @@ def test_simply_supported_z_down() -> None:
 def test_cantilever_column_z_down() -> None:
     """Column fixed at base, PX = +20 kN at top (H = 4 m): My_base = -P*H (tension on -X face, local z = +X)."""
     ax = Axes(True)
-    rm = {"nodes": [{"id": "A", "X": 0.0, "Z": 0.0}, {"id": "B", "X": 0.0, "Z": -H}],
-          "materials": {"S": {"E": E_KN}}, "sections": {"P": {"A": A_M2, "I": I_M4}},
-          "elements": [{"id": "C", "i": "A", "j": "B", "mat": "S", "sec": "P"}],
-          "supports": [{"node": "A", "dofs": ["uX", "uZ", "phiY"]}],
-          "load_cases": {"LC1": {"nodal": [{"node": "B", "PX": P, "PZ": 0.0, "MY": 0.0}]}}}
+    rm = {
+        "nodes": [{"id": "A", "X": 0.0, "Z": 0.0}, {"id": "B", "X": 0.0, "Z": -H}],
+        "materials": {"S": {"E": E_KN}},
+        "sections": {"P": {"A": A_M2, "I": I_M4}},
+        "elements": [{"id": "C", "i": "A", "j": "B", "mat": "S", "sec": "P"}],
+        "supports": [{"node": "A", "dofs": ["uX", "uZ", "phiY"]}],
+        "load_cases": {"LC1": {"nodal": [{"node": "B", "PX": P, "PZ": 0.0, "MY": 0.0}]}},
+    }
     fm = model_from_rfem(rm, ax)
     st = fem2d.run(fm, 11)["cases"]["LC1"]["elements"][0]["stations"]
     t = tau((0, 0), (0, H * 1e3), ax)
@@ -86,7 +103,13 @@ def test_units() -> None:
 
 
 if __name__ == "__main__":
-    tests = [test_roundtrip, test_local_z_rules, test_simply_supported_z_down, test_cantilever_column_z_down, test_units]
+    tests = [
+        test_roundtrip,
+        test_local_z_rules,
+        test_simply_supported_z_down,
+        test_cantilever_column_z_down,
+        test_units,
+    ]
     for f in tests:
         f()
         print("PASS", f.__name__)

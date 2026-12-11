@@ -4,7 +4,7 @@
 Units: N, mm internal. Conventions: X right, Y up, phi CCW+; local x i->j, local y = 90 deg CCW.
 Internal forces: N tension +, M sagging + (tension at -y fibre), V = dM/dx (= classical Q, z down).
 Usage: python fem2d.py model.json [-o result.json]
-Status: prototype, verified by benchmarks.py (B1-B20, C1-C3); not a released product.
+Status: prototype v0.3 (review N1 findings F1-F9 addressed); verified by benchmarks.py; not a released product.
 """
 from __future__ import annotations
 
@@ -21,6 +21,14 @@ DOF = {"u": 0, "v": 1, "phi": 2}
 EDOF = {"u_i": 0, "v_i": 1, "phi_i": 2, "u_j": 3, "v_j": 4, "phi_j": 5}
 GP, GW = np.polynomial.legendre.leggauss(5)
 RCOND_MIN = 1e-12
+GATE_MIN = 1e-9
+LOAD_KEYS = {"dist": {"el", "type", "dir", "basis", "q1", "q2", "p1", "p2", "a", "b"},
+             "point": {"el", "type", "dir", "P", "Px", "Py", "a"},
+             "moment": {"el", "type", "M", "a"},
+             "temp": {"el", "type", "dT_N", "dT_M"}}
+DIRS = ("local_y", "global_X", "global_Y")
+SCALE_KEYS = ("q1", "q2", "p1", "p2", "P", "Px", "Py", "M", "dT_N", "dT_M")
+SUPPORT_KEYS = {"node", "dofs", "springs", "prescribed", "angle_deg"}
 
 
 class MechanismError(RuntimeError):
@@ -33,6 +41,14 @@ class ReleaseError(ValueError):
 
 class LoadOnReleasedDOF(ValueError):
     """Nodal moment applied to an auto-locked (fully released) rotation."""
+
+
+class ModelError(ValueError):
+    """Invalid model input (unknown keys/values, references, ranges)."""
+
+
+class GateError(RuntimeError):
+    """A result check (equilibrium, field closure) exceeds its tolerance."""
 
 
 def hermite(xi: float, L: float) -> np.ndarray:
@@ -79,9 +95,9 @@ def to_local(ld: dict[str, Any], c: float, s: float, L: float) -> dict[str, Any]
     fac = 1.0
     if d.get("basis") == "projection":
         fac = abs(c) if dirn == "global_Y" else abs(s)
-    gx, gy = {"global_X": (1.0, 0.0), "global_Y": (0.0, 1.0)}.get(dirn, (None, None))
-    if gx is None:
+    if dirn not in ("global_X", "global_Y"):
         return d
+    gx, gy = (1.0, 0.0) if dirn == "global_X" else (0.0, 1.0)
     for k1, kp, kq in (("q1", "p1", "q1"), ("q2", "p2", "q2"), ("P", "Px", "Py")):
         if k1 in ld:
             v = ld[k1] * (fac if k1 != "P" else 1.0)
@@ -90,7 +106,7 @@ def to_local(ld: dict[str, Any], c: float, s: float, L: float) -> dict[str, Any]
     return d
 
 
-def f_equiv(L: float, ld: dict[str, Any], E: float, A: float, I: float, alpha: float, h: float) -> np.ndarray:
+def f_equiv(L: float, ld: dict[str, Any], E: float, A: float, I: float, alpha: float, h: float | None) -> np.ndarray:
     """Consistent local nodal loads for one normalised member load."""
     f = np.zeros(6)
     t = ld["type"]
@@ -107,7 +123,8 @@ def f_equiv(L: float, ld: dict[str, Any], E: float, A: float, I: float, alpha: f
     elif t == "moment":
         f[[1, 2, 4, 5]] = ld["M"] * hermite_d(ld["a"] / L, L)
     elif t == "temp":
-        n0, m0 = E * A * alpha * ld.get("dT_N", 0.0), E * I * alpha * ld.get("dT_M", 0.0) / h
+        n0 = E * A * alpha * ld.get("dT_N", 0.0)
+        m0 = E * I * alpha * ld["dT_M"] / h if ld.get("dT_M") else 0.0
         f = np.array([-n0, 0.0, m0, n0, 0.0, -m0])
     return f
 
@@ -116,7 +133,8 @@ def condense(k: np.ndarray, f: np.ndarray, rel: list[int]) -> tuple[np.ndarray, 
     """Static condensation K2-K5: k* and f* incl. load vector; returns recovery data."""
     a = [i for i in range(6) if i not in rel]
     kbb = k[np.ix_(rel, rel)]
-    if np.linalg.cond(kbb) > 1 / RCOND_MIN:
+    dg = np.sqrt(np.abs(np.diag(kbb)))
+    if np.any(dg == 0) or np.linalg.cond(kbb / np.outer(dg, dg)) > 1 / RCOND_MIN:
         raise ReleaseError(f"releases {rel} make element unstable")
     kinv = np.linalg.inv(kbb)
     ks, fs = np.zeros((6, 6)), np.zeros(6)
@@ -125,26 +143,99 @@ def condense(k: np.ndarray, f: np.ndarray, rel: list[int]) -> tuple[np.ndarray, 
     return ks, fs, (a, rel, kinv)
 
 
+def _need(cond: bool, msg: str) -> None:
+    if not cond:
+        raise ModelError(msg)
+
+
+def check_model(d: dict[str, Any]) -> None:
+    """F1/F6: names, references, positive properties; raises ModelError with IDs."""
+    ids = [n["id"] for n in d["nodes"]]
+    _need(len(ids) == len(set(ids)), "duplicate node ids")
+    for k, m in d["materials"].items():
+        _need(m.get("E", 0) > 0, f"material {k!r}: E must be > 0")
+    for k, s in d["sections"].items():
+        _need(s.get("A", 0) > 0 and s.get("I", 0) > 0, f"section {k!r}: A and I must be > 0")
+    for e in d["elements"]:
+        w = f"element {e.get('id')!r}"
+        _need(e.get("i") in ids and e.get("j") in ids, f"{w}: unknown node")
+        _need(e.get("mat") in d["materials"] and e.get("sec") in d["sections"], f"{w}: unknown material/section")
+        _need(not set(e.get("release", [])) - set(EDOF), f"{w}: unknown releases (allowed {sorted(EDOF)})")
+    for s in d.get("supports", []):
+        w = f"support at {s.get('node')!r}"
+        _need(s.get("node") in ids, f"{w}: unknown node")
+        _need(not set(s) - SUPPORT_KEYS, f"{w}: unknown keys {sorted(set(s) - SUPPORT_KEYS)}")
+        dofs = set(s.get("dofs", [])) | set(s.get("springs", {})) | set(s.get("prescribed", {}))
+        _need(dofs <= set(DOF), f"{w}: unknown dofs {sorted(dofs - set(DOF))}")
+    eids = {e["id"] for e in d["elements"]}
+    for lc, c in d["load_cases"].items():
+        extra = sorted(set(c) - {"nodal", "member"})
+        _need(not extra, f"load case {lc!r}: unknown keys {extra}")
+        for nl in c.get("nodal", []):
+            ok = nl.get("node") in ids and not set(nl) - {"node", "Fx", "Fy", "M"}
+            _need(ok, f"load case {lc!r}: bad nodal load {nl}")
+        for ml in c.get("member", []):
+            _need(ml.get("el") in eids, f"load case {lc!r}: unknown element {ml.get('el')!r}")
+    for co, f in d.get("combinations", {}).items():
+        unknown = sorted(set(f) - set(d["load_cases"]))
+        _need(not unknown, f"combination {co!r}: unknown load cases {unknown}")
+
+
+def check_member_load(ld: dict[str, Any], e: dict[str, Any], where: str) -> None:
+    """F1/F2/F3: schema, direction and range of one member load (raises ModelError)."""
+    typ = str(ld.get("type"))
+    _need(typ in LOAD_KEYS, f"{where}: unknown load type {typ!r} (allowed {sorted(LOAD_KEYS)})")
+    _need(not set(ld) - LOAD_KEYS[typ], f"{where}: unknown keys {sorted(set(ld) - LOAD_KEYS[typ])} for type {typ!r}")
+    dirn, L, keys = ld.get("dir", "local_y"), e["L"], set(ld)
+    _need(dirn in DIRS, f"{where}: unknown dir {dirn!r} (allowed {DIRS})")
+    glob, lim = dirn != "local_y", e["L"] * (1 + 1e-12)
+    if typ == "dist":
+        _need(not (glob and keys & {"p1", "p2"}), f"{where}: p1/p2 only with dir=local_y (global loads use q1/q2)")
+        _need("q1" in keys or "p1" in keys, f"{where}: dist load needs q1 (or p1)")
+        _need(("q2" not in keys or "q1" in keys) and ("p2" not in keys or "p1" in keys), f"{where}: q2/p2 need q1/p1")
+        _need(ld.get("basis", "length") in ("length", "projection"), f"{where}: basis must be 'length' or 'projection'")
+        _need(glob or ld.get("basis", "length") == "length", f"{where}: basis='projection' needs a global dir")
+        a, b = ld.get("a", 0.0), ld.get("b", L)
+        _need(0.0 <= a < b <= lim, f"{where}: need 0 <= a < b <= L={L:g} (a={a:g}, b={b:g})")
+    elif typ == "point":
+        _need(not glob or ("P" in keys and not keys & {"Px", "Py"}), f"{where}: global point load needs P (not Px/Py)")
+        _need(glob or ("P" not in keys and bool(keys & {"Px", "Py"})),
+              f"{where}: local point load needs Px/Py (P only with global dir)")
+        _need("a" in keys and 0.0 <= ld["a"] <= lim, f"{where}: need 0 <= a <= L={L:g}")
+    elif typ == "moment":
+        _need("M" in keys and "a" in keys and 0.0 <= ld["a"] <= lim, f"{where}: moment needs M and 0 <= a <= L={L:g}")
+    else:
+        _need(bool(keys & {"dT_N", "dT_M"}), f"{where}: temp load needs dT_N and/or dT_M")
+        _need(not ld.get("dT_M") or e["h"] is not None, f"{where}: dT_M needs section height h")
+
+
 class Model:
     """Parsed model with geometry, supports, releases and load cases."""
 
     def __init__(self, data: dict[str, Any]) -> None:
+        check_model(data)
         self.d = data
         self.nid = {n["id"]: k for k, n in enumerate(data["nodes"])}
         self.X = np.array([[n["x"], n["y"]] for n in data["nodes"]], float)
         self.N = NDOF * len(self.X)
         self.els = [self._element(e) for e in data["elements"]]
+        eix = {e["id"]: e for e in self.els}
+        for lc, c in data["load_cases"].items():
+            for k, ml in enumerate(c.get("member", [])):
+                check_member_load(ml, eix[ml["el"]], f"load case {lc!r} member load #{k} on {ml['el']!r}")
         self.fixed, self.pres, self.spr, self.skew = self._supports()
         self.auto = self._auto_lock()
+        self.labels = [f"{n['id']}.{q}" for n in data["nodes"] for q in DOF]
 
     def _element(self, e: dict[str, Any]) -> dict[str, Any]:
         i, j = self.nid[e["i"]], self.nid[e["j"]]
         dx, dy = self.X[j] - self.X[i]
         L = math.hypot(dx, dy)
+        _need(L > 0, f"element {e['id']!r}: zero length")
         mat, sec = self.d["materials"][e["mat"]], self.d["sections"][e["sec"]]
         idx = [NDOF * i + q for q in range(3)] + [NDOF * j + q for q in range(3)]
         return dict(id=e["id"], i=i, j=j, L=L, c=dx / L, s=dy / L, E=mat["E"], alpha=mat.get("alpha", 0.0),
-                    A=sec["A"], I=sec["I"], h=sec.get("h", 1.0), idx=idx,
+                    A=sec["A"], I=sec["I"], h=sec.get("h"), idx=idx,
                     rel=sorted(EDOF[r] for r in e.get("release", [])))
 
     def _supports(self) -> tuple[list[int], dict[int, float], dict[int, float], dict[int, float]]:
@@ -183,8 +274,7 @@ def case_loads(model: Model, factors: dict[str, float]) -> tuple[np.ndarray, lis
             k = eid[ml["el"]]
             e = model.els[k]
             ld = to_local(ml, e["c"], e["s"], e["L"])
-            ld = {key: (val * fac if isinstance(val, (int, float)) and key not in ("a", "b") else val)
-                  for key, val in ld.items()}
+            ld = {key: (val * fac if key in SCALE_KEYS else val) for key, val in ld.items()}
             ld.setdefault("a", 0.0)
             if ld["type"] == "dist":
                 ld.setdefault("b", e["L"])
@@ -195,7 +285,8 @@ def case_loads(model: Model, factors: dict[str, float]) -> tuple[np.ndarray, lis
     return F, mloads
 
 
-def element_data(e: dict[str, Any], loads: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, Any]:
+def element_data(e: dict[str, Any],
+                 loads: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, Any]:
     t = transform(e["c"], e["s"])
     k = k_local(e["E"], e["A"], e["I"], e["L"])
     f = sum((f_equiv(e["L"], ld, e["E"], e["A"], e["I"], e["alpha"], e["h"]) for ld in loads), np.zeros(6))
@@ -220,17 +311,17 @@ def support_q(model: Model) -> np.ndarray:
     return Q
 
 
-def factor_spd(K: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
+def factor_spd(K: np.ndarray, labels: list[str]) -> tuple[np.ndarray, np.ndarray, float]:
     """Mechanism guard (Plan v1.3 §3): K_ii<=0 check, diagonal scaling, dpotrf + dpocon."""
     d = np.diag(K).copy()
     if np.any(d <= 0):
-        raise MechanismError(f"K_ii<=0 at free DOF positions {np.where(d <= 0)[0].tolist()}")
+        raise MechanismError(f"no stiffness at free DOFs {[labels[i] for i in np.where(d <= 0)[0]]}")
     s = 1.0 / np.sqrt(d)
     Ks = K * s[:, None] * s[None, :]
     anorm = np.linalg.norm(Ks, 1)
     c, info = lapack.dpotrf(Ks, lower=0, clean=1)
     if info != 0:
-        raise MechanismError(f"dpotrf info={info} (not positive definite)")
+        raise MechanismError(f"dpotrf info={info}: not positive definite near DOF {labels[min(info, len(labels)) - 1]}")
     rc, _ = lapack.dpocon(c, anorm)
     if rc < RCOND_MIN:
         raise MechanismError(f"rcond={rc:.2e} < {RCOND_MIN}")
@@ -253,9 +344,12 @@ def solve_case(model: Model, factors: dict[str, float]) -> dict[str, Any]:
     rhs = Ft[free] - Ks[np.ix_(free, cfix)] @ ut[cfix]
     rc, res = 1.0, 0.0
     if free:                                  # fully constrained systems have no unknowns
-        c, s, rc = factor_spd(Ks[np.ix_(free, free)])
-        ut[free] = s * lapack.dpotrs(c, s * rhs, lower=0)[0]
-        res = np.linalg.norm(Ks[np.ix_(free, free)] @ ut[free] - rhs) / max(np.linalg.norm(rhs), 1e-300)
+        c, s, rc = factor_spd(Ks[np.ix_(free, free)], [model.labels[i] for i in free])
+        y = lapack.dpotrs(c, s * rhs, lower=0)[0]
+        ut[free] = s * y
+        kss = Ks[np.ix_(free, free)] * s[:, None] * s[None, :]   # F4: residual in the scaled system
+        den = max(np.linalg.norm(kss, 1) * np.linalg.norm(y), np.linalg.norm(s * rhs), 1e-300)
+        res = np.linalg.norm(kss @ y - s * rhs) / den
         if res > 1e-8:
             raise MechanismError(f"residual {res:.1e} > 1e-8")
     Rt = np.zeros(model.N)
@@ -267,14 +361,17 @@ def solve_case(model: Model, factors: dict[str, float]) -> dict[str, Any]:
 
 
 def equilibrium(model: Model, r: dict[str, Any]) -> dict[str, float]:
-    """Global check sum(F + R) = 0 for forces and moment about origin, normalised separately."""
+    """Global check sum(F + R) = 0 for forces and moment about origin; F5: normalised with |F| + |R|."""
     tot = r["F"] + r["R"]
     fx, fy, m = tot[0::3], tot[1::3], tot[2::3]
     mz = float(np.sum(m) + np.sum(model.X[:, 0] * fy - model.X[:, 1] * fx))
-    fsum = float(np.sum(np.abs(r["F"][0::3])) + np.sum(np.abs(r["F"][1::3]))) or 1.0
+    ab = np.abs(r["F"]) + np.abs(r["R"])
     lchar = max(e["L"] for e in model.els)
-    msum = fsum * lchar + float(np.sum(np.abs(r["F"][2::3])))
-    return dict(rel_force=float(math.hypot(np.sum(fx), np.sum(fy)) / fsum), rel_moment=abs(mz) / msum)
+    fsum = max(float(np.sum(ab[0::3]) + np.sum(ab[1::3])), float(np.sum(ab[2::3])) / lchar)
+    msum = fsum * lchar + float(np.sum(ab[2::3]))
+    if fsum + msum == 0.0:
+        return dict(rel_force=0.0, rel_moment=0.0)
+    return dict(rel_force=float(math.hypot(np.sum(fx), np.sum(fy)) / max(fsum, 1e-300)), rel_moment=abs(mz) / msum)
 
 
 def end_forces(e: dict[str, Any], u: np.ndarray, loads: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray]:
@@ -315,18 +412,20 @@ def section_forces(s: np.ndarray, loads: list[dict[str, Any]], x: float) -> tupl
     return N, V, M
 
 
-def displacements(e: dict[str, Any], s: np.ndarray, dl: np.ndarray, loads: list[dict[str, Any]], x: float) -> tuple[float, float]:
-    """T13 exact: u(x)=u_i+int(N/EA+a*dT_N), v(x)=v_i+phi_i*x+int((x-s)(M/EI-kappa0))."""
-    k0 = sum(e["alpha"] * ld.get("dT_M", 0.0) / e["h"] for ld in loads if ld["type"] == "temp")
+def displacements(e: dict[str, Any], s: np.ndarray, dl: np.ndarray, loads: list[dict[str, Any]],
+                  x: float) -> tuple[float, float, float]:
+    """T13 exact: u=u_i+int(N/EA+a*dT_N), v=v_i+phi_i*x+int((x-s)(M/EI-k0)), phi=phi_i+int(M/EI-k0)."""
+    k0 = sum(e["alpha"] * ld["dT_M"] / e["h"] for ld in loads if ld["type"] == "temp" and ld.get("dT_M"))
     eT = sum(e["alpha"] * ld.get("dT_N", 0.0) for ld in loads if ld["type"] == "temp")
-    u, v = dl[0], dl[1] + dl[2] * x
+    u, v, ph = dl[0], dl[1] + dl[2] * x, dl[2]
     pts = _breaks(loads, x)
     for lo, hi in zip(pts[:-1], pts[1:]):
         for xs, w in gauss(lo, hi):
             N, _, M = section_forces(s, loads, xs)
             u += w * (N / (e["E"] * e["A"]) + eT)
             v += w * (x - xs) * (M / (e["E"] * e["I"]) - k0)
-    return u, v
+            ph += w * (M / (e["E"] * e["I"]) - k0)
+    return u, v, ph
 
 
 def postprocess(model: Model, r: dict[str, Any], n_st: int = 11) -> tuple[list[dict[str, Any]], float]:
@@ -336,15 +435,25 @@ def postprocess(model: Model, r: dict[str, Any], n_st: int = 11) -> tuple[list[d
         st = []
         for x in np.linspace(0.0, e["L"], n_st):
             N, V, M = section_forces(s, loads, float(x))
-            ux, vx = displacements(e, s, dl, loads, float(x))
+            ux, vx, phx = displacements(e, s, dl, loads, float(x))
             st.append(dict(x=float(x), N=N, V=V, M=M, u=ux, v=vx))
         scale = max(1.0, float(np.max(np.abs(dl[[1, 4]]))))
-        closure = max(closure, abs(st[-1]["v"] - dl[4]) / scale, abs(st[-1]["u"] - dl[3]) / max(1.0, abs(dl[3])))
+        ph_scale = max(1.0 / e["L"], float(np.max(np.abs(dl[[2, 5]]))))
+        closure = max(closure, abs(st[-1]["v"] - dl[4]) / scale, abs(st[-1]["u"] - dl[3]) / max(1.0, abs(dl[3])),
+                      abs(phx - dl[5]) / ph_scale)
         out.append(dict(id=e["id"], end_forces=s.tolist(), end_disp_local=dl.tolist(), stations=st))
     return out, closure
 
 
-def run(data: dict[str, Any], n_st: int = 11) -> dict[str, Any]:
+def gates(name: str, checks: dict[str, float]) -> None:
+    """F5: enforce equilibrium and field-closure gates; tol = max(1e-9, 10 eps cond_scaled)."""
+    tol = max(GATE_MIN, 10 * np.finfo(float).eps / max(checks["rcond_scaled"], 1e-300))
+    bad = {k: v for k, v in checks.items() if k in ("rel_force", "rel_moment", "field_closure") and v > tol}
+    if bad:
+        raise GateError(f"case {name!r}: checks above tol {tol:.1e}: {bad}")
+
+
+def run(data: dict[str, Any], n_st: int = 11, strict: bool = True) -> dict[str, Any]:
     model = Model(data)
     cases = {lc: {lc: 1.0} for lc in data["load_cases"]}
     cases.update(data.get("combinations", {}))
@@ -354,8 +463,10 @@ def run(data: dict[str, Any], n_st: int = 11) -> dict[str, Any]:
         els, closure = postprocess(model, r, n_st)
         nodes = {nd["id"]: dict(u=r["u"][NDOF * k:NDOF * k + 3].tolist(), R=r["R"][NDOF * k:NDOF * k + 3].tolist())
                  for k, nd in enumerate(data["nodes"])}
-        res["cases"][name] = dict(nodes=nodes, elements=els, checks=dict(
-            rcond_scaled=r["rcond"], residual=r["residual"], field_closure=closure, **equilibrium(model, r)))
+        checks = dict(rcond_scaled=r["rcond"], residual=r["residual"], field_closure=closure, **equilibrium(model, r))
+        if strict:
+            gates(name, checks)
+        res["cases"][name] = dict(nodes=nodes, elements=els, checks=checks)
     return res
 
 
@@ -364,9 +475,10 @@ def main() -> None:
     ap.add_argument("model")
     ap.add_argument("-o", "--out")
     ap.add_argument("--stations", type=int, default=11)
+    ap.add_argument("--no-strict", action="store_true", help="report gate violations instead of raising GateError")
     args = ap.parse_args()
     with open(args.model, encoding="utf-8") as fh:
-        result = run(json.load(fh), args.stations)
+        result = run(json.load(fh), args.stations, strict=not args.no_strict)
     txt = json.dumps(result, indent=1)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
