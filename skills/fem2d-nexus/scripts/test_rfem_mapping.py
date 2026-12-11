@@ -127,6 +127,29 @@ def test_review_n5_mapping() -> None:
     assert "h" not in model_from_rfem(rm, ax)["sections"]["P"]
 
 
+def test_review_n7_mapping() -> None:
+    """N7-3/N7-8: mistyped or missing keys, unknown references and bad numbers raise ValueError."""
+    ax = Axes(True)
+
+    def mutate(f) -> bool:  # type: ignore[no-untyped-def]
+        rm = ss_beam(False)
+        f(rm)
+        try:
+            model_from_rfem(rm, ax)
+        except ValueError:
+            return True
+        return False
+
+    assert mutate(lambda m: m["supports"][1].update(prescribd={"uZ": -0.01}))
+    assert mutate(lambda m: m["elements"][0].update(releases=["phi_i"]))
+    assert mutate(lambda m: m["load_cases"]["LC1"]["member"][0].update(q_2=5.0))
+    assert mutate(lambda m: m["load_cases"]["LC1"]["member"][0].pop("q1"))
+    assert mutate(lambda m: m["load_cases"]["LC1"]["member"][0].update(el="E9"))
+    assert mutate(lambda m: m["supports"][0].update(dofs=["uY"]))
+    assert mutate(lambda m: m["nodes"][1].update(X="6"))
+    assert mutate(lambda m: m.update(combination={}))
+
+
 if __name__ == "__main__":
     tests = [
         test_roundtrip,
@@ -135,6 +158,7 @@ if __name__ == "__main__":
         test_cantilever_column_z_down,
         test_units,
         test_review_n5_mapping,
+        test_review_n7_mapping,
     ]
     for f in tests:
         f()

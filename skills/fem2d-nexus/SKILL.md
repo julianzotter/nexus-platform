@@ -1,7 +1,7 @@
 ---
 name: fem2d-nexus
 description: Linear-elastic 2D Euler-Bernoulli frame analysis (direct stiffness method) with NEXUS conventions, verified benchmark suite B1-B20/C1-C3 and a FEM source index (SQLite-FTS5/JSONL). Use for beams, continuous beams, frames, trusses, hinges, springs, inclined supports, settlements, temperature, load cases/combinations, or to look up FEM theory/sources and verify another solver.
-version: 0.4.0
+version: 0.5.0
 owner: Julian Zotter
 tools: python3 (numpy, scipy)
 runtime: python>=3.10
@@ -22,7 +22,7 @@ KI plant – Python rechnet. Dieser Skill liefert einen geprüften Rechenkern, e
 2. **Modell als JSON** schreiben (Schema unten). Einheiten N, mm. Konventionen strikt einhalten (references/theory.md §SPEC).
 3. **Rechnen:** `python scripts/fem2d.py model.json -o result.json [--stations 11]`.
 4. **Gates** werden erzwungen (Standard `strict`): `rel_force`, `rel_moment`, `field_closure` (u, v, φ) ≤ max(1e-9, 10·eps/rcond) → sonst `GateError`; Residuum (skaliert) ≤ 1e-8 und `rcond_scaled` > 1e-12 → sonst `MechanismError`. `--no-strict` nur zur Diagnose.
-5. **Benchmark-Lauf** vor jeder Weitergabe von Codeänderungen: `python scripts/benchmarks.py --json bm.json` → muss `79/79 PASS` liefern (B1–B28, C1–C3, Eingabeprüfungen V1–V16, F2/F4/F9).
+5. **Benchmark-Lauf** vor jeder Weitergabe von Codeänderungen: `python scripts/benchmarks.py --json bm.json` → muss `86/86 PASS` liefern (B1–B28, C1–C3, Eingabeprüfungen V1–V22, F2/F4/F9, Gate-Zähne G1).
    Optional Fremdcode-Vergleich B12 (braucht `pip install PyNiteFEA calfem-python`, beide MIT, nur als Orakel): `python scripts/b12_crosscheck.py --json b12.json` → `9/9 PASS`, Vorzeichen-Mapping konsistent.
 6. **Bericht/Archiv** nach NEXUS-AGBs: Artefakt + Report-Log + Statusbericht; Autor ≠ Reviewer.
 
@@ -43,22 +43,22 @@ KI plant – Python rechnet. Dieser Skill liefert einen geprüften Rechenkern, e
 - Lasten `type` (unbekannte Typen/Schlüssel/Richtungen → `ModelError`):
   - `dist`: `dir` local_y (q1,q2 quer; p1,p2 axial) oder global_X/global_Y (nur q1,q2; `basis` length | projection); Teilbereich 0 ≤ a < b ≤ L.
   - `point`: lokal `Px`, `Py` (ohne `dir`) **oder** global `dir` global_X/global_Y mit `P`; 0 ≤ a ≤ L.
-  - `moment`: `M` (CCW+), `a`. `temp`: `dT_N`, `dT_M` = T_oben − T_unten; `dT_M` braucht Querschnittshöhe `h`.
+  - `moment`: `M` (CCW+), `a`. `temp`: `dT_N`, `dT_M` = T_oben − T_unten; `dT_M` braucht Querschnittshöhe `h`; Temperatur braucht `alpha` im Material.
 
 ## Konventionen (Kurz)
 X→, Y↑, φ CCW+; lokal x: i→j. N Zug +, M positiv bei Zug unten (sagging), V = dM/dx (= klassisches Q mit z↓). „q abwärts" = negativer Wert. Details: references/theory.md.
 
 ## RFEM-Anbindung (Entscheide QA/QB)
 - `scripts/rfem_mapping.py`: RFEM-2D (X, Z; kN, m) ↔ Kern (X, Y↑; N, mm). `Axes(global_z_down=True)` = Standard Ingenieurbau.
-- `model_from_rfem(rfem_model, Axes())` → fem2d-Modell; Stablasten nur `type` dist mit `dir` "Z" (global) oder "z" (lokal), sonst `ValueError`; `h`/`alpha` nur wenn angegeben; Verschiebungen bleiben in mm; Ergebnisse zurück mit `forces_to_rfem(N, V, M, tau(xi, xj, ax), ax)`, `nodal_to_rfem(...)`, `station_disp_to_rfem(...)`.
-- Regeln aus Dlubal-Doku (lokale z-Achse, My Zug an +z, Querkraft auf positivem Schnittufer); Stand: dokumentbasiert geprüft (`scripts/test_rfem_mapping.py`, 6/6), **gegen RFEM-Lauf noch nicht verifiziert**.
+- `model_from_rfem(rfem_model, Axes())` → fem2d-Modell; RFEM-Modell wird vorab geprüft (`check_rfem_model`: Schlüssel-Whitelist, Pflichtschlüssel, Bezüge, Zahlen → `ValueError`); Stablasten nur `type` dist mit `dir` "Z" (global) oder "z" (lokal); `h`/`alpha` nur wenn angegeben; Verschiebungen bleiben in mm; Ergebnisse zurück mit `forces_to_rfem(N, V, M, tau(xi, xj, ax), ax)`, `nodal_to_rfem(...)`, `station_disp_to_rfem(...)`.
+- Regeln aus Dlubal-Doku (lokale z-Achse, My Zug an +z, Querkraft auf positivem Schnittufer); Stand: dokumentbasiert geprüft (`scripts/test_rfem_mapping.py`, 7/7), **gegen RFEM-Lauf noch nicht verifiziert**.
 - Wichtig: Kern-M hängt an der Stabrichtung (Zug an lokal −y); RFEM-My ist bei Z↓ richtungsunabhängig (Zug an +z, z nach unten).
 
 ## Ergebnis
 Je Lastfall/Kombination: Knotenverschiebungen `u=[u,v,φ]`, Reaktionen `R` (inkl. Federkräfte), je Element `end_forces` (lokal, Knoten auf Stab), `stations` mit N, V, M, u, v (exakt nach T12/T13, auch zwischen Knoten), `checks`.
 
 ## Fehlerklassen
-`ModelError` (Eingabe: Pflichtschlüssel, Zahlen endlich und typrichtig, A/I/E/h/Federn > 0, eindeutige IDs, Kombinationsnamen ≠ Lastfallnamen, Bezüge, Bereiche; Meldung mit IDs) · `MechanismError` (verschieblich; Meldung mit Knoten.DOF) · `ReleaseError` (instabile Gelenkkombination, skalierte Kondition) · `LoadOnReleasedDOF` (Knotenmoment auf Gelenkknoten) · `GateError` (Gleichgewicht/Feldschluss über Toleranz).
+`ModelError` (Eingabe: nur bekannte Schlüssel auf allen Ebenen, Pflichtschlüssel, Zahlen endlich und typrichtig, A/I/E/h/Federn > 0, eindeutige IDs, Kombinationsnamen ≠ Lastfallnamen, Bezüge, Bereiche; Meldung mit IDs) · `MechanismError` (verschieblich; Meldung mit Knoten.DOF) · `ReleaseError` (instabile Gelenkkombination, skalierte Kondition) · `LoadOnReleasedDOF` (Knotenmoment auf Gelenkknoten) · `GateError` (Gleichgewicht/Feldschluss über Toleranz).
 
 ## Referenzen im Skill
 - references/theory.md – SPEC, Theoriekette T1–T13, Modellbildung S/K/L, Numerik-Regeln

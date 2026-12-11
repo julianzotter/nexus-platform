@@ -4,7 +4,7 @@
 Units: N, mm internal. Conventions: X right, Y up, phi CCW+; local x i->j, local y = 90 deg CCW.
 Internal forces: N tension +, M sagging + (tension at -y fibre), V = dM/dx (= classical Q, z down).
 Usage: python fem2d.py model.json [-o result.json]
-Status: prototype v0.4 (reviews N1 F1-F9 and N5 N-1..N-6 addressed); verified by benchmarks.py; not released.
+Status: prototype v0.5 (reviews N1, N5, N7 addressed); verified by benchmarks.py; not released.
 """
 from __future__ import annotations
 
@@ -29,6 +29,9 @@ LOAD_KEYS = {"dist": {"el", "type", "dir", "basis", "q1", "q2", "p1", "p2", "a",
 DIRS = ("local_y", "global_X", "global_Y")
 SCALE_KEYS = ("q1", "q2", "p1", "p2", "P", "Px", "Py", "M", "dT_N", "dT_M")
 SUPPORT_KEYS = {"node", "dofs", "springs", "prescribed", "angle_deg"}
+LEVEL_KEYS = {"model": {"nodes", "materials", "sections", "elements", "supports", "load_cases", "combinations", "meta"},
+              "node": {"id", "x", "y"}, "element": {"id", "i", "j", "mat", "sec", "release"},
+              "material": {"E", "alpha"}, "section": {"A", "I", "h"}}
 
 
 class MechanismError(RuntimeError):
@@ -106,7 +109,8 @@ def to_local(ld: dict[str, Any], c: float, s: float, L: float) -> dict[str, Any]
     return d
 
 
-def f_equiv(L: float, ld: dict[str, Any], E: float, A: float, I: float, alpha: float, h: float | None) -> np.ndarray:
+def f_equiv(L: float, ld: dict[str, Any], E: float, A: float, I: float, alpha: float | None,
+            h: float | None) -> np.ndarray:
     """Consistent local nodal loads for one normalised member load."""
     f = np.zeros(6)
     t = ld["type"]
@@ -123,8 +127,9 @@ def f_equiv(L: float, ld: dict[str, Any], E: float, A: float, I: float, alpha: f
     elif t == "moment":
         f[[1, 2, 4, 5]] = ld["M"] * hermite_d(ld["a"] / L, L)
     elif t == "temp":
-        n0 = E * A * alpha * ld.get("dT_N", 0.0)
-        m0 = E * I * alpha * ld["dT_M"] / h if ld.get("dT_M") else 0.0
+        al = alpha or 0.0
+        n0 = E * A * al * ld.get("dT_N", 0.0)
+        m0 = E * I * al * ld["dT_M"] / h if ld.get("dT_M") and h else 0.0
         f = np.array([-n0, 0.0, m0, n0, 0.0, -m0])
     return f
 
@@ -186,8 +191,38 @@ def check_numbers(d: dict[str, Any]) -> None:
                     _num(ml[q], f"load case {lc!r} member load #{k} {q}")
 
 
+def check_structure(d: Any) -> None:
+    """N7-1/N7-4: container types and key whitelists on every level (typos never pass silently)."""
+    _need(isinstance(d, dict), "model must be a dict")
+    _need(not set(d) - LEVEL_KEYS["model"], f"model: unknown keys {sorted(set(d) - LEVEL_KEYS['model'])}")
+    for key, typ in (("nodes", list), ("elements", list), ("supports", list), ("materials", dict), ("sections", dict),
+                     ("load_cases", dict), ("combinations", dict)):
+        _need(isinstance(d.get(key, typ()), typ), f"model: {key!r} must be a {typ.__name__}")
+    groups = (("node", d.get("nodes", [])), ("element", d.get("elements", [])), ("support", d.get("supports", [])),
+              ("material", list(d.get("materials", {}).values())), ("section", list(d.get("sections", {}).values())),
+              ("load case", list(d.get("load_cases", {}).values())))
+    for name, items in groups:
+        for it in items:
+            _need(isinstance(it, dict), f"{name} entries must be dicts, got {it!r}")
+            allowed = LEVEL_KEYS.get(name)
+            _need(allowed is None or not set(it) - allowed, f"{name} {it.get('id', '')!r}: unknown keys "
+                  f"{sorted(set(it) - (allowed or set()))}")
+    for e in d.get("elements", []):
+        rel = e.get("release", [])
+        _need(isinstance(rel, list) and len(rel) == len(set(rel)),
+              f"element {e.get('id')!r}: release must be a list without repeats")
+    for s in d.get("supports", []):
+        ok = isinstance(s.get("dofs", []), list)
+        ok = ok and all(isinstance(s.get(k, {}), dict) for k in ("springs", "prescribed"))
+        _need(ok, f"support {s.get('node')!r}: dofs must be a list, springs/prescribed dicts")
+    nodes_sup = [s.get("node") for s in d.get("supports", [])]
+    dup = sorted({str(n) for n in nodes_sup if nodes_sup.count(n) > 1})
+    _need(not dup, f"several support entries for nodes {dup} (merge them into one)")
+
+
 def check_model(d: dict[str, Any]) -> None:
     """F1/F6: names, references, positive properties; raises ModelError with IDs."""
+    check_structure(d)
     for key in ("nodes", "materials", "sections", "elements", "load_cases"):
         _need(key in d and len(d[key]) > 0, f"model needs non-empty {key!r}")
     _need(isinstance(d["load_cases"], dict) and isinstance(d.get("combinations", {}), dict),
@@ -253,6 +288,7 @@ def check_member_load(ld: dict[str, Any], e: dict[str, Any], where: str) -> None
     else:
         _need(bool(keys & {"dT_N", "dT_M"}), f"{where}: temp load needs dT_N and/or dT_M")
         _need(not ld.get("dT_M") or e["h"] is not None, f"{where}: dT_M needs section height h")
+        _need(e["alpha"] is not None, f"{where}: temperature load needs material alpha")
 
 
 class Model:
@@ -280,7 +316,7 @@ class Model:
         _need(L > 0, f"element {e['id']!r}: zero length")
         mat, sec = self.d["materials"][e["mat"]], self.d["sections"][e["sec"]]
         idx = [NDOF * i + q for q in range(3)] + [NDOF * j + q for q in range(3)]
-        return dict(id=e["id"], i=i, j=j, L=L, c=dx / L, s=dy / L, E=mat["E"], alpha=mat.get("alpha", 0.0),
+        return dict(id=e["id"], i=i, j=j, L=L, c=dx / L, s=dy / L, E=mat["E"], alpha=mat.get("alpha"),
                     A=sec["A"], I=sec["I"], h=sec.get("h"), idx=idx,
                     rel=sorted(EDOF[r] for r in e.get("release", [])))
 
@@ -411,8 +447,9 @@ def solve_case(model: Model, factors: dict[str, float]) -> dict[str, Any]:
     u = Q @ ut
     _need_finite(u, "displacements")
     tr = [i for i in range(model.N) if i % NDOF < 2]
-    # N-1: force floor 1e-4 * k_max * |u|_max, active only when loads and reactions are ~0 (rigid-body settlement)
-    fku = 1e-4 * float(np.max(np.abs(np.diag(Ks)[tr])) * np.max(np.abs(u[tr]))) if tr else 0.0
+    # N-1: force floor for rigid-body settlement (loads and reactions ~0)
+    upres = max((abs(v) for k, v in model.pres.items() if k % NDOF < 2), default=0.0)   # N7-7: prescribed only
+    fku = 1e-4 * float(np.max(np.abs(np.diag(Ks)[tr]))) * upres if tr else 0.0
     return dict(u=u, R=Q @ Rt, F=Fg, rcond=rc, residual=res, mloads=mloads, fku=fku)
 
 
@@ -510,6 +547,8 @@ def gates(name: str, checks: dict[str, float]) -> None:
 
 
 def run(data: dict[str, Any], n_st: int = 11, strict: bool = True) -> dict[str, Any]:
+    _need(isinstance(n_st, int) and not isinstance(n_st, bool) and n_st >= 2, f"n_st must be an int >= 2, got {n_st!r}")
+    _need(isinstance(strict, bool), f"strict must be bool, got {strict!r}")
     model = Model(data)
     cases = {lc: {lc: 1.0} for lc in data["load_cases"]}
     cases.update(data.get("combinations", {}))

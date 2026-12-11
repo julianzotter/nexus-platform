@@ -15,6 +15,7 @@ Units (QB): kernel N-mm; RFEM-side kN, m (kNm, kN/m).
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -118,8 +119,89 @@ def nodal_from_rfem(r: dict[str, float], ax: Axes, kind: str = "disp") -> list[f
     return [r["PX"] * U["force"], sz * r["PZ"] * U["force"], sy * r["MY"] * U["moment"]]
 
 
+RFEM_KEYS = {
+    "model": {"nodes", "materials", "sections", "elements", "supports", "load_cases", "combinations"},
+    "node": {"id", "X", "Z"},
+    "material": {"E", "alpha"},
+    "section": {"A", "I", "h"},
+    "element": {"id", "i", "j", "mat", "sec", "release"},
+    "support": {"node", "dofs", "springs", "prescribed"},
+    "load case": {"member", "nodal"},
+    "member load": {"el", "type", "dir", "q1", "q2", "a", "b", "basis"},
+    "nodal load": {"node", "PX", "PZ", "MY"},
+}
+REQUIRED = {
+    "node": {"id", "X", "Z"},
+    "material": {"E"},
+    "section": {"A", "I"},
+    "element": {"id", "i", "j", "mat", "sec"},
+    "support": {"node"},
+    "member load": {"el", "dir", "q1"},
+    "nodal load": {"node"},
+}
+RFEM_DOFS = {"uX", "uZ", "phiY"}
+
+
+def _chk(cond: bool, msg: str) -> None:
+    if not cond:
+        raise ValueError(msg)
+
+
+def _entries(rm: dict[str, Any]) -> list[tuple[str, Any]]:
+    """All (level, entry) pairs of an RFEM-style model."""
+    out: list[tuple[str, Any]] = [("node", n) for n in rm.get("nodes", [])]
+    out += [("material", m) for m in rm.get("materials", {}).values()]
+    out += [("section", s) for s in rm.get("sections", {}).values()]
+    out += [("element", e) for e in rm.get("elements", [])] + [("support", s) for s in rm.get("supports", [])]
+    for lc in rm.get("load_cases", {}).values():
+        out.append(("load case", lc))
+        if isinstance(lc, dict):
+            out += [("member load", x) for x in lc.get("member", [])] + [("nodal load", x) for x in lc.get("nodal", [])]
+    return out
+
+
+def check_rfem_model(rm: Any) -> None:
+    """N7-3/N7-8: key whitelists, required keys, numbers and references (ValueError with IDs)."""
+    _chk(isinstance(rm, dict), "RFEM model must be a dict")
+    _chk(not set(rm) - RFEM_KEYS["model"], f"model: unknown keys {sorted(set(rm) - RFEM_KEYS['model'])}")
+    for key in ("nodes", "materials", "sections", "elements", "supports", "load_cases"):
+        _chk(key in rm, f"model: missing {key!r}")
+    for level, ent in _entries(rm):
+        _chk(isinstance(ent, dict), f"{level} entries must be dicts, got {ent!r}")
+        extra, miss = set(ent) - RFEM_KEYS[level], REQUIRED.get(level, set()) - set(ent)
+        _chk(
+            not extra and not miss,
+            f"{level} {ent.get('id', ent.get('node', ent.get('el', '')))!r}: "
+            f"unknown keys {sorted(extra)}, missing {sorted(miss)}",
+        )
+    ids = {n["id"] for n in rm["nodes"]}
+    eids = {e["id"] for e in rm["elements"]}
+    for level, ent in _entries(rm):
+        if level in ("support", "nodal load"):
+            _chk(ent["node"] in ids, f"{level}: unknown node {ent['node']!r}")
+        if level == "support":
+            dofs = set(ent.get("dofs", [])) | set(ent.get("springs", {})) | set(ent.get("prescribed", {}))
+            _chk(dofs <= RFEM_DOFS, f"support {ent['node']!r}: unknown dofs {sorted(dofs - RFEM_DOFS)}")
+        if level == "member load":
+            _chk(ent["el"] in eids, f"member load: unknown element {ent['el']!r}")
+        nums = [
+            ent[k] for k in ("X", "Z", "E", "alpha", "A", "I", "h", "q1", "q2", "a", "b", "PX", "PZ", "MY") if k in ent
+        ]
+        nums += (
+            list(ent.get("springs", {}).values()) + list(ent.get("prescribed", {}).values())
+            if level == "support"
+            else []
+        )
+        for v in nums:
+            _chk(
+                isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v),
+                f"{level}: bad number {v!r}",
+            )
+
+
 def model_from_rfem(rm: dict[str, Any], ax: Axes) -> dict[str, Any]:
     """Convert an RFEM-style 2D model (kN, m; X, Z; loads q_Z global or q_z local) into a fem2d model."""
+    check_rfem_model(rm)
     sz = float(E_UP @ ax.e_z)
     nodes = [{"id": n["id"], "x": n["X"] * U["length"], "y": sz * n["Z"] * U["length"]} for n in rm["nodes"]]
     xy = {n["id"]: (n["x"], n["y"]) for n in nodes}

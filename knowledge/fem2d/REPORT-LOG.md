@@ -26,3 +26,6 @@ Format: Zeit | Agent | Run/Vorgang | Ergebnis | Artefakt | Prüfstatus
 2026-12-11T16:01 | ID06 | Ledger-Nummern für Run-Berichte vergeben (0297 N2-N3, 0298 N4; naming_gate) | Umbenennung | runs/ | —
 2026-12-11T16:05 | ID03 (Sonnet-Run 2) | Run N5 Re-Review v0.3 | PASS_WITH_FINDINGS; F: 5 CLOSED / 4 PARTIAL / 0 OPEN; neu 4 MAJ (N-1 Gate-Fehlalarm Setzung, N-2 NaN, N-3 Duplikat-ID, N-7 Mapping dir) / 7 MIN | reviews/N5_ID03/ | Fremd-Run
 2026-12-11T16:08 | ID06 | Run N6 Fixes N-1…N-11 → fem2d v0.4 | 79/79, B12 9/9, Mapping 6/6, mypy sauber | runs/26_12_11_1608_…N6…_0299.md, runs/benchmarks_v0.4.json | Re-Review N7 gestartet (getrennter Run)
+2026-12-11T16:12 | ID03 (Sonnet-Run 3) | Run N7 Re-Review v0.4 | PASS_WITH_FINDINGS; 11 CLOSED / 4 PARTIAL / 0 OPEN; neu 3 MAJ (Schlüssel-Tippfehler Kern + Mapper, Temperatur ohne alpha) / 6 MIN; 41 Gate-Fälle ohne Fehlalarm | reviews/N7_ID03/ | Fremd-Run
+2026-12-11T16:16 | ID06 | Run N8 Fixes N7-1…N7-9 → fem2d v0.5 | 86/86, B12 9/9, Mapping 7/7, mypy sauber | runs/26_12_11_1616_…N8…_0300.md, runs/benchmarks_v0.5.json | Re-Review N9 offen
+2026-12-11T16:16 | ID06 | Status 0301 (ersetzt 0296) | v0.5 | WORK/REPORTS | —

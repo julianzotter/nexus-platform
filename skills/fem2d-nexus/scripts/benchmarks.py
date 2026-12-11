@@ -321,9 +321,57 @@ def n5_checks() -> list[tuple[str, float, float]]:
     return rows + [(k + " -> ModelError", raises(v, fem2d.ModelError), 1.0) for k, v in cases_.items()]
 
 
+def gate_teeth(rel_err: float) -> float:
+    """N7-9: inject an equilibrium error of rel_err * P into a reaction; strict run must raise GateError."""
+    orig = fem2d.solve_case
+
+    def bad(mdl: Any, factors: dict[str, float]) -> dict[str, Any]:
+        r = orig(mdl, factors)
+        r["R"] = r["R"].copy()
+        r["R"][1] += rel_err * P
+        return r
+
+    n, e = chain(1)
+    fem2d.solve_case = bad  # type: ignore[assignment]
+    try:
+        fem2d.run(model(n, e, [{"node": 0, "dofs": ["u", "v"]}, {"node": 1, "dofs": ["v"]}], udl(1)))
+        return 0.0
+    except fem2d.GateError:
+        return 1.0
+    finally:
+        fem2d.solve_case = orig  # type: ignore[assignment]
+
+
+def n7_checks() -> list[tuple[str, float, float]]:
+    """Review N7: key whitelists on all levels, alpha for temperature, support conflicts, run arguments, gate teeth."""
+    n, e = chain(1)
+    sup = [{"node": 0, "dofs": ["u", "v"]}, {"node": 1, "dofs": ["v"]}]
+    typo_el = model(n, e, sup)
+    typo_el["elements"][0]["releases"] = typo_el["elements"][0].pop("release")
+    typo_top = model(n, e, sup)
+    typo_top["combination"] = {"CO": {"LC1": 1.0}}
+    no_alpha = model(n, e, sup, member=[{"el": 0, "type": "temp", "dT_N": 20.0}])
+    no_alpha["materials"] = {"S": {"E": E}}
+    two_sup = model(n, e, sup + [{"node": 1, "prescribed": {"v": -5.0}}])
+    lord = model(n, [(0, 1, ["phi_j"])], [{"node": 0, "dofs": ["u", "v", "phi"]}], nodal=[{"node": 1, "M": 1e6}])
+    bad = {"V17 element key typo 'releases'": (typo_el, fem2d.ModelError),
+           "V18 model key typo 'combination'": (typo_top, fem2d.ModelError),
+           "V19 temperature without alpha": (no_alpha, fem2d.ModelError),
+           "V20 two support entries one node": (two_sup, fem2d.ModelError),
+           "V21 moment on released node": (lord, fem2d.LoadOnReleasedDOF)}
+    rows = [(k + " -> raises", raises(m, x), 1.0) for k, (m, x) in bad.items()]
+    try:
+        fem2d.run(model(n, e, sup), n_st=1)
+        nst = 0.0
+    except fem2d.ModelError:
+        nst = 1.0
+    return rows + [("V22 n_st=1 -> ModelError", nst, 1.0),
+                   ("G1 gate catches 1e-6 equilibrium error", gate_teeth(1e-6), 1.0)]
+
+
 SUITES: list[Callable[[], list[tuple[str, float, float]]]] = [
     b1, b2, b3_b4, b5_b6_b7, b8, b9_b10_b11, b13_b14_b15, b16_b17, b18_b19_b20, c_checks,
-    b21_b24, b25_b27, v_checks, n5_checks]
+    b21_b24, b25_b27, v_checks, n5_checks, n7_checks]
 
 
 def main() -> int:
