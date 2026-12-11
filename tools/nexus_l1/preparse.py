@@ -101,10 +101,10 @@ def _pdf_pages(path: Path, table_pages: set[int] | None = None) -> list[str]:
     return pages
 
 
-def load_pages(path: Path, table_pages: set[int] | None = None) -> list[str]:
-    """Return one string per page (text files = one page)."""
-def load_pages(path: Path, ocr: bool = False) -> list[str]:
-    """Return one string per page (text files = one page). ocr=True: PDF via pdftoppm + Tesseract."""
+def load_pages(path: Path, table_pages: set[int] | None = None, ocr: bool = False) -> list[str]:
+    """Return one string per page (text files = one page). ocr=True: PDF via pdftoppm + Tesseract.
+
+    table_pages (ID03): filled with PDF pages carrying table structure tags; not set on the OCR path."""
     suffix = path.suffix.lower()
     if ocr and suffix == ".pdf":
         from .ocr import ocr_pages
@@ -138,9 +138,8 @@ def preparse(path: Path, quality: Quality | None = None, ocr: bool = False) -> l
 
     Raises QualityError when more than half of the pages are garbled (OCR required)."""
     table_pages: set[int] = set()
-    raw_pages = load_pages(path, table_pages)
+    raw_pages = load_pages(path, table_pages, ocr)
     pages, q = clean_pages(raw_pages, table_pages)
-    pages, q = clean_pages(load_pages(path, ocr))
     if quality is not None:
         quality.__dict__.update(q.__dict__)
     if q.garbled_share > GARBLED_MAX_SHARE:

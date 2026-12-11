@@ -43,17 +43,20 @@ def _blocks(rows: list[tuple[int, str]]) -> list[Block]:
 def test_r01_table_rows_keep_real_headings(tmp_path: Path) -> None:
     blocks, clauses = _parse(tmp_path, DEMO)
     by_id = {c.clause_id: c for c in clauses}
-    assert [c.clause_id for c in clauses] == ["DEMO#1", "DEMO#2", "DEMO#2:tab(1)", "DEMO#3"]
+    # ID01 2026-12-11: row-granular tables (ID03 semantics); each numbered row is its own evidence span.
+    assert [c.clause_id for c in clauses] == ["DEMO#1", "DEMO#2", "DEMO#2:tab(1)", "DEMO#2:tab(1):part1",
+                                             "DEMO#2:tab(1):part2", "DEMO#3"]
     assert by_id["DEMO#1"].text == "1 Geltungsbereich" and by_id["DEMO#2"].text == "2 Bauteile"
-    assert by_id["DEMO#2:tab(1)"].text.splitlines() == ["Tabelle 1 Beispiele", "1 Decke A", "2 Wand B"]
+    assert by_id["DEMO#2:tab(1)"].text == "Tabelle 1 Beispiele"
+    assert [by_id[f"DEMO#2:tab(1):part{i}"].text for i in (1, 2)] == ["1 Decke A", "2 Wand B"]
     assert by_id["DEMO#3"].kind == "heading"                       # first heading after the table
     assert block_coverage(blocks, clauses) == {"blocks": 6, "toc_skipped": 0, "missing": 0, "duplicated": 0}
 
 
 def test_r02_no_fake_sections_with_subsections(tmp_path: Path) -> None:
     blocks, clauses = _parse(tmp_path, DEMO_SUB)
-    assert [c.clause_id for c in clauses] == ["DEMO#1", "DEMO#2", "DEMO#2.1", "DEMO#2.2",
-                                             "DEMO#2.2:tab(1)", "DEMO#3"]
+    assert [c.clause_id for c in clauses] == ["DEMO#1", "DEMO#2", "DEMO#2.1", "DEMO#2.2", "DEMO#2.2:tab(1)",
+                                             "DEMO#2.2:tab(1):part1", "DEMO#2.2:tab(1):part2", "DEMO#3"]
     assert block_coverage(blocks, clauses)["missing"] == 0
 
 
@@ -74,7 +77,7 @@ def test_r04_numbered_paragraphs_and_prose_end_table() -> None:
                            "ist als eine Zeile einer Tabelle und ganze Sätze mit Verben und Begründungen enthält."))])
     clauses = structure(blocks, "D")
     assert {c.clause_id: c.kind for c in clauses} == {
-        "D#3": "heading", "D#3:tab(2)": "table", "D#3(1)": "paragraph",
+        "D#3": "heading", "D#3:tab(2)": "table", "D#3:tab(2):part1": "table", "D#3(1)": "paragraph",
         "D#4": "heading", "D#4:tab(3)": "table"}                    # prose merges into section 4
     tab3 = next(c for c in clauses if c.clause_id == "D#4:tab(3)")
     assert "Fließtext" not in tab3.text                              # prose left the table
@@ -91,7 +94,9 @@ def test_r05_multipage_table_and_anchor() -> None:
     tab = next(c for c in clauses if c.kind == "table")
     assert tab.clause_id == "OIBX#5:tab(4)"
     assert tab.anchor["page"] == 3 and tab.anchor["page_end"] == 4
-    assert len(tab.block_hashes) == 6                                # both pages, repeated header kept
+    assert len(tab.block_hashes) == 4                                # caption + header, both pages kept
+    rows = [c for c in clauses if c.clause_id.startswith("OIBX#5:tab(4):part")]
+    assert [(r.text, r.anchor["page"]) for r in rows] == [("1 Decke REI 60", 3), ("2 Wand REI 90", 4)]
     assert [c.clause_id for c in clauses][-1] == "OIBX#6"
     assert block_coverage(blocks, clauses) == {"blocks": 8, "toc_skipped": 0, "missing": 0, "duplicated": 0}
 

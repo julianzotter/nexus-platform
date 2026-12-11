@@ -100,8 +100,10 @@ def classify(block: Block, st: _State) -> tuple[str, str, str | None]:
     if RE_TOC.search(t):
         return "toc", st.section, None
     if m := RE_TABLE.match(t):
-        st.table = m.group(1)                                 # new or continued table ("Fortsetzung")
-        return "table", st.section, st.para
+        # ID03 9205e32: a wrapped reference to a subtable in running prose is not its caption.
+        if not (m[1][-1].isalpha() and t.endswith(".") and not t[m.end():].lstrip().startswith(":")):
+            st.table = m.group(1)                             # ID06 7f851e1: new or continued table
+            return "table", st.section, st.para
     if _table_row(t, st):
         return "table", st.section, st.para
     st.table = None
@@ -118,11 +120,6 @@ def classify(block: Block, st: _State) -> tuple[str, str, str | None]:
     if RE_NOTE.match(t):
         st.notes += 1
         return "note", st.section, st.para
-    if m := RE_TABLE.match(t):
-        # A wrapped reference to a subtable in running prose is not its caption.
-        if m[1][-1].isalpha() and t.endswith(".") and not t[m.end():].lstrip().startswith(":"):
-            return "paragraph", st.section, st.para
-        return "table", st.section, st.para
     if RE_EQNO.search(t):
         return "formula", st.section, st.para
     return "paragraph", st.section, st.para
@@ -194,17 +191,13 @@ def structure(blocks: list[Block], doc_id: str) -> list[Clause]:
             c = by_id[cid]
             c.text += "\n" + b.text_raw
             c.block_hashes.append(b.block_hash)
-            c.anchor["line_end"] = anchor["line_end"]
+            c.anchor["line_end"] = anchor["line_end"]          # ID03: real block end line
             if b.page != c.anchor["page"]:
-                c.anchor["page_end"] = b.page
+                c.anchor["page_end"] = b.page                   # multi-page clause/table
             continue
-        c = Clause(cid, doc_id, section, para, kind, list(st.path), b.text_raw, [b.block_hash], anchor)
-            c.anchor["line_end"] = b.line
-            if b.page != c.anchor["page"]:
-                c.anchor["page_end"] = b.page              # multi-page clause/table
-            continue
+        # ID06: carry over earlier heading blocks (no loss); ID03: anchor incl. line_end
         c = Clause(cid, doc_id, section, para, kind, list(st.path), prev_text + b.text_raw,
-                   prev_hashes + [b.block_hash], {"page": b.page, "line": b.line, "line_end": b.line})
+                   prev_hashes + [b.block_hash], anchor)
         by_id[cid] = c
         out.append(c)
     return out
