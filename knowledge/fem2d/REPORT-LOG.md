@@ -17,3 +17,6 @@ Format: Zeit | Agent | Run/Vorgang | Ergebnis | Artefakt | Prüfstatus
 2026-12-11T10:10 | ID06 | Prototyp fem2d + Skill + Drive-Suche R1–R6 | 46/46 PASS; 22 Funde | Skill, Status 0294, USECASE 0295, PR #233 | Benchmarks; Review offen
 2026-12-11T15:42 | ID01 | Entscheide Q3/QA/QB/QC = Empfehlung | GO | DECISIONS.md | —
 2026-12-11T15:45 | ID06 | Sicherung Entscheide | Plan v1.3.1, QC-Marker, Status 0296 | dieses Log | —
+2026-12-11T15:50 | ID06 | Run N1 gestartet (Review ID03-Rolle, getrennter Run, anderes Modell) | läuft | — | —
+2026-12-11T16:15 | ID06 | Run N2 B12 PyNite/calfem | 9/9 PASS (Lauf 3; Lauf 1 6/9, Lauf 2 8/9: Normierungsfehler im Vergleich, kein Solverfehler) | runs/…N2-N3…md, runs/b12_results.json, scripts/b12_crosscheck.py | Fremdcode-Orakel
+2026-12-11T16:15 | ID06 | Run N3 RFEM-Mapping (QA) + Einheiten (QB) | 5/5 PASS (Lauf 2; Lauf 1 3/5: 2 Test-Erwartungen falsch) | scripts/rfem_mapping.py, scripts/test_rfem_mapping.py | dokumentbasiert; RFEM-Lauf offen

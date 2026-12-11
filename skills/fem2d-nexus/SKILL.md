@@ -1,7 +1,7 @@
 ---
 name: fem2d-nexus
 description: Linear-elastic 2D Euler-Bernoulli frame analysis (direct stiffness method) with NEXUS conventions, verified benchmark suite B1-B20/C1-C3 and a FEM source index (SQLite-FTS5/JSONL). Use for beams, continuous beams, frames, trusses, hinges, springs, inclined supports, settlements, temperature, load cases/combinations, or to look up FEM theory/sources and verify another solver.
-version: 0.1.0
+version: 0.2.0
 owner: Julian Zotter
 tools: python3 (numpy, scipy)
 runtime: python>=3.10
@@ -23,6 +23,7 @@ KI plant – Python rechnet. Dieser Skill liefert einen geprüften Rechenkern, e
 3. **Rechnen:** `python scripts/fem2d.py model.json -o result.json [--stations 11]`.
 4. **Gates prüfen** (in `result.cases.<LF>.checks`): `rel_force`, `rel_moment` ≤ 1e-9; `residual` ≤ 1e-8; `field_closure` ≤ 1e-9; `rcond_scaled` > 1e-12. Bei Verstoß: Ergebnis nicht verwenden, Ursache melden.
 5. **Benchmark-Lauf** vor jeder Weitergabe von Codeänderungen: `python scripts/benchmarks.py --json bm.json` → muss `46/46 PASS` liefern.
+   Optional Fremdcode-Vergleich B12 (braucht `pip install PyNiteFEA calfem-python`, beide MIT, nur als Orakel): `python scripts/b12_crosscheck.py --json b12.json` → `9/9 PASS`, Vorzeichen-Mapping konsistent.
 6. **Bericht/Archiv** nach NEXUS-AGBs: Artefakt + Report-Log + Statusbericht; Autor ≠ Reviewer.
 
 ## Modell-JSON (Kurzschema)
@@ -44,6 +45,12 @@ KI plant – Python rechnet. Dieser Skill liefert einen geprüften Rechenkern, e
 ## Konventionen (Kurz)
 X→, Y↑, φ CCW+; lokal x: i→j. N Zug +, M positiv bei Zug unten (sagging), V = dM/dx (= klassisches Q mit z↓). „q abwärts" = negativer Wert. Details: references/theory.md.
 
+## RFEM-Anbindung (Entscheide QA/QB)
+- `scripts/rfem_mapping.py`: RFEM-2D (X, Z; kN, m) ↔ Kern (X, Y↑; N, mm). `Axes(global_z_down=True)` = Standard Ingenieurbau.
+- `model_from_rfem(rfem_model, Axes())` → fem2d-Modell; Ergebnisse zurück mit `forces_to_rfem(N, V, M, tau(xi, xj, ax), ax)`, `nodal_to_rfem(...)`, `station_disp_to_rfem(...)`.
+- Regeln aus Dlubal-Doku (lokale z-Achse, My Zug an +z, Querkraft auf positivem Schnittufer); Stand: dokumentbasiert geprüft (`scripts/test_rfem_mapping.py`, 5/5), **gegen RFEM-Lauf noch nicht verifiziert**.
+- Wichtig: Kern-M hängt an der Stabrichtung (Zug an lokal −y); RFEM-My ist bei Z↓ richtungsunabhängig (Zug an +z, z nach unten).
+
 ## Ergebnis
 Je Lastfall/Kombination: Knotenverschiebungen `u=[u,v,φ]`, Reaktionen `R` (inkl. Federkräfte), je Element `end_forces` (lokal, Knoten auf Stab), `stations` mit N, V, M, u, v (exakt nach T12/T13, auch zwischen Knoten), `checks`.
 
@@ -58,5 +65,6 @@ Je Lastfall/Kombination: Knotenverschiebungen `u=[u,v,φ]`, Reaktionen `R` (inkl
 
 ## Grenzen / offen
 - Prototyp; Freigabe für Projekte nur nach unabhängigem Review (ID03) und ID01-Entscheid.
-- B12 (Fremdcode PyNite/calfem-python, MIT) ist nicht Teil dieser Suite.
+- B12 (PyNite/calfem) separat in `b12_crosscheck.py` (optionale Abhängigkeiten).
+- RFEM-Mapping noch ohne Abgleich gegen echten RFEM-Lauf.
 - 3D (12×12) vorbereitet, nicht implementiert.

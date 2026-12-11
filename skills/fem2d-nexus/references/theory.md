@@ -35,3 +35,11 @@ Knotenexakt (Tong 1969) gilt nur für Knotengrößen; Feldwerte aus T12/T13.
 - Vorcheck K_ii≤0 → MechanismError; Skalierung S=diag(K_ff)^−½; anorm vor Faktorisierung; dpotrf; dpocon (kein `lower`-Keyword); rcond<1e-12 → MechanismError; Residuum >1e-8 → Fehler.
 - Toleranzen: Kräfte ‖ΣF‖≤tol·Σ|F|; Momente ‖ΣM‖≤tol·(Σ|F|·L_char+Σ|M|), L_char = max. Stablänge.
 - Unskaliert führt ein schlanker Kragarm (L/h=500, N–mm) bereits zu rcond 2.6e-13 (Fehlalarm) – Skalierung ist Pflicht.
+
+## RFEM-Mapping (QA/QB, rfem_mapping.py)
+- Physikalisch: e_Z = −e_up (Z↓) bzw. +e_up; e_Y = e_Z × e_X. Kern-Drehachse n = e_X × e_up.
+- Lokal RFEM (β=0): nicht vertikal → z mit positivem Z-Anteil, y nach Rechtsschraube; vertikal → y ∥ +Y, z = x × y.
+- τ = z_RFEM · y_Kern (±1). My = −τ·M; N = N; Vz = −τ·V (lokal z↓) bzw. +τ·V (lokal z↑).
+- Verschiebung uZ = (e_up·e_Z)·v_global; φ_Y = (n·e_Y)·φ (Z↓: φ_Y = φ). Lasten: q_Z → global_Y mit (e_Z·e_up); q_z lokal → local_y mit τ.
+- Einheiten: Länge ×1e3, Kraft ×1e3, Moment ×1e6, Linienlast ×1, E (kN/m²) ×1e-3, A ×1e6, I ×1e12.
+

@@ -211,7 +211,7 @@ def main() -> int:
             fails += not ok
             rows.append(dict(id=name, value=got, target=ref, rel_err=rel, verdict="PASS" if ok else "FAIL"))
             print(f"{'PASS' if ok else 'FAIL'}  {name:30s} {got: .6e}  ref {ref: .6e}  rel {rel:.1e}")
-    print(f"SUMMARY: {len(rows) - fails}/{len(rows)} PASS (tol {TOL}); B12 cross-solver (PyNite/calfem) not part of this suite")
+    print(f"SUMMARY: {len(rows) - fails}/{len(rows)} PASS (tol {TOL}); B12 cross-solver: see b12_crosscheck.py")
     if args.json:
         Path(args.json).write_text(json.dumps(dict(tol=TOL, rows=rows, fails=fails), indent=1), encoding="utf-8")
     return 1 if fails else 0

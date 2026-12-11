@@ -55,4 +55,20 @@ Summe: 46/46 PASS.
 
 Formeln: B1 PL³/3EI, PL²/2EI · B2 5qL⁴/384EI, qL²/8 · B3 −qL²/12, qL⁴/384EI · B4 3qL/8, −qL²/8 · B5 −qL²/8, 10qL/8 · B6 6EIΔ/L², 12EIΔ/L³ · B7 PL/EA · B8 P·cosα·L³/3EI, P·sinα·L/EA · B9 gL²cosα/8, gL/2 · B10 Pab/L, Pa²b²/(3EIL) · B11 P/(k+3EI/L³) · B13 Gerberträger M_A=−60 kNm, R_C=20 kN · B14 qL/6, qL/3, qL²/(9√3) · B15 R_n sinβ · B16 −EAαΔT, EIαΔT/h · B17 −P/(2 sin45°), P·L_b/(2EA sin²45°) · B18 Superposition · B19 Teil-+Einzellast · B20 Einzelmoment · C1 Rang-Defizit 3 · C2 MechanismError · C3 konstante Krümmung.
 
-Offen: B12 Fremdcode-Vergleich (PyNite, calfem-python; MIT) in eigenem Lauf R6.
+## B12 Fremdcode-Vergleich (b12_crosscheck.py, Run N2 2026-12-11)
+
+Orakel: PyNiteFEA 3.2.2 (MIT), calfem-python 3.6.16 (MIT). Metrik: max. Abweichung / fallbezogene Größenordnung (Kräfte F, Momente max(|M|, F·L), Verschiebungen max(|u|, |φ|·L)). Toleranz 1e-6.
+
+| Fall | Orakel | max. rel. Abw. | Verdikt |
+|---|---|---|---|
+| C1_two_span | PyNite | 4.1e-16 | PASS |
+| C2_portal | PyNite | 6.1e-14 | PASS |
+| C3_portal_hinge | PyNite | 2.9e-14 | PASS |
+| C4_inclined_trapez | PyNite | 6.0e-16 | PASS |
+| C5_truss | PyNite | 3.4e-16 | PASS |
+| C6_spring_settlement | PyNite | 2.9e-16 | PASS |
+| C1_two_span | calfem | 4.3e-16 | PASS |
+| C2_portal | calfem | 2.6e-14 | PASS |
+| C6_spring_settlement | calfem | 4.3e-16 | PASS |
+
+Vorzeichen-Mapping: {'PyNite:sign_M': [-1], 'PyNite:sign_V': [1], 'PyNite:sign_N': [-1], 'calfem:sign_M': [1]} – PyNite Mz = −M (Kern), PyNite axial = −N (Druck +), PyNite Fy = V; calfem M = M.
