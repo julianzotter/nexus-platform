@@ -3,7 +3,7 @@ name: RUN_N2-N3_B12+RFEM-MAPPING
 description: Run-Protokoll N2 (B12 Fremdcode-Vergleich PyNite/calfem) und N3 (RFEM-Mapping-Schicht + Einheiten, Entscheide QA/QB)
 version: 1.0.0
 status: N2 PASS 9/9 / N3 PASS 5/5 (dokumentbasiert, RFEM-Lauf offen)
-timestamp: 2026-12-11T16:15+01:00
+timestamp: 2026-12-11T15:51+01:00
 tasks_done: N2 b12_crosscheck.py (6 Fälle PyNite, 3 Fälle calfem); N3 rfem_mapping.py + test_rfem_mapping.py; SKILL/theory/benchmarks aktualisiert; Regression 46/46
 tasks_open: RFEM-Lauf-Abgleich (Mapping gegen echte RFEM-Ausgabe); Review der neuen Module durch Dritten
 problems: 1. Lauf N2 6/9 wegen Normierung nahe-null Größen (kein Solverfehler); 1. Lauf N3 3/5 wegen zwei falscher Test-Erwartungen (kein Mappingfehler)
@@ -28,7 +28,7 @@ Orakel: PyNiteFEA 3.2.2, calfem-python 3.6.16 (beide MIT, nur installiert, nicht
 
 - Verglichen: Knotenverschiebungen, Auflagerkräfte, N/V/M an 11 Stellen je Stab (PyNite), Stabendmomente (calfem).
 - Vorzeichen-Mapping (konstant über alle Fälle): PyNite Mz = −M, axial = −N, Fy = +V; calfem M = +M.
-- Lauf 1 (16:00): 6/9. Ursache: relative Abweichung auf Größen ≈ 0 normiert (z. B. R_x ≈ 1e-12 N in C4, M ≈ 0 im Fachwerk). Absolutwerte identisch (C4: R_Ay 14 493.7717 N beide). Fix: Normierung auf fallbezogene Größenordnung. Lauf 2: 8/9 (C4: Verschiebungsskala nur aus Knoten-Translationen ≈ 0) → Skala um |φ|·L ergänzt. Lauf 3: 9/9.
+- Lauf 1 (15:47): 6/9. Ursache: relative Abweichung auf Größen ≈ 0 normiert (z. B. R_x ≈ 1e-12 N in C4, M ≈ 0 im Fachwerk). Absolutwerte identisch (C4: R_Ay 14 493.7717 N beide). Fix: Normierung auf fallbezogene Größenordnung. Lauf 2: 8/9 (C4: Verschiebungsskala nur aus Knoten-Translationen ≈ 0) → Skala um |φ|·L ergänzt. Lauf 3: 9/9.
 
 ## N3 · RFEM-Mapping (QA) + Einheiten (QB)
 Quellenregeln (Dlubal): Z-Richtung Modelleinstellung (KB 000653); lokale z folgt Z↓ (FAQ 004650); nicht vertikal: z mit positivem Z-Anteil (KB 001449); vertikal: y ∥ Y (Handbuch 004142); My Zug an +z, Querkraft auf positivem Schnittufer (FAQ 004650).
@@ -54,5 +54,5 @@ Quellenregeln (Dlubal): Z-Richtung Modelleinstellung (KB 000653); lokale z folgt
 | scripts/fem2d.py (unverändert) | 33fb476fd991 |
 
 ## Report-Log
-2026-12-11T16:15 | ID06 | Run N2 B12 | 9/9 PASS (Lauf 3) | b12_crosscheck.py, b12_results.json | Fremdcode-Orakel
-2026-12-11T16:15 | ID06 | Run N3 RFEM-Mapping | 5/5 PASS (Lauf 2) | rfem_mapping.py, test_rfem_mapping.py | dokumentbasiert, Review offen
+2026-12-11T15:51 | ID06 | Run N2 B12 | 9/9 PASS (Lauf 3) | b12_crosscheck.py, b12_results.json | Fremdcode-Orakel
+2026-12-11T15:51 | ID06 | Run N3 RFEM-Mapping | 5/5 PASS (Lauf 2) | rfem_mapping.py, test_rfem_mapping.py | dokumentbasiert, Review offen
