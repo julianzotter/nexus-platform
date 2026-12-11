@@ -1,0 +1,58 @@
+# Benchmarks (benchmarks.py) – Stand 2026-12-11
+
+Daten: IPE300, E=210000 N/mm², A=5380 mm², I=8.356e7 mm⁴, h=300 mm, L=6000 mm, q=10 N/mm, P=10 kN. Toleranz rel. 1e-9.
+
+| ID | Sollwert (Formel) | Ergebnis | rel. Fehler | Verdikt |
+|---|---|---|---|---|
+| B1 v_tip | -4.103125e+01 | -4.103125e+01 | 5.2e-16 | PASS |
+| B1 phi_tip | -1.025781e-02 | -1.025781e-02 | 3.4e-16 | PASS |
+| B2 v_mid (2 El.) | -9.616700e+00 | -9.616700e+00 | 3.7e-16 | PASS |
+| B2 M_mid | 4.500000e+07 | 4.500000e+07 | 3.3e-16 | PASS |
+| B2 v_mid 1 El. Feld (T13) | -9.616700e+00 | -9.616700e+00 | 1.8e-16 | PASS |
+| B3 M_end | -3.000000e+07 | -3.000000e+07 | 2.5e-16 | PASS |
+| B3 v_mid | -1.923340e+00 | -1.923340e+00 | 1.2e-16 | PASS |
+| B4 R_B | 2.250000e+04 | 2.250000e+04 | 0.0e+00 | PASS |
+| B4 M_A | -4.500000e+07 | -4.500000e+07 | 1.7e-16 | PASS |
+| B5 M_B | -4.500000e+07 | -4.500000e+07 | 6.6e-16 | PASS |
+| B5 R_B | 7.500000e+04 | 7.500000e+04 | 0.0e+00 | PASS |
+| B6 |M| | 2.924600e+07 | 2.924600e+07 | 0.0e+00 | PASS |
+| B6 |V| | 9.748667e+03 | 9.748667e+03 | 1.9e-16 | PASS |
+| B7 u | 5.310674e-02 | 5.310674e-02 | 0.0e+00 | PASS |
+| B8a v_local | -4.103125e+01 | -4.103125e+01 | 4.8e-15 | PASS |
+| B8b v_local | -3.553411e+01 | -3.553411e+01 | 4.8e-15 | PASS |
+| B8b u_local | -2.655337e-02 | -2.655337e-02 | 5.9e-14 | PASS |
+| B9 M_mid | 3.897114e+07 | 3.897114e+07 | 7.6e-16 | PASS |
+| B9 R_vA | 3.000000e+04 | 3.000000e+04 | 2.4e-16 | PASS |
+| B9 R_hA/R_vA (=0) | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
+| B10 M_P | 1.333333e+07 | 1.333333e+07 | 1.4e-16 | PASS |
+| B10 v_P (1 El., T13) | -2.026235e+00 | -2.026235e+00 | 0.0e+00 | PASS |
+| B11 v_tip | -2.051563e+01 | -2.051563e+01 | 3.5e-16 | PASS |
+| B13 M_A | -6.000000e+07 | -6.000000e+07 | 7.5e-16 | PASS |
+| B13 R_C | 2.000000e+04 | 2.000000e+04 | 0.0e+00 | PASS |
+| B13 M_hinge/M_A (=0) | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
+| B14 R_A | 1.000000e+04 | 1.000000e+04 | 1.8e-16 | PASS |
+| B14 R_B | 2.000000e+04 | 2.000000e+04 | 0.0e+00 | PASS |
+| B14 M_max | 2.309401e+07 | 2.309401e+07 | 0.0e+00 | PASS |
+| B15 H_A | 1.732051e+04 | 1.732051e+04 | 2.1e-16 | PASS |
+| B15 N | -1.732051e+04 | -1.732051e+04 | 2.1e-16 | PASS |
+| B16 N | -1.355760e+05 | -1.355760e+05 | 0.0e+00 | PASS |
+| B16 M | 7.019040e+06 | 7.019040e+06 | 0.0e+00 | PASS |
+| B17 N | -7.071068e+03 | -7.071068e+03 | 0.0e+00 | PASS |
+| B17 v_apex | -3.755214e-02 | -3.755214e-02 | 5.5e-16 | PASS |
+| B18 superposition | -1.218115e+01 | -1.218115e+01 | 0.0e+00 | PASS |
+| B19 R_A | 1.416667e+04 | 1.416667e+04 | 2.6e-16 | PASS |
+| B20 R_A | 1.666667e+03 | 1.666667e+03 | 2.7e-16 | PASS |
+| B20 M(a-) | 3.333333e+06 | 3.333333e+06 | 5.0e-13 | PASS |
+| B20 M(a+) | -6.666667e+06 | -6.666667e+06 | 2.5e-13 | PASS |
+| C1 rank deficit | 3.000000e+00 | 3.000000e+00 | 0.0e+00 | PASS |
+| C1 |k d_rigid|/|k| (=0) | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
+| C2 MechanismError raised | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
+| C3 phi_tip | 3.419271e-03 | 3.419271e-03 | 2.5e-16 | PASS |
+| C3 v_tip | 1.025781e+01 | 1.025781e+01 | 3.5e-16 | PASS |
+| C3 M const (mid) | 1.000000e+07 | 1.000000e+07 | 5.6e-16 | PASS |
+
+Summe: 46/46 PASS.
+
+Formeln: B1 PL³/3EI, PL²/2EI · B2 5qL⁴/384EI, qL²/8 · B3 −qL²/12, qL⁴/384EI · B4 3qL/8, −qL²/8 · B5 −qL²/8, 10qL/8 · B6 6EIΔ/L², 12EIΔ/L³ · B7 PL/EA · B8 P·cosα·L³/3EI, P·sinα·L/EA · B9 gL²cosα/8, gL/2 · B10 Pab/L, Pa²b²/(3EIL) · B11 P/(k+3EI/L³) · B13 Gerberträger M_A=−60 kNm, R_C=20 kN · B14 qL/6, qL/3, qL²/(9√3) · B15 R_n sinβ · B16 −EAαΔT, EIαΔT/h · B17 −P/(2 sin45°), P·L_b/(2EA sin²45°) · B18 Superposition · B19 Teil-+Einzellast · B20 Einzelmoment · C1 Rang-Defizit 3 · C2 MechanismError · C3 konstante Krümmung.
+
+Offen: B12 Fremdcode-Vergleich (PyNite, calfem-python; MIT) in eigenem Lauf R6.
