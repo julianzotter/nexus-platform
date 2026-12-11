@@ -18,8 +18,9 @@ Format: Zeit | Agent | Run/Vorgang | Ergebnis | Artefakt | Prüfstatus
 2026-12-11T15:42 | ID01 | Entscheide Q3/QA/QB/QC = Empfehlung | GO | DECISIONS.md | —
 2026-12-11T15:45 | ID06 | Sicherung Entscheide | Plan v1.3.1, QC-Marker, Status 0296 | dieses Log | —
 2026-12-11T15:46 | ID06 | Run N1 gestartet (Review ID03-Rolle, getrennter Run, anderes Modell) | läuft | — | —
-2026-12-11T15:51 | ID06 | Run N2 B12 PyNite/calfem | 9/9 PASS (Lauf 3; Lauf 1 6/9, Lauf 2 8/9: Normierungsfehler im Vergleich, kein Solverfehler) | runs/26_12_11_1551_…N2-N3…md, runs/b12_results.json, scripts/b12_crosscheck.py | Fremdcode-Orakel
+2026-12-11T15:51 | ID06 | Run N2 B12 PyNite/calfem | 9/9 PASS (Lauf 3; Lauf 1 6/9, Lauf 2 8/9: Normierungsfehler im Vergleich, kein Solverfehler) | runs/26_12_11_1551_…N2-N3…_0297.md, runs/b12_results.json, scripts/b12_crosscheck.py | Fremdcode-Orakel
 2026-12-11T15:51 | ID06 | Run N3 RFEM-Mapping (QA) + Einheiten (QB) | 5/5 PASS (Lauf 2; Lauf 1 3/5: 2 Test-Erwartungen falsch) | scripts/rfem_mapping.py, scripts/test_rfem_mapping.py | dokumentbasiert; RFEM-Lauf offen
 2026-12-11T15:53 | ID06 | Korrektur Zeitstempel N2/N3 (16:15 → 15:51, Ist-Zeit) | Commit-Folge append-only | runs/, REPORT-LOG | —
 2026-12-11T15:53 | ID03 (Sonnet-Run) | Run N1 Review fem2d v0.1 | PASS_WITH_FINDINGS, 2 MAJ (F1 Eingabe still, F2 globale Einzellast) / 7 MIN; Kern numerisch korrekt (≤2e-13) | reviews/N1_ID03/ | Fremd-Run
-2026-12-11T15:59 | ID06 | Run N4 Fixes F1–F9 → fem2d v0.3 | 70/70 PASS, B12 9/9, Mapping 5/5 | runs/26_12_11_1559_…N4…md, runs/benchmarks_v0.3.json | Re-Review N5 gestartet (getrennter Run)
+2026-12-11T15:59 | ID06 | Run N4 Fixes F1–F9 → fem2d v0.3 | 70/70 PASS, B12 9/9, Mapping 5/5 | runs/26_12_11_1559_…N4…_0298.md, runs/benchmarks_v0.3.json | Re-Review N5 gestartet (getrennter Run)
+2026-12-11T16:01 | ID06 | Ledger-Nummern für Run-Berichte vergeben (0297 N2-N3, 0298 N4; naming_gate) | Umbenennung | runs/ | —
