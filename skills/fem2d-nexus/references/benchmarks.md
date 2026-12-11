@@ -74,12 +74,23 @@ Daten: IPE300, E=210000 N/mm², A=5380 mm², I=8.356e7 mm⁴, h=300 mm, L=6000 m
 | F2 R_A global point load | 7.000000e+03 | 7.000000e+03 | 0.0e+00 | PASS |
 | F4 stiff portal solves | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
 | F9 long member [phi_i,v_j] solves | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
+| B28 settlement determinate v_B | -5.000000e+01 | -5.000000e+01 | 0.0e+00 | PASS |
+| B28 settlement determinate |R|+1 | 1.000000e+00 | 1.000000e+00 | 7.3e-12 | PASS |
+| B28 settlement determinate phi | -8.333333e-03 | -8.333333e-03 | 2.1e-16 | PASS |
+| V11 NaN load -> ModelError | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
+| V12 string load -> ModelError | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
+| V13 bool load -> ModelError | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
+| V14 duplicate element id -> ModelError | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
+| V15 combination name = load case -> ModelError | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
+| V16 negative h -> ModelError | 1.000000e+00 | 1.000000e+00 | 0.0e+00 | PASS |
 
-Summe: 70/70 PASS (v0.3, nach Review N1).
+Summe: 79/79 PASS (v0.4, nach Reviews N1 + N5).
 
 Formeln: B1 PL³/3EI, PL²/2EI · B2 5qL⁴/384EI, qL²/8 · B3 −qL²/12, qL⁴/384EI · B4 3qL/8, −qL²/8 · B5 −qL²/8, 10qL/8 · B6 6EIΔ/L², 12EIΔ/L³ · B7 PL/EA · B8 P·cosα·L³/3EI, P·sinα·L/EA · B9 gL²cosα/8, gL/2 · B10 Pab/L, Pa²b²/(3EIL) · B11 P/(k+3EI/L³) · B13 Gerberträger M_A=−60 kNm, R_C=20 kN · B14 qL/6, qL/3, qL²/(9√3) · B15 R_n sinβ · B16 −EAαΔT, EIαΔT/h · B17 −P/(2 sin45°), P·L_b/(2EA sin²45°) · B18 Superposition · B19 Teil-+Einzellast · B20 Einzelmoment · C1 Rang-Defizit 3 · C2 MechanismError · C3 konstante Krümmung.
 
 Ergänzt v0.3 (Review N1 F8): B21 Kragarm-Einfeld mit Einzellast bei 0.3L (R_B = Pa²(3L−a)/2L³, M_A = Pab(L+b)/2L²) · B22 Schrägstab, Last je Grundrissprojektion (R = wLcosβ/2, M = w(Lcosβ)²/8) · B23 Federreaktion kP/(k+3EI/L³) · B24 Setzung (R_B = 3EIδ/L³, M_A = 3EIδ/L²) · B25 Drehfeder (v = −P(L³/3EI + L²/kφ)) · B26 L/h = 1000 · B27 Temperaturgradient (v_mid = αΔT L²/8h) · V1–V10 Eingabefehler → ModelError/ReleaseError · F2 globale Einzellast am Schrägstab · F4 axialsteifer Rahmen ohne Fehlalarm · F9 langer Stab mit [φ_i, v_j].
+
+Ergänzt v0.4 (Review N5): B28 reine Setzung am statisch bestimmten System (Starrkörper, R = 0, φ = δ/L) · V11–V16 NaN, String, Bool, doppelte Element-ID, Kombinationsname = Lastfall, negative Höhe → ModelError.
 ## B12 Fremdcode-Vergleich (b12_crosscheck.py, Run N2 2026-12-11)
 
 Orakel: PyNiteFEA 3.2.2 (MIT), calfem-python 3.6.16 (MIT). Metrik: max. Abweichung / fallbezogene Größenordnung (Kräfte F, Momente max(|M|, F·L), Verschiebungen max(|u|, |φ|·L)). Toleranz 1e-6.

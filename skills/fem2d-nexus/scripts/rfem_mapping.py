@@ -23,7 +23,7 @@ import numpy as np
 E_X = np.array([1.0, 0.0, 0.0])
 E_UP = np.array([0.0, 1.0, 0.0])
 N_F = np.cross(E_X, E_UP)  # fem2d out-of-plane axis (rotation axis of phi)
-TOL = 1e-12
+TOL = 1e-6  # N-9: members within ~1e-6 rad of vertical use the vertical-member rule
 
 # unit factors RFEM-side (kN, m) -> kernel (N, mm)
 U = {
@@ -135,10 +135,15 @@ def model_from_rfem(rm: dict[str, Any], ax: Axes) -> dict[str, Any]:
     return {
         "nodes": nodes,
         "materials": {
-            k: {"E": v["E"] * U["stress"], "alpha": v.get("alpha", 1.2e-5)} for k, v in rm["materials"].items()
+            k: {"E": v["E"] * U["stress"], **({"alpha": v["alpha"]} if "alpha" in v else {})}
+            for k, v in rm["materials"].items()
         },
         "sections": {
-            k: {"A": v["A"] * U["area"], "I": v["I"] * U["inertia"], "h": v.get("h", 0.3) * U["length"]}
+            k: {
+                "A": v["A"] * U["area"],
+                "I": v["I"] * U["inertia"],
+                **({"h": v["h"] * U["length"]} if "h" in v else {}),
+            }
             for k, v in rm["sections"].items()
         },
         "elements": [
@@ -154,10 +159,13 @@ def model_from_rfem(rm: dict[str, Any], ax: Axes) -> dict[str, Any]:
 def _load_from_rfem(
     ld: dict[str, Any], e: dict[str, Any], xy: dict[str, tuple[float, float]], ax: Axes
 ) -> dict[str, Any]:
-    """Distributed load q_Z (global) or q_z (local), kN/m, positions a/b in m."""
+    """Distributed load q_Z (global, dir "Z") or q_z (local, dir "z"), kN/m, positions a/b in m (N-7, N-10)."""
+    if ld.get("type", "dist") != "dist" or ld.get("dir") not in ("Z", "z"):
+        raise ValueError(f"member load {ld}: only type 'dist' with dir 'Z' (global) or 'z' (local) is supported")
     out = {"el": ld["el"], "type": "dist", "basis": ld.get("basis", "length")}
-    if "a" in ld:
-        out["a"], out["b"] = ld["a"] * U["length"], ld["b"] * U["length"]
+    if "a" in ld or "b" in ld:
+        Lmm = float(np.hypot(xy[e["j"]][0] - xy[e["i"]][0], xy[e["j"]][1] - xy[e["i"]][1]))
+        out["a"], out["b"] = ld.get("a", 0.0) * U["length"], ld["b"] * U["length"] if "b" in ld else Lmm
     if ld["dir"] == "Z":
         s = float(E_UP @ ax.e_z)
         out.update(dir="global_Y", q1=s * ld["q1"] * U["line_load"], q2=s * ld.get("q2", ld["q1"]) * U["line_load"])
@@ -171,12 +179,12 @@ def _support_from_rfem(s: dict[str, Any], ax: Axes) -> dict[str, Any]:
     """Support dofs uX, uZ, phiY -> u, v, phi; prescribed uZ in m -> v in mm."""
     m = {"uX": "u", "uZ": "v", "phiY": "phi"}
     out: dict[str, Any] = {"node": s["node"], "dofs": [m[d] for d in s.get("dofs", [])]}
-    sz = float(E_UP @ ax.e_z)
+    sz, sy = float(E_UP @ ax.e_z), float(N_F @ ax.e_y)
     if "springs" in s:  # kN/m -> N/mm (x1), kNm/rad -> Nmm/rad (x1e6)
         out["springs"] = {m[d]: k * (1e6 if d == "phiY" else 1.0) for d, k in s["springs"].items()}
     if "prescribed" in s:
         out["prescribed"] = {
-            m[d]: (sz if d == "uZ" else 1.0) * v * (1.0 if d == "phiY" else U["length"])
+            m[d]: {"uX": 1.0, "uZ": sz, "phiY": sy}[d] * v * (1.0 if d == "phiY" else U["length"])  # N-8
             for d, v in s["prescribed"].items()
         }
     return out

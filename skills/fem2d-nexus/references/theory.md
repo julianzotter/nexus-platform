@@ -33,7 +33,7 @@ Knotenexakt (Tong 1969) gilt nur für Knotengrößen; Feldwerte aus T12/T13.
 
 ## Numerik
 - Vorcheck K_ii≤0 → MechanismError; Skalierung S=diag(K_ff)^−½; anorm vor Faktorisierung; dpotrf; dpocon (kein `lower`-Keyword); rcond<1e-12 → MechanismError; Residuum im skalierten System ‖SKS·y − S·b‖ / max(‖SKS‖‖y‖, ‖S·b‖) > 1e-8 → MechanismError (v0.3, F4).
-- Toleranzen: Kräfte ‖ΣF‖ ≤ tol·Σ(|F|+|R|) (mind. Σ|M|/L_char); Momente ‖ΣM‖ ≤ tol·(Σ(|F|+|R|)·L_char + Σ|M|); Feldschluss u, v, φ; tol = max(1e-9, 10·eps/rcond); erzwungen → GateError (v0.3, F5).
+- Toleranzen: Kräfte ‖ΣF‖ ≤ tol·Σ(|F|+|R|) (mind. Σ|M|/L_char); Momente ‖ΣM‖ ≤ tol·(Σ(|F|+|R|)·L_char + Σ|M|); Feldschluss u, v, φ; tol = max(1e-9, 10·eps/rcond); erzwungen → GateError (v0.3, F5). Kraftnormierung mit Untergrenze 1e-4·max k_ii·max|u| (v0.4, N-1: Starrkörper-Setzung); NaN/inf → MechanismError bzw. ModelError (N-2).
 - Gelenk-Kondensation: Kondition von k_bb diagonal skaliert bewertet (v0.3, F9).
 - Unskaliert führt ein schlanker Kragarm (L/h=500, N–mm) bereits zu rcond 2.6e-13 (Fehlalarm) – Skalierung ist Pflicht.
 

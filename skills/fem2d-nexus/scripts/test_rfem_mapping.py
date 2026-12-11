@@ -34,7 +34,8 @@ def test_roundtrip() -> None:
     for ax, (xi, xj) in itertools.product(AXES, ORIENT):
         t = tau(xi, xj, ax)
         N, V, M = rng.normal(size=3) * [1e4, 1e4, 1e7]
-        back = forces_from_rfem(**{"t": t, "ax": ax, **forces_to_rfem(N, V, M, t, ax)})
+        fr = forces_to_rfem(N, V, M, t, ax)
+        back = forces_from_rfem(fr["N"], fr["Vz"], fr["My"], t, ax)
         assert close(back["N"], N) and close(back["V"], V) and close(back["M"], M)
         for kind in ("disp", "force"):
             u = list(rng.normal(size=3))
@@ -102,6 +103,30 @@ def test_units() -> None:
     assert U["stress"] * E_KN == 210000.0 and close(U["area"] * A_M2, 5380.0) and close(U["inertia"] * I_M4, 8.356e7)
 
 
+def test_review_n5_mapping() -> None:
+    """N-7 dir whitelist, N-8 prescribed phiY with Z up, N-9 near-vertical stability, N-10 no silent h default."""
+    ax = Axes(True)
+    for bad in ("X", "Y", "Zz"):
+        rm = ss_beam(False)
+        rm["load_cases"]["LC1"]["member"][0]["dir"] = bad
+        try:
+            model_from_rfem(rm, ax)
+            raise AssertionError(f"dir {bad} accepted")
+        except ValueError:
+            pass
+    up = Axes(False)
+    rm = ss_beam(False)
+    rm["supports"][0]["prescribed"] = {"phiY": 0.01}
+    assert close(
+        model_from_rfem(rm, up)["supports"][0]["prescribed"]["phi"],
+        nodal_from_rfem({"uX": 0, "uZ": 0, "phiY": 0.01}, up)[2],
+    )
+    assert tau((0, 0), (1e-9, 4), ax) == tau((0, 0), (-1e-9, 4), ax) == tau((0, 0), (0, 4), ax)
+    rm = ss_beam(False)
+    rm["sections"]["P"].pop("h")
+    assert "h" not in model_from_rfem(rm, ax)["sections"]["P"]
+
+
 if __name__ == "__main__":
     tests = [
         test_roundtrip,
@@ -109,6 +134,7 @@ if __name__ == "__main__":
         test_simply_supported_z_down,
         test_cantilever_column_z_down,
         test_units,
+        test_review_n5_mapping,
     ]
     for f in tests:
         f()

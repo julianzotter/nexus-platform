@@ -298,9 +298,32 @@ def f2_f4_f9() -> list[tuple[str, float, float]]:
             ("F9 long member [phi_i,v_j] solves", 1.0 - raises(longm, Exception), 1.0)]
 
 
+def n5_checks() -> list[tuple[str, float, float]]:
+    """Review N5: pure settlement on a determinate system (N-1) and invalid-number/ID inputs (N-2..N-6)."""
+    n, e = chain(1)
+    sup = [{"node": 0, "dofs": ["u", "v"]}, {"node": 1, "dofs": ["v"]}]
+    ds = -50.0
+    cs = case(model(n, e, [sup[0], {"node": 1, "dofs": ["v"], "prescribed": {"v": ds}}]))
+    rows = [("B28 settlement determinate v_B", cs["nodes"][1]["u"][1], ds),
+            ("B28 settlement determinate |R|+1", abs(cs["nodes"][1]["R"][1]) + 1.0, 1.0),
+            ("B28 settlement determinate phi", cs["nodes"][0]["u"][2], ds / L)]
+    nan = model(n, e, sup, member=[{"el": 0, "type": "dist", "q1": float("nan")}])
+    strq = model(n, e, sup, member=[{"el": 0, "type": "dist", "q1": "-10"}])
+    boolq = model(n, e, sup, member=[{"el": 0, "type": "dist", "q1": True}])
+    dup = model(n, [(0, 1, []), (0, 1, [])], sup)
+    dup["elements"][1]["id"] = 0
+    coll = model(n, e, sup)
+    coll["combinations"] = {"LC1": {"LC1": 2.0}}
+    negh = model(n, e, sup)
+    negh["sections"] = {"IPE300": {"A": A, "I": I, "h": -H}}
+    cases_ = {"V11 NaN load": nan, "V12 string load": strq, "V13 bool load": boolq, "V14 duplicate element id": dup,
+              "V15 combination name = load case": coll, "V16 negative h": negh}
+    return rows + [(k + " -> ModelError", raises(v, fem2d.ModelError), 1.0) for k, v in cases_.items()]
+
+
 SUITES: list[Callable[[], list[tuple[str, float, float]]]] = [
     b1, b2, b3_b4, b5_b6_b7, b8, b9_b10_b11, b13_b14_b15, b16_b17, b18_b19_b20, c_checks,
-    b21_b24, b25_b27, v_checks]
+    b21_b24, b25_b27, v_checks, n5_checks]
 
 
 def main() -> int:

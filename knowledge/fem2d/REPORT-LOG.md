@@ -24,3 +24,5 @@ Format: Zeit | Agent | Run/Vorgang | Ergebnis | Artefakt | Prüfstatus
 2026-12-11T15:53 | ID03 (Sonnet-Run) | Run N1 Review fem2d v0.1 | PASS_WITH_FINDINGS, 2 MAJ (F1 Eingabe still, F2 globale Einzellast) / 7 MIN; Kern numerisch korrekt (≤2e-13) | reviews/N1_ID03/ | Fremd-Run
 2026-12-11T15:59 | ID06 | Run N4 Fixes F1–F9 → fem2d v0.3 | 70/70 PASS, B12 9/9, Mapping 5/5 | runs/26_12_11_1559_…N4…_0298.md, runs/benchmarks_v0.3.json | Re-Review N5 gestartet (getrennter Run)
 2026-12-11T16:01 | ID06 | Ledger-Nummern für Run-Berichte vergeben (0297 N2-N3, 0298 N4; naming_gate) | Umbenennung | runs/ | —
+2026-12-11T16:05 | ID03 (Sonnet-Run 2) | Run N5 Re-Review v0.3 | PASS_WITH_FINDINGS; F: 5 CLOSED / 4 PARTIAL / 0 OPEN; neu 4 MAJ (N-1 Gate-Fehlalarm Setzung, N-2 NaN, N-3 Duplikat-ID, N-7 Mapping dir) / 7 MIN | reviews/N5_ID03/ | Fremd-Run
+2026-12-11T16:08 | ID06 | Run N6 Fixes N-1…N-11 → fem2d v0.4 | 79/79, B12 9/9, Mapping 6/6, mypy sauber | runs/26_12_11_1608_…N6…_0299.md, runs/benchmarks_v0.4.json | Re-Review N7 gestartet (getrennter Run)

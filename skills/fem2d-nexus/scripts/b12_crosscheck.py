@@ -51,7 +51,7 @@ def cases() -> dict[str, dict[str, Any]]:
             {"el": "BC", "type": "point", "Px": 0.0, "Py": -50000.0, "a": 2500.0},
         ],
     )
-    portal = (
+    portal: tuple[Any, ...] = (
         [("A", 0, 0), ("B", 0, 4000), ("C", 6000, 4000), ("D", 6000, 0)],
         [("AB", "A", "B"), ("BC", "B", "C"), ("DC", "D", "C")],
         [{"node": "A", "dofs": ["u", "v", "phi"]}, {"node": "D", "dofs": ["u", "v", "phi"]}],
@@ -61,6 +61,13 @@ def cases() -> dict[str, dict[str, Any]]:
     c["C2_portal"] = base(*portal)
     c["C3_portal_hinge"] = base(*portal)
     c["C3_portal_hinge"]["elements"][1]["release"] = ["phi_j"]
+    c.update(cases_more())
+    return c
+
+
+def cases_more() -> dict[str, dict[str, Any]]:
+    """Cross-check models C4-C6 (inclined trapezoid, truss, spring + settlement)."""
+    c: dict[str, dict[str, Any]] = {}
     c["C4_inclined_trapez"] = base(
         [("A", 0, 0), ("B", 5000, 3000)],
         [("AB", "A", "B")],
@@ -309,7 +316,7 @@ def run_pynite(models: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
         nodes = [n["id"] for n in m["nodes"]]
         sup = [s["node"] for s in m["supports"]]
         sc = scales(f, o, lchar(m))
-        row = {
+        row: dict[str, Any] = {
             "case": name,
             "oracle": "PyNite",
             "u": cmp_nodal(f, o, "u", nodes, sc),
@@ -331,7 +338,7 @@ def run_calfem(models: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
         nodes = [n["id"] for n in models[name]["nodes"]]
         sup = [s["node"] for s in models[name]["supports"]]
         sc = scales(f, o, lchar(models[name]))
-        row = {
+        row: dict[str, Any] = {
             "case": name,
             "oracle": "calfem",
             "u": cmp_nodal(f, o, "u", nodes, sc),
@@ -348,7 +355,8 @@ def run_calfem(models: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
 
 def verdict(rows: list[dict[str, Any]]) -> tuple[int, int, dict[str, set[int]]]:
     """Count PASS/FAIL (all errors <= TOL) and collect sign factors per oracle/quantity."""
-    ok, signs = 0, {}
+    ok = 0
+    signs: dict[str, set[int]] = {}
     for r in rows:
         errs = list(r["u"]) + list(r["R"]) + [r[k] for k in ("M", "V", "N", "M_end") if k in r]
         r["verdict"] = "PASS" if max(errs) <= TOL else "FAIL"

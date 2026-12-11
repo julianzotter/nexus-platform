@@ -4,7 +4,7 @@
 Units: N, mm internal. Conventions: X right, Y up, phi CCW+; local x i->j, local y = 90 deg CCW.
 Internal forces: N tension +, M sagging + (tension at -y fibre), V = dM/dx (= classical Q, z down).
 Usage: python fem2d.py model.json [-o result.json]
-Status: prototype v0.3 (review N1 findings F1-F9 addressed); verified by benchmarks.py; not a released product.
+Status: prototype v0.4 (reviews N1 F1-F9 and N5 N-1..N-6 addressed); verified by benchmarks.py; not released.
 """
 from __future__ import annotations
 
@@ -148,14 +148,56 @@ def _need(cond: bool, msg: str) -> None:
         raise ModelError(msg)
 
 
+def _num(x: Any, where: str, positive: bool = False) -> None:
+    """N-2/N-5: finite real number (no bool/str/None/NaN/inf); optionally > 0."""
+    ok = isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+    kind = "positive finite number" if positive else "finite number"
+    _need(ok and (not positive or x > 0), f"{where}: expected {kind}, got {x!r}")
+
+
+def check_numbers(d: dict[str, Any]) -> None:
+    """N-2/N-5/N-6: all numeric inputs finite, properties positive, required keys present."""
+    for n in d["nodes"]:
+        _need({"id", "x", "y"} <= set(n), f"node {n.get('id')!r}: needs id, x, y")
+        _num(n["x"], f"node {n['id']!r} x")
+        _num(n["y"], f"node {n['id']!r} y")
+    for k, m in d["materials"].items():
+        _num(m.get("E"), f"material {k!r} E", positive=True)
+        if "alpha" in m:
+            _num(m["alpha"], f"material {k!r} alpha")
+    for k, s in d["sections"].items():
+        for q in ("A", "I") + (("h",) if "h" in s else ()):
+            _num(s.get(q), f"section {k!r} {q}", positive=True)
+    for s in d.get("supports", []):
+        for q, v in s.get("springs", {}).items():
+            _num(v, f"support {s.get('node')!r} spring {q}", positive=True)
+        for q, v in s.get("prescribed", {}).items():
+            _num(v, f"support {s.get('node')!r} prescribed {q}")
+        if "angle_deg" in s:
+            _num(s["angle_deg"], f"support {s.get('node')!r} angle_deg")
+    for lc, c in d["load_cases"].items():
+        for nl in c.get("nodal", []):
+            for q in ("Fx", "Fy", "M"):
+                if q in nl:
+                    _num(nl[q], f"load case {lc!r} nodal {q}")
+        for k, ml in enumerate(c.get("member", [])):
+            for q in SCALE_KEYS + ("a", "b"):
+                if q in ml:
+                    _num(ml[q], f"load case {lc!r} member load #{k} {q}")
+
+
 def check_model(d: dict[str, Any]) -> None:
     """F1/F6: names, references, positive properties; raises ModelError with IDs."""
-    ids = [n["id"] for n in d["nodes"]]
+    for key in ("nodes", "materials", "sections", "elements", "load_cases"):
+        _need(key in d and len(d[key]) > 0, f"model needs non-empty {key!r}")
+    _need(isinstance(d["load_cases"], dict) and isinstance(d.get("combinations", {}), dict),
+          "load_cases/combinations must be dicts")
+    ids = [n.get("id") for n in d["nodes"]]
     _need(len(ids) == len(set(ids)), "duplicate node ids")
-    for k, m in d["materials"].items():
-        _need(m.get("E", 0) > 0, f"material {k!r}: E must be > 0")
-    for k, s in d["sections"].items():
-        _need(s.get("A", 0) > 0 and s.get("I", 0) > 0, f"section {k!r}: A and I must be > 0")
+    eids_l = [e.get("id") for e in d["elements"]]
+    dup = sorted({str(x) for x in eids_l if eids_l.count(x) > 1})
+    _need(not dup, f"duplicate element ids {dup}")
+    check_numbers(d)
     for e in d["elements"]:
         w = f"element {e.get('id')!r}"
         _need(e.get("i") in ids and e.get("j") in ids, f"{w}: unknown node")
@@ -177,8 +219,12 @@ def check_model(d: dict[str, Any]) -> None:
         for ml in c.get("member", []):
             _need(ml.get("el") in eids, f"load case {lc!r}: unknown element {ml.get('el')!r}")
     for co, f in d.get("combinations", {}).items():
+        _need(co not in d["load_cases"], f"combination {co!r}: name collides with a load case")
+        _need(isinstance(f, dict), f"combination {co!r}: factors must be a dict")
         unknown = sorted(set(f) - set(d["load_cases"]))
         _need(not unknown, f"combination {co!r}: unknown load cases {unknown}")
+        for lc, v in f.items():
+            _num(v, f"combination {co!r} factor {lc!r}")
 
 
 def check_member_load(ld: dict[str, Any], e: dict[str, Any], where: str) -> None:
@@ -328,6 +374,12 @@ def factor_spd(K: np.ndarray, labels: list[str]) -> tuple[np.ndarray, np.ndarray
     return c, s, rc
 
 
+def _need_finite(a: np.ndarray, what: str) -> None:
+    """N-2: NaN/inf must never leave the solver silently."""
+    if not np.all(np.isfinite(a)):
+        raise MechanismError(f"non-finite {what} (check input values)")
+
+
 def solve_case(model: Model, factors: dict[str, float]) -> dict[str, Any]:
     F, mloads = case_loads(model, factors)
     K, Fg = assemble(model, mloads, F)
@@ -357,7 +409,11 @@ def solve_case(model: Model, factors: dict[str, float]) -> dict[str, Any]:
     for dof, kv in model.spr.items():
         Rt[dof] -= kv * ut[dof]          # spring force on structure reported as reaction (S2)
     u = Q @ ut
-    return dict(u=u, R=Q @ Rt, F=Fg, rcond=rc, residual=res, mloads=mloads)
+    _need_finite(u, "displacements")
+    tr = [i for i in range(model.N) if i % NDOF < 2]
+    # N-1: force floor 1e-4 * k_max * |u|_max, active only when loads and reactions are ~0 (rigid-body settlement)
+    fku = 1e-4 * float(np.max(np.abs(np.diag(Ks)[tr])) * np.max(np.abs(u[tr]))) if tr else 0.0
+    return dict(u=u, R=Q @ Rt, F=Fg, rcond=rc, residual=res, mloads=mloads, fku=fku)
 
 
 def equilibrium(model: Model, r: dict[str, Any]) -> dict[str, float]:
@@ -367,7 +423,7 @@ def equilibrium(model: Model, r: dict[str, Any]) -> dict[str, float]:
     mz = float(np.sum(m) + np.sum(model.X[:, 0] * fy - model.X[:, 1] * fx))
     ab = np.abs(r["F"]) + np.abs(r["R"])
     lchar = max(e["L"] for e in model.els)
-    fsum = max(float(np.sum(ab[0::3]) + np.sum(ab[1::3])), float(np.sum(ab[2::3])) / lchar)
+    fsum = max(float(np.sum(ab[0::3]) + np.sum(ab[1::3])), float(np.sum(ab[2::3])) / lchar, r["fku"])
     msum = fsum * lchar + float(np.sum(ab[2::3]))
     if fsum + msum == 0.0:
         return dict(rel_force=0.0, rel_moment=0.0)
@@ -448,7 +504,7 @@ def postprocess(model: Model, r: dict[str, Any], n_st: int = 11) -> tuple[list[d
 def gates(name: str, checks: dict[str, float]) -> None:
     """F5: enforce equilibrium and field-closure gates; tol = max(1e-9, 10 eps cond_scaled)."""
     tol = max(GATE_MIN, 10 * np.finfo(float).eps / max(checks["rcond_scaled"], 1e-300))
-    bad = {k: v for k, v in checks.items() if k in ("rel_force", "rel_moment", "field_closure") and v > tol}
+    bad = {k: v for k, v in checks.items() if k in ("rel_force", "rel_moment", "field_closure") and not v <= tol}
     if bad:
         raise GateError(f"case {name!r}: checks above tol {tol:.1e}: {bad}")
 
