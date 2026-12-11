@@ -1,16 +1,16 @@
 ---
 name: FEM-EB-FRAME2D-IMPLPLAN
 doc_type: PLAN
-version: v1.3.0
-status: REVIEWED v1.2 + Gegenreview ID04 (Deep Research + Gegen-Audit) eingearbeitet – Freigabe ID01 (Q3, QA–QC) offen
-timestamp: "2026-12-11T09:35:00+01:00"
+version: v1.3.1
+status: ENTSCHIEDEN – ID01 GO 2026-12-11 15:42 für Q3, QA, QB, QC (Empfehlung ID06=ID04); Prototyp fem2d 46/46 PASS; Fremd-Review ID03 + B12 laufen
+timestamp: "2026-12-11T15:45:00+01:00"
 agent_id: ID06
 tasks_done: #0 Bestand+Recherche+FEM-INDEX v1.2 (SQLite/JSONL), Plan v0, MoE-Review E1/E2/E3 + Closure (L1/L2), Scope-Update v1.2 (2D-MVP/3D-ready, Modellbildung, Lasten) + Delta-Review PASS
-tasks_open: Implementierung R1–R8 (R9 3D später); Re-Review N1/N2 (ID03); C3 Starrkörpertest; Freigabe ID01
+tasks_open: Run N1 Review ID03; Run N2 B12 PyNite/calfem; Run N3 RFEM-Mapping-Schicht (QA) + Einheiten-I/O (QB); HBV-Cross-Check; R9 3D
 problems: keine Blocker; L1 14 MAJ, L2 1 MAJ, Delta 9 MIN, ID04 6 Punkte eingearbeitet (§10); N1/N2-Fix nur autorseitig belegt; Ledger-Eintrag fehlt
-open_questions: Q1/Q2 ENTSCHIEDEN (ID01 09:01: 2D zuerst, 3D vorbereitet, inkl. Auflager-/Knotenbedingungen + Lasten); offen QA Kernkonvention, QB Einheiten, QC Bestandsskript markieren, Q3 Ziel-Repo
+open_questions: keine offenen ID01-Entscheide; Q1/Q2 (09:01) und Q3/QA/QB/QC (15:42) ENTSCHIEDEN
 result: Plan prüffähig; B1–B11 + B13–B20 unabhängig nachgerechnet (rel. ≤1e-12 gegen Formel)
-registration_status: LEDGER-PENDING
+registration_status: LEDGER 0294–0296 (nexus-platform), file-registry PENDING
 ---
 
 # Implementierungsplan: Matrix-FEM (Lagrange + Bernoulli) in Python — v1.2
@@ -278,6 +278,14 @@ Unabhängiger Delta-Review (frischer Run, eigener Solver, Autor-Code nicht geles
 | T12 nur konstante p, q | bereits erledigt | v1.2 Integralform | v1.2 §2 |
 | V=+dM/dx widerspricht Baustatik; V_RFEM=−V_Kern | zurückgewiesen | SPEC-Satz + B21 | Lauf: V, M identisch mit klassisch (z↓, Q=dM/dx) |
 | Ein Status-Feld mit Werten INDEXED/VERIFIED/DEFECTIVE/DO_NOT_BUNDLE | abgelehnt (mischt Quelle und Lizenz) | zwei getrennte Felder | — |
+
+## 11 Entscheide ID01 (2026-12-11 15:42) – v1.3.1
+| ID | Entscheid | Umsetzung |
+|---|---|---|
+| Q3 | Ziel-Repo nexus-platform: `skills/fem2d-nexus`, `knowledge/fem2d` | PR #233 (Draft) |
+| QA | Kernkonvention X→, Y↑, φ CCW+ bleibt; RFEM-Vorzeichen über eigene Mapping-Schicht | Run N3 |
+| QB | Einheiten intern N–mm; Ein-/Ausgabe-Umrechnung (kN, m) in der Mapping-Schicht | Run N3 |
+| QC | `12_hbv_fem_validation.py` als DEFEKT markieren, nicht löschen | Defekt-Marker (Sidecar), Original unverändert |
 
 LOG: protokolliert in WORK (diese Datei) + Review-Bundle (E1–E3, Closure, Run-Log, SHA-256).
 #EOF

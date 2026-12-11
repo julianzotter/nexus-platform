@@ -1,0 +1,19 @@
+---
+name: FEM2D-REPORT-LOG
+description: Chronologisches append-only Report-Log FEM-EB-FRAME2D / fem2d-nexus (ein Eintrag je Run/Vorgang)
+version: append-only
+status: AKTIV
+timestamp: 2026-12-11T15:45+01:00
+---
+
+# Report-Log FEM-EB-FRAME2D (append-only)
+Format: Zeit | Agent | Run/Vorgang | Ergebnis | Artefakt | Prüfstatus
+
+2026-12-11T08:35 | ID06 | #0 Bestand + Recherche + FEM-INDEX v1.0, Plan v0.1 | Seed-Index erstellt | Plan v0.1, fem_index | autorseitig
+2026-12-11T08:53 | ID06 | Loop 1 E1/E2/E3 (getrennte Runs) + Loop 2 Closure | 14 MAJ → v1.0; 22/22 geschlossen, N1 neu → v1.1 | reviews/E1–E3, CLOSURE | Fremd-Runs
+2026-12-11T08:58 | ID06 | Peer-Review Plan ID04 | FAIL (4 Befunde) | Review an ID04 | —
+2026-12-11T09:12 | ID06 | Scope v1.2 + Delta-Review | PASS 0/0/9 MIN | Plan v1.2, DELTA_v12 | Fremd-Run
+2026-12-11T09:35 | ID06 | ID04 Deep Research + Feedback | v1.3 | Plan v1.3.0, Antwort an ID04 | —
+2026-12-11T10:10 | ID06 | Prototyp fem2d + Skill + Drive-Suche R1–R6 | 46/46 PASS; 22 Funde | Skill, Status 0294, USECASE 0295, PR #233 | Benchmarks; Review offen
+2026-12-11T15:42 | ID01 | Entscheide Q3/QA/QB/QC = Empfehlung | GO | DECISIONS.md | —
+2026-12-11T15:45 | ID06 | Sicherung Entscheide | Plan v1.3.1, QC-Marker, Status 0296 | dieses Log | —
