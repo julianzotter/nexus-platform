@@ -1,5 +1,8 @@
 """Bind delivery evidence to the existing registry; bounded single-writer mode.
 
+Mode `candidates` never touches the registry: it returns a REVIEW_PENDING
+event for the sole registry writer (ID06) to append.
+
 This is a point-in-time receipt, not a distributed lock or human acceptance.
 The caller supplies an authenticated Drive client, never a client-side receipt.
 """
@@ -144,6 +147,11 @@ def register_delivery(client: Any, receipt: dict, data: bytes, name: str,
                   review_status='REVIEW_PENDING', human_acceptance='PENDING',
                   verification_scope='point-in-time; no distributed lock', provider_version=meta['version'])
     event = event_for(meta, receipt, ticket_id, owner)
+    if write_mode == 'candidates':
+        # ID01 2026-12-13: only ID06 appends to the registry; automation ships candidates.
+        candidate = dict(event, registration_status='REVIEW_PENDING', registered_at=None)
+        result.update(state='FILE_VERIFIED', registry_candidate=candidate)
+        return result
     try:
         registry_sha = append_event(client, event, write_mode)
         # Do not confirm an event for a file changed while registering it.

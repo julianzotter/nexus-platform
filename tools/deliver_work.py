@@ -274,11 +274,32 @@ def execute(args: argparse.Namespace, output: Path) -> dict:
         save_json(output / f"receipt-evidence-{artifact['id']}.json", receipt_delivery)
         receipts.append(receipt_delivery)
     requested = getattr(args, 'register', False)
+    if requested and args.registry_write_mode == 'candidates':
+        return deliver_candidates(client, args, output, run, receipts)
     persisted = requested and all(r['registration_status'] == 'REGISTERED' for r in receipts)
     status = 'PERSISTED_VERIFIED' if persisted else 'REGISTRATION_PENDING' if requested else 'DELIVERY_VERIFIED'
     return {'status': status, 'deliveries': receipts, 'human_acceptance': 'PENDING',
             'registration_status': 'REGISTERED' if persisted else 'REGISTRATION_PENDING' if requested else 'NOT_CHECKED',
             'review_status': 'REVIEW_PENDING', 'verification_scope': 'point-in-time; no global enforcement'}
+
+
+def deliver_candidates(client: Any, args: argparse.Namespace, output: Path,
+                       run: dict, receipts: list[dict]) -> dict:
+    """Ship registry events as a WORK candidates file; ID06 appends them (ID01 2026-12-13)."""
+    rows = [r['registry_candidate'] for r in receipts if r.get('registry_candidate')]
+    if len(rows) != len(receipts):
+        raise DeliveryError('REGISTRY_CANDIDATE_MISSING')
+    data = b''.join(json.dumps(row, ensure_ascii=False, sort_keys=True).encode('utf-8') + b'\n' for row in rows)
+    name = f"NEXUS_{run['id']}_{run['run_attempt']}_REGISTRY-APPEND-CANDIDATES.jsonl"
+    source_key = f"{args.repo}:{run['id']}:{run['run_attempt']}:registry-candidates"
+    candidates = deliver(client, data, args.folder, source_key, name,
+                         output / 'state' / 'registry-candidates.json',
+                         {'repository': args.repo, 'run_id': run['id'], 'run_attempt': run['run_attempt']})
+    save_json(output / 'registry-candidates-receipt.json', candidates)
+    return {'status': 'CANDIDATES_DELIVERED', 'deliveries': receipts, 'registry_candidates': candidates,
+            'human_acceptance': 'PENDING', 'registration_status': 'REGISTRATION_PENDING',
+            'registry_writer': 'ID06', 'review_status': 'REVIEW_PENDING',
+            'verification_scope': 'point-in-time; registry not touched'}
 
 
 def failure_status(reason: str) -> str:
@@ -300,8 +321,9 @@ def main() -> int:
     parser.add_argument('--folder', default=WORK)
     parser.add_argument('--output', type=Path, default=Path('reports/delivery'))
     parser.add_argument('--register', action='store_true', help='Require existing-registry readback before full success')
-    parser.add_argument('--registry-write-mode', choices=('read-only', 'exclusive-writer', 'conditional-cas'), default='read-only',
-                        help='exclusive-writer requires externally established exclusivity; this flag is not a lock')
+    parser.add_argument('--registry-write-mode', choices=('read-only', 'exclusive-writer', 'conditional-cas', 'candidates'), default='read-only',
+                        help='candidates ships a WORK candidates file for ID06 and never writes the registry; '
+                             'exclusive-writer requires externally established exclusivity; this flag is not a lock')
     parser.add_argument('--ticket-id')
     parser.add_argument('--owner', default='Julian Zotter')
     args = parser.parse_args()
@@ -310,7 +332,7 @@ def main() -> int:
     args.output.mkdir(parents=True, exist_ok=True)
     try:
         report = execute(args, args.output)
-        code = 0 if report['status'] in ('DELIVERY_VERIFIED', 'PERSISTED_VERIFIED') else 2
+        code = 0 if report['status'] in ('DELIVERY_VERIFIED', 'PERSISTED_VERIFIED', 'CANDIDATES_DELIVERED') else 2
     except (DeliveryError, OSError, ValueError, KeyError, zipfile.BadZipFile, subprocess.TimeoutExpired) as exc:
         # Only our sanitized errors are surfaced; raw service responses may contain credentials.
         reason = str(exc) if isinstance(exc, DeliveryError) else type(exc).__name__

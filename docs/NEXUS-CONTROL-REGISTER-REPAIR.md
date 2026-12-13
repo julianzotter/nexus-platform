@@ -37,3 +37,11 @@ Reparatur-Receipts: `reports/control-repair/<run-id>/`; jüngster Zeiger: `repor
 Primärreferenzen: [Google Drive v2 files.update](https://developers.google.com/workspace/drive/api/reference/rest/v2/files/update), [Drive-v2-Dateiressource mit ETag](https://developers.google.com/workspace/drive/api/reference/rest/v2/files), [OAuth für native Apps](https://developers.google.com/identity/protocols/oauth2/native-app), [OAuth-Tokenablauf/-widerruf](https://developers.google.com/identity/protocols/oauth2#expiration). Die tatsächliche HTTP400-Ursache wird ausschließlich aus dem bereinigten realen Fehlercode abgeleitet; Ablauf ist keine ungeprüfte Diagnose.
 
 Der alte direkte CLI-Aufruf von `tools/registry_append.py` ist für Writes gesperrt: seine vorherige Hashprüfung plus unbedingter Ersatz war kein atomarer CAS. Der Legacy-Workflow akzeptiert nur die ursprüngliche ID06-Batchreferenz und führt den kanonischen Reparaturplan aus. Andere Legacy-Pläne werden nicht stillschweigend umgedeutet.
+
+## Registry writer rule (ID01, 2026-12-13)
+
+Only ID06 appends to `file-registry.jsonl`. The automatic `NEXUS GitHub to WORK` delivery runs
+with `--registry-write-mode candidates`: it delivers and byte-verifies the artifacts, then delivers
+`NEXUS_<run>_<attempt>_REGISTRY-APPEND-CANDIDATES.jsonl` (rows `REVIEW_PENDING`, `registered_at: null`)
+to WORK and never reads or writes the registry. ID06 checks and appends these rows. The manual
+repair entry points in this document still write directly and must only run on an explicit ID01 order.

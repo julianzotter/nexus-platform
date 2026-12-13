@@ -188,6 +188,41 @@ class PersistenceTests(unittest.TestCase):
         self.assertEqual(self.drive.creates, 3)  # setUp file + payload + receipt
 
 
+    def test_candidates_mode_never_touches_registry(self):
+        self.drive.registry = b'{"artifact_id":"existing"}\n'
+        result = self.register('candidates')
+        self.assertEqual(result['state'], 'FILE_VERIFIED')
+        self.assertEqual(result['registration_status'], 'REGISTRATION_PENDING')
+        self.assertEqual(result['registry_candidate']['registration_status'], 'REVIEW_PENDING')
+        self.assertIsNone(result['registry_candidate']['registered_at'])
+        self.assertEqual(self.drive.reads, 0)
+        self.assertEqual(self.drive.updates, 0)
+
+    def test_cli_candidates_mode_delivers_file_not_registry(self):
+        from argparse import Namespace
+        args = Namespace(repo='julianzotter/nexus-platform', run_id=1, folder=WORK,
+                         register=True, ticket_id='WO-TEST', owner='ID02',
+                         registry_write_mode='candidates')
+        run = dict(id=1, run_attempt=1, head_sha='a'*40, html_url='https://github.com/run')
+        artifact = dict(id=7, digest='sha256:' + hashlib.sha256(self.body).hexdigest())
+        with patch('deliver_work.collect_artifacts', return_value=(run, [artifact])), \
+             patch('deliver_work.download_artifact', return_value=self.body), \
+             patch('deliver_work.get_access_token', return_value='TEST'), \
+             patch('deliver_work.DriveClient', return_value=self.drive):
+            result = execute(args, Path(self.tmp.name))
+            repeated = execute(args, Path(self.tmp.name))
+        self.assertEqual(result['status'], 'CANDIDATES_DELIVERED')
+        self.assertEqual(repeated['status'], 'CANDIDATES_DELIVERED')
+        self.assertEqual(self.drive.registry, b'')
+        self.assertEqual(self.drive.updates, 0)
+        file_id = result['registry_candidates']['file_id']
+        self.assertEqual(self.drive.files[file_id]['meta']['name'], 'NEXUS_1_1_REGISTRY-APPEND-CANDIDATES.jsonl')
+        rows = [json.loads(l) for l in self.drive.files[file_id]['data'].splitlines()]
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all(r['registration_status'] == 'REVIEW_PENDING' and r['registered_at'] is None for r in rows))
+        self.assertEqual(self.drive.creates, 4)  # setUp file + payload + receipt + candidates; repeat reuses
+
+
 if __name__ == '__main__':
     unittest.main()
 
