@@ -46,7 +46,10 @@ class VerifyRecovered7Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             manifest = self.make_case(root, {"a.txt": b"alpha"})
-            (root / "A.TXT").write_bytes(b"alpha")
+            # Separate subfolder: on case-insensitive file systems (Windows/NTFS, macOS)
+            # writing A.TXT next to a.txt would overwrite it instead of creating a duplicate.
+            (root / "sub").mkdir()
+            (root / "sub" / "A.TXT").write_bytes(b"alpha")
             report = verify_recovered_7(root, manifest)
             self.assertEqual(report["results"][0]["status"], "AMBIGUOUS")
 

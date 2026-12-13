@@ -89,7 +89,9 @@ class NexusSSOTDatabase:
                 size_bytes     = COALESCE(excluded.size_bytes, artifacts.size_bytes),
                 mtime_utc      = COALESCE(excluded.mtime_utc, artifacts.mtime_utc),
                 sha256_raw     = COALESCE(excluded.sha256_raw, artifacts.sha256_raw),
-                registry_status= excluded.registry_status,
+                registry_status= CASE WHEN artifacts.registry_status = 'CONFLICT_MANUAL_ID01'
+                                      THEN artifacts.registry_status
+                                      ELSE excluded.registry_status END,
                 release_gate   = 'NO_RELEASE_GO',
                 updated_at_utc = excluded.updated_at_utc
             """,
@@ -98,6 +100,19 @@ class NexusSSOTDatabase:
         if commit:
             self.conn.commit()
         return rec["artifact_id"]
+
+    def resolve_conflict_id01(self, artifact_id: str, new_status: str, commit: bool = True) -> bool:
+        """Explicit ID01 resolution: the only path that may replace CONFLICT_MANUAL_ID01 (D-13)."""
+        if not new_status or new_status == "CONFLICT_MANUAL_ID01":
+            raise ValueError("new_status must be a non-conflict status")
+        cur = self.conn.execute(
+            "UPDATE artifacts SET registry_status = ?, updated_at_utc = ? "
+            "WHERE artifact_id = ? AND registry_status = 'CONFLICT_MANUAL_ID01'",
+            (new_status, utc_now_iso(), artifact_id),
+        )
+        if commit:
+            self.conn.commit()
+        return cur.rowcount == 1
 
     def link_knowledge(self, from_id: str, to_id: str, relation_type: str, confidence_level: str, notes: str = "") -> None:
         self.conn.execute(

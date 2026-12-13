@@ -57,6 +57,11 @@ def ingest_cloud_delta_report(db: NexusSSOTDatabase, delta_report: Dict[str, Any
             raw_sha=event.get("local_sha256_raw")
             if raw_sha is not None and (not isinstance(raw_sha,str) or not re.fullmatch(r"[0-9a-fA-F]{64}",raw_sha)):
                 raise ValueError(f"Invalid local_sha256_raw for {art_id}")
+            event_id=_event_digest(source_label,event)
+            # D-13: deduplicate BEFORE any artifact write; a byte-identical replay writes nothing.
+            if db.conn.execute("SELECT 1 FROM registry_events WHERE event_id=?",(event_id,)).fetchone():
+                duplicates+=1
+                continue
             db.upsert_artifact({
                 "artifact_id":art_id,"canonical_name":canonical_name,
                 "artifact_type":f"cloud_delta:{event.get('mime_type') or 'unknown'}",
@@ -67,7 +72,6 @@ def ingest_cloud_delta_report(db: NexusSSOTDatabase, delta_report: Dict[str, Any
             }, commit=False)
             payload=json.dumps(event,ensure_ascii=False,sort_keys=True,separators=(",",":"))
             digest=hashlib.sha256(payload.encode("utf-8")).hexdigest()
-            event_id=_event_digest(source_label,event)
             cur=db.conn.execute(
                 """INSERT OR IGNORE INTO registry_events
                 (event_id,artifact_id,event_source,event_type,payload_sha256,observed_at_utc,raw_json)
