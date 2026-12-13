@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEXUS Discovery Report",
+  "type": "object",
+  "required": [
+    "started",
+    "state",
+    "run",
+    "root",
+    "release_gate"
+  ],
+  "properties": {
+    "started": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "observed": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "state": {
+      "enum": [
+        "RUNNING",
+        "LOCAL_METADATA_ONLY",
+        "FAILED"
+      ]
+    },
+    "run": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "nodes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "release_gate": {
+      "const": "NO_RELEASE_GO"
+    },
+    "failure": {
+      "type": "string"
+    },
+    "error": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}
