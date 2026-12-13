@@ -1,7 +1,7 @@
 ---
 name: nexus-registry-append-kit
 description: "Registry-Append-Kit für file-registry.jsonl: Kandidaten-JSONL + Apply-Skript, idempotent (artifact_id, content_sha256), Dry-Run-Default, Snapshot, Präfix-Readback, Quittung. Wenn neue Artefakte registriert werden sollen und der Connector die Registry nicht überschreiben kann."
-version: "1.0.0"
+version: "1.1.0"
 status: BETA
 owner: ID06
 tools: [python3, sha256sum, Get-FileHash]
@@ -34,8 +34,16 @@ Pflichtfelder je Kandidat: `artifact_id` (`gdrive:<id>`), `content_sha256` (Rohb
 6. **Wiederholung:** zweiter Lauf muss `NEW = 0` liefern (Idempotenz).
 7. **Quittung** in WORK: `YY_MM_DD_HHMM_ID06_REGISTRY-APPEND-RECEIPT_<TAG>.md` mit Zeilen und SHA vorher/nachher, Snapshot, N, Status `FILE_VERIFIED` oder `BLOCKED` + Grund.
 
+## Sperre (ab v1.1.0, ID01 13.12.2026)
+- `--apply` hält eine Sperre vom Einlesen der Registry bis zum Readback: Ordner `reglock_<16 hex>` (atomares `mkdir`) mit `lock.json` (pid, host, agent_id, run_id, target, acquired_utc). Schlüssel = SHA-256 des kleingeschriebenen vollen Registry-Pfads, gleich wie `append_registry_serialized.ps1` (ID04), damit beide sich gegenseitig ausschließen.
+- Ort lokal, nicht auf dem Drive-Mount: `NEXUS_LOCK_DIR` oder `%LOCALAPPDATA%\NEXUS\Locks`.
+- Warten bis `--lock-timeout` (Standard 30 s, Polling 150–250 ms), dann Exit 14 `REGISTRY_LOCKED` mit Angaben zum Halter.
+- Verwaist = älter als 5 min **und** PID auf diesem Host beendet (oder `lock.json` unlesbar). Dann wird der Ordner atomar nach `stale_<UTC>_<rand>` verschoben, nie gelöscht. Eine fremde, lebende Sperre wird nie angefasst.
+- Freigabe im `finally`, nur wenn das eigene Token noch drinsteht. Dry-Run braucht keine Sperre.
+- Jeder ID06-Schreiber auf JUL nutzt für `file-registry.jsonl` nur noch dieses Skript.
+
 ## Exitcodes
-0 ok · 2 Argumentfehler · 12 Registry-Zeile kein JSON (nichts geschrieben) · 13 Präfix-Readback falsch (Snapshot zurückgespielt).
+0 ok · 2 Argumentfehler · 12 Registry-Zeile kein JSON (nichts geschrieben) · 13 Präfix-Readback falsch (Snapshot zurückgespielt) · 14 Registry gesperrt (nichts geschrieben).
 
 ## Hard Gates
 - Kein `--apply` ohne ID01-GO; Dry-Run ist Default.
@@ -44,4 +52,5 @@ Pflichtfelder je Kandidat: `artifact_id` (`gdrive:<id>`), `content_sha256` (Rohb
 - Keine Konto-, Workspace- oder Secret-Angaben in Kandidaten oder Quittung.
 
 ## Historie
+- 2026-12-13 ID06: v1.1.0 – Sperre gegen parallele ID06-Läufe (Anforderungen ID04/ID01: atomar, lokal, Timeout 30 s, Stale = 5 min + PID tot → Quarantäne, Exit 14). Tests: Fremdsperre → 14, Freigabe nach Fehler, Stale-Quarantäne, lebende alte Sperre bleibt, Paralleltest mit 2 Prozessen, 4 gleichzeitige Appends.
 - 2026-12-13 ID06: v1.0.0 BETA – aus Kit 0282 verallgemeinert: `--kit`-Tag statt fest „0282“, Dry-Run-Default, Pflichtfeldprüfung, Dubletten im Kandidatensatz, JSON-Prüfung der Registry, Präfix-Readback mit Rücksicherung. Tests `tests/test_registry_append_kit.py`.
