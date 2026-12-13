@@ -1,0 +1,10 @@
+private/
+*.sqlite*
+*.db
+*.jsonl
+*.zip
+*.env
+*token*.json
+credentials*.json
+__pycache__/
+.venv/
