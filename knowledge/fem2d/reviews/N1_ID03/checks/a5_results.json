@@ -1,0 +1,426 @@
+[
+ [
+  "a propped cantilever",
+  "R_B",
+  1215.0000000000002,
+  1214.9999999999989,
+  1.1228329651517642e-15,
+  "PASS"
+ ],
+ [
+  "a propped cantilever",
+  "M(0) fixed end",
+  -10710000.0,
+  -10710000.000000007,
+  6.956657886950348e-16,
+  "PASS"
+ ],
+ [
+  "a propped cantilever",
+  "M(a) under load",
+  5103000.0,
+  5102999.999999995,
+  9.12524568504291e-16,
+  "PASS"
+ ],
+ [
+  "a propped cantilever",
+  "v(a) under load (field, T13)",
+  -0.5021302058401148,
+  -0.5021302058401154,
+  1.1055130837704133e-15,
+  "PASS"
+ ],
+ [
+  "a propped cantilever",
+  "R_B closed form (self-check of reference)",
+  1214.9999999999989,
+  1215.0,
+  9.356941376264695e-16,
+  "PASS"
+ ],
+ [
+  "b 2-span partial trapezoid",
+  "R_A",
+  14481.481481481482,
+  14481.481481481482,
+  0.0,
+  "PASS"
+ ],
+ [
+  "b 2-span partial trapezoid",
+  "R_B",
+  28814.814814814818,
+  28814.814814814807,
+  3.7876128968435583e-16,
+  "PASS"
+ ],
+ [
+  "b 2-span partial trapezoid",
+  "R_C",
+  -3296.296296296296,
+  -3296.2962962962883,
+  2.345270045583006e-15,
+  "PASS"
+ ],
+ [
+  "b 2-span partial trapezoid",
+  "sum R = W",
+  40000.0,
+  40000.0,
+  0.0,
+  "PASS"
+ ],
+ [
+  "b 2-span partial trapezoid",
+  "M_B (field end of el 0)",
+  -19777777.777777746,
+  -19777777.77777776,
+  7.534294985653316e-16,
+  "PASS"
+ ],
+ [
+  "b 2-span partial trapezoid",
+  "M(x=3000) field",
+  30111111.111111123,
+  30111111.111111112,
+  3.7115438397960026e-16,
+  "PASS"
+ ],
+ [
+  "b 2-span partial trapezoid",
+  "M(x=800) field in load region",
+  11585185.185185192,
+  11585185.185185185,
+  6.431127753099213e-16,
+  "PASS"
+ ],
+ [
+  "c portal ref self-check (slope-defl. vs own, A=1e14)",
+  "sway",
+  5.318866017765012,
+  5.318866017765012,
+  0.0,
+  "PASS"
+ ],
+ [
+  "c portal ref self-check (slope-defl. vs own, A=1e14)",
+  "|M| base",
+  25000000.0,
+  25000000.0,
+  0.0,
+  "PASS"
+ ],
+ [
+  "c portal ref self-check (slope-defl. vs own, A=1e14)",
+  "phi joint",
+  -0.0011397570038067884,
+  -0.0011397570038067884,
+  0.0,
+  "PASS"
+ ],
+ [
+  "c portal A=1e8 (stiff) vs own solver",
+  "sway",
+  5.318868190835884,
+  5.318868190195584,
+  1.2038280219840364e-10,
+  "PASS"
+ ],
+ [
+  "c portal A=1e8 (stiff) vs own solver",
+  "M_base node0",
+  25000008.110055313,
+  25000008.107045744,
+  1.2038271695686903e-10,
+  "PASS"
+ ],
+ [
+  "c portal (A real vs own solver)",
+  "sway u_x node1",
+  5.3590814478888715,
+  5.359081447888873,
+  3.314666620900152e-16,
+  "PASS"
+ ],
+ [
+  "c portal (A real vs own solver)",
+  "sway u_x node2",
+  5.288600858014261,
+  5.288600858014266,
+  8.397102027034174e-16,
+  "PASS"
+ ],
+ [
+  "c portal (A real vs own solver)",
+  "v node1",
+  0.013267027163856958,
+  0.013267027163854719,
+  1.688040568415755e-13,
+  "PASS"
+ ],
+ [
+  "c portal (A real vs own solver)",
+  "M_base node0 (reaction)",
+  25150048.79514963,
+  25150048.79514964,
+  2.962451746161512e-16,
+  "PASS"
+ ],
+ [
+  "c portal (A real vs own solver)",
+  "M_base node3 (reaction)",
+  24871776.625400797,
+  24871776.62540081,
+  5.991192916484116e-16,
+  "PASS"
+ ],
+ [
+  "c portal (A real vs own solver)",
+  "Rx node0",
+  -10046.378694958341,
+  -10046.378694958346,
+  5.431776340838199e-16,
+  "PASS"
+ ],
+ [
+  "c portal (A real vs own solver)",
+  "Ry node3",
+  3747.2718224313967,
+  3747.2718224314026,
+  1.5776052129808506e-15,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=projection",
+  "R_A vertical",
+  1039.2304845413266,
+  1039.2304845413264,
+  2.187904212063077e-16,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=projection",
+  "R_B vertical",
+  1039.2304845413264,
+  1039.2304845413264,
+  0.0,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=projection",
+  "R_A horizontal (=0 -> use |R|/W)",
+  1.0,
+  1.0,
+  0.0,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=projection",
+  "M_max (midspan)",
+  1350000.0,
+  1350000.0000000002,
+  1.724671434473108e-16,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=projection",
+  "N at A (compression)",
+  -519.6152422706633,
+  -519.6152422706631,
+  4.375808424126155e-16,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=projection",
+  "N at B (tension)",
+  519.615242270663,
+  519.6152422706631,
+  2.1879042120630775e-16,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=projection",
+  "V at A",
+  900.0000000000002,
+  900.0000000000001,
+  1.2631870857957334e-16,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=projection",
+  "v_local midspan",
+  -0.2885009915885933,
+  -0.2885009915885933,
+  0.0,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=projection",
+  "u_local(x=L/4) (field, T13)",
+  -0.0005174076363555463,
+  -0.000517407636355546,
+  6.286351976493494e-16,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=length",
+  "R_A vertical",
+  1200.0,
+  1200.0,
+  0.0,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=length",
+  "R_B vertical",
+  1200.0,
+  1200.0,
+  0.0,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=length",
+  "R_A horizontal (=0 -> use |R|/W)",
+  1.0,
+  1.0,
+  0.0,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=length",
+  "M_max (midspan)",
+  1558845.7268119901,
+  1558845.72681199,
+  1.4936092754350603e-16,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=length",
+  "N at A (compression)",
+  -599.9999999999999,
+  -599.9999999999999,
+  0.0,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=length",
+  "N at B (tension)",
+  600.0,
+  599.9999999999999,
+  1.8947806286936009e-16,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=length",
+  "V at A",
+  1039.2304845413264,
+  1039.2304845413264,
+  0.0,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=length",
+  "v_local midspan",
+  -0.3331322503102966,
+  -0.3331322503102967,
+  3.3326795096873304e-16,
+  "PASS"
+ ],
+ [
+  "d inclined beam basis=length",
+  "u_local(x=L/4) (field, T13)",
+  -0.000597450876261285,
+  -0.0005974508762612851,
+  1.8147135029246268e-16,
+  "PASS"
+ ],
+ [
+  "e1 triangle truss",
+  "N bar AB",
+  7111.11111111111,
+  7111.111111111111,
+  1.2789769243681802e-16,
+  "PASS"
+ ],
+ [
+  "e1 triangle truss",
+  "N bar AC",
+  -5608.635317388433,
+  -5608.635317388429,
+  6.486388579790349e-16,
+  "PASS"
+ ],
+ [
+  "e1 triangle truss",
+  "N bar BC",
+  -8888.888888888889,
+  -8888.888888888889,
+  0.0,
+  "PASS"
+ ],
+ [
+  "e1 triangle truss",
+  "R_Ay",
+  4666.66666666667,
+  4666.666666666667,
+  5.846751654254538e-16,
+  "PASS"
+ ],
+ [
+  "e1 triangle truss",
+  "R_By",
+  5333.333333333333,
+  5333.333333333333,
+  0.0,
+  "PASS"
+ ],
+ [
+  "e1 triangle truss",
+  "R_Ax",
+  -3999.9999999999977,
+  -4000.0,
+  5.684341886080802e-16,
+  "PASS"
+ ],
+ [
+  "e2 3-bar fan (indeterminate)",
+  "N bar 1",
+  7266.666666666669,
+  7266.666666666667,
+  2.5031964268979674e-16,
+  "PASS"
+ ],
+ [
+  "e2 3-bar fan (indeterminate)",
+  "N bar 2",
+  6666.666666666669,
+  6666.666666666667,
+  2.7284841053187845e-16,
+  "PASS"
+ ],
+ [
+  "e2 3-bar fan (indeterminate)",
+  "N bar 3",
+  -800.0,
+  -800.0000000000005,
+  5.684341886080799e-16,
+  "PASS"
+ ],
+ [
+  "e2 3-bar fan (indeterminate)",
+  "u_x joint",
+  0.022127810231899456,
+  0.022127810231899452,
+  1.5679124665268773e-16,
+  "PASS"
+ ],
+ [
+  "e2 3-bar fan (indeterminate)",
+  "u_y joint",
+  -0.023602997580692755,
+  -0.023602997580692748,
+  2.939835874737895e-16,
+  "PASS"
+ ]
+]

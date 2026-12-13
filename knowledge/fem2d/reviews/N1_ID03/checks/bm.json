@@ -1,0 +1,328 @@
+{
+ "tol": 1e-09,
+ "rows": [
+  {
+   "id": "B1 v_tip",
+   "value": -41.03125213704436,
+   "target": -41.03125213704438,
+   "rel_err": 5.195133212509972e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B1 phi_tip",
+   "value": -0.010257813034261092,
+   "target": -0.010257813034261095,
+   "rel_err": 3.382248185227847e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B2 v_mid (2 El.)",
+   "value": -9.616699719619774,
+   "target": -9.616699719619778,
+   "rel_err": 3.6943169511182025e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B2 M_mid",
+   "value": 45000000.000000015,
+   "target": 45000000.0,
+   "rel_err": 3.3113691541883683e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B2 v_mid 1 El. Feld (T13)",
+   "value": -9.616699719619776,
+   "target": -9.616699719619778,
+   "rel_err": 1.8471584755591013e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B3 M_end",
+   "value": -29999999.999999993,
+   "target": -30000000.0,
+   "rel_err": 2.483526865641276e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B3 v_mid",
+   "value": -1.9233399439239551,
+   "target": -1.9233399439239554,
+   "rel_err": 1.1544740472244383e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B4 R_B",
+   "value": 22500.0,
+   "target": 22500.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B4 M_A",
+   "value": -44999999.99999999,
+   "target": -45000000.0,
+   "rel_err": 1.6556845770941841e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B5 M_B",
+   "value": -44999999.99999997,
+   "target": -45000000.0,
+   "rel_err": 6.622738308376737e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B5 R_B",
+   "value": 75000.0,
+   "target": 75000.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B6 |M|",
+   "value": 29246000.0,
+   "target": 29246000.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B6 |V|",
+   "value": 9748.666666666668,
+   "target": 9748.666666666666,
+   "rel_err": 1.8658853212875504e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B7 u",
+   "value": 0.053106744556558685,
+   "target": 0.053106744556558685,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B8a v_local",
+   "value": -41.031252137044184,
+   "target": -41.03125213704438,
+   "rel_err": 4.8487909983426406e-15,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B8b v_local",
+   "value": -35.534106699764806,
+   "target": -35.534106699764976,
+   "rel_err": 4.799058493949756e-15,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B8b u_local",
+   "value": -0.026553372278280918,
+   "target": -0.02655337227827934,
+   "rel_err": 5.945001435581078e-14,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B9 M_mid",
+   "value": 38971143.17029977,
+   "target": 38971143.17029974,
+   "rel_err": 7.647279490227511e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B9 R_vA",
+   "value": 29999.999999999993,
+   "target": 30000.0,
+   "rel_err": 2.4253192047278088e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B9 R_hA/R_vA (=0)",
+   "value": 1.0,
+   "target": 1.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B10 M_P",
+   "value": 13333333.333333336,
+   "target": 13333333.333333334,
+   "rel_err": 1.3969838619232177e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B10 v_P (1 El., T13)",
+   "value": -2.0262346734342906,
+   "target": -2.0262346734342906,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B11 v_tip",
+   "value": -20.515626068522185,
+   "target": -20.51562606852219,
+   "rel_err": 3.463422141673315e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B13 M_A",
+   "value": -59999999.999999955,
+   "target": -60000000.0,
+   "rel_err": 7.450580596923828e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B13 R_C",
+   "value": 20000.0,
+   "target": 20000.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B13 M_hinge/M_A (=0)",
+   "value": 1.0,
+   "target": 1.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B14 R_A",
+   "value": 9999.999999999998,
+   "target": 10000.0,
+   "rel_err": 1.8189894035458566e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B14 R_B",
+   "value": 20000.0,
+   "target": 20000.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B14 M_max",
+   "value": 23094010.76758503,
+   "target": 23094010.76758503,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B15 H_A",
+   "value": 17320.50807568877,
+   "target": 17320.508075688773,
+   "rel_err": 2.1003880435805542e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B15 N",
+   "value": -17320.50807568877,
+   "target": -17320.508075688773,
+   "rel_err": 2.1003880435805542e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B16 N",
+   "value": -135576.0,
+   "target": -135576.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B16 M",
+   "value": 7019040.0,
+   "target": 7019040.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B17 N",
+   "value": -7071.067811865476,
+   "target": -7071.067811865476,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B17 v_apex",
+   "value": -0.03755213920268441,
+   "target": -0.03755213920268443,
+   "rel_err": 5.543407686940401e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B18 superposition",
+   "value": -12.181152978185047,
+   "target": -12.181152978185047,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B19 R_A",
+   "value": 14166.666666666664,
+   "target": 14166.666666666668,
+   "rel_err": 2.5679850403000324e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B20 R_A",
+   "value": 1666.6666666666672,
+   "target": 1666.6666666666667,
+   "rel_err": 2.7284841053187845e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B20 M(a-)",
+   "value": 3333333.3333316674,
+   "target": 3333333.3333333335,
+   "rel_err": 4.998408257961273e-13,
+   "verdict": "PASS"
+  },
+  {
+   "id": "B20 M(a+)",
+   "value": -6666666.666664999,
+   "target": -6666666.666666667,
+   "rel_err": 2.501998096704483e-13,
+   "verdict": "PASS"
+  },
+  {
+   "id": "C1 rank deficit",
+   "value": 3.0,
+   "target": 3.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "C1 |k d_rigid|/|k| (=0)",
+   "value": 1.0,
+   "target": 1.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "C2 MechanismError raised",
+   "value": 1.0,
+   "target": 1.0,
+   "rel_err": 0.0,
+   "verdict": "PASS"
+  },
+  {
+   "id": "C3 phi_tip",
+   "value": 0.0034192710114203644,
+   "target": 0.0034192710114203653,
+   "rel_err": 2.536686138920885e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "C3 v_tip",
+   "value": 10.257813034261092,
+   "target": 10.257813034261096,
+   "rel_err": 3.463422141673315e-16,
+   "verdict": "PASS"
+  },
+  {
+   "id": "C3 M const (mid)",
+   "value": 9999999.999999994,
+   "target": 10000000.0,
+   "rel_err": 5.587935447692871e-16,
+   "verdict": "PASS"
+  }
+ ],
+ "fails": 0
+}
