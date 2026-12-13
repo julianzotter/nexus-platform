@@ -2,7 +2,7 @@
 runs/** -text
 
 # Design gallery: designs.manifest.js stores SHA-256 of these files; keep bytes identical on Windows.
-USECASES/P205_EISTEICHE/FT_TRAEGER_MATRIX/26_11_23_FT_Traeger_Matrix_VersD-RevE_Dashboard_v1.1.html -text
+usecases/P205_EISTEICHE/FT_TRAEGER_MATRIX/26_11_23_FT_Traeger_Matrix_VersD-RevE_Dashboard_v1.1.html -text
 apps/control-panel/site/index.html -text
 apps/control-panel/site/work-sync-inspector.html -text
 apps/control-panel/wrappers/browser_companion_preview.html -text
