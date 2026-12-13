@@ -1,0 +1,188 @@
+{
+  "README.md": {
+    "bytes": 1559,
+    "sha256": "1b080a4551657da53e758930ec0e0ee91d20b4d4d11929e05e72ce92fdcf234e"
+  },
+  "SKILL.md": {
+    "bytes": 8669,
+    "sha256": "10ee072bcc377c47d325099d468b6296bc952df17a46345f3846d70c04cb1893"
+  },
+  "nexus_source/__init__.py": {
+    "bytes": 445,
+    "sha256": "d6ad34a032bf967eaab51ab6293fbdc1a0dfb31fa6469fc9876b45f7ac886e94"
+  },
+  "nexus_source/delta_ingest.py": {
+    "bytes": 5740,
+    "sha256": "27af2b5256aa1f334466817463c99b7b1f81c47b2da7c5abee808589e976fbed"
+  },
+  "nexus_source/discovery_sidecar.py": {
+    "bytes": 15059,
+    "sha256": "d5aa651b9cf0472c489c2a8e4c0abaf986498cec2df7810a30d1bb0b8d43970d"
+  },
+  "nexus_source/reconciler.py": {
+    "bytes": 5248,
+    "sha256": "191baf91dec879221a7480f5258caae09e35941909554209e26de25c52bcf107"
+  },
+  "nexus_source/schema.sql": {
+    "bytes": 4577,
+    "sha256": "6030f6be282ce8c2c53841a9fb29c55d607d55daebb9a9d15ff22a2cfa46676f"
+  },
+  "nexus_source/ssot_db.py": {
+    "bytes": 5898,
+    "sha256": "c51d806a47b4e5864eb863f15d4bfb8211b6304cd34b4f807d6ff85c14c93748"
+  },
+  "nexus_source/sync_readback.py": {
+    "bytes": 2211,
+    "sha256": "bff0dbc957e81a6a0d7d396e9d4aac2331a3ef54dd0eac756fe62ecbb7076014"
+  },
+  "references/26_12_13_ID03_NEXUS_DELTA_INGEST_INTEGRATION_REPORT.md": {
+    "bytes": 3077,
+    "sha256": "4d1a6e51f9c0f2b4bcef4b735c25288b12b7148ee17c4fc51cf8cd7713e1f436"
+  },
+  "references/ARCHIVE_SCAN_REPORT.json": {
+    "bytes": 1590,
+    "sha256": "3b82ca829ced2453672dccf880a71a4471eb2079421084b354bd546303d4530f"
+  },
+  "references/ARCHIVE_SCAN_REPORT.md": {
+    "bytes": 1048,
+    "sha256": "15a1e92a9f5ccae85bd2044053fe550b6f69bae147882e7841a297cf72084f8f"
+  },
+  "references/CODE_CANDIDATE_STATIC_AUDIT.csv": {
+    "bytes": 707,
+    "sha256": "b90a1d5d63915776009cbf980188e59066f50da7dac83f537aee883bbadcca01"
+  },
+  "references/CODE_CANDIDATE_STATIC_AUDIT.json": {
+    "bytes": 1134,
+    "sha256": "916ccd75e2e73a281cb0dc30550cc8e1d7c1d41194c86274ca4d30c993f4204a"
+  },
+  "references/DRIVE_INVENTORY_AND_MANIFEST_REVIEW.md": {
+    "bytes": 3377,
+    "sha256": "f38d7d8f5938f7999734f46673e00742ba97e41eae4584d81f0eaf321ea17fb8"
+  },
+  "references/SOURCE_NOTES.md": {
+    "bytes": 1390,
+    "sha256": "c6f4538c283451c25fa2ad227d8462cae57085191b3d15e1d7394370cb36d0a7"
+  },
+  "references/USER_SUBMITTED_DELTA_INGEST_SPEC_20261213.txt": {
+    "bytes": 25102,
+    "sha256": "f48e381fa225aba584a5df9652fcf5e80a2f40bbf5acea06e15bbd1e57d0c042"
+  },
+  "references/VERIFICATION_AND_RECONCILIATION.md": {
+    "bytes": 2188,
+    "sha256": "881eabd676ee1b7885356f1a8ea33e242be5bf1d3e7bed7528ce97f9416ffde9"
+  },
+  "references/WORK_SUMMARY.json": {
+    "bytes": 563,
+    "sha256": "c0219eedcf54c08a0b4fb4974367aeaaa03c41df5c2dc81981f680f9f0950f7d"
+  },
+  "references/nexus_ssot_v02_bundle_nexus_source_discovery_sidecar.uploaded.py": {
+    "bytes": 14258,
+    "sha256": "4a5ad3087baa4f066fe5f0f691c3edd87a8430d9edaad5b5d6ecbda0da7454ba"
+  },
+  "references/reconciliation-status-contract.md": {
+    "bytes": 2183,
+    "sha256": "2ca9107051a91d94f8d23ebb40437ee64ad9f8ee75b722a1905d9c72582cde5e"
+  },
+  "schemas/discovery-report.schema.json": {
+    "bytes": 1138,
+    "sha256": "aec85aca21d1044a8374ae905252ff746949f2f0102ca4c57edeed514a16b302"
+  },
+  "scripts/__init__.py": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "scripts/discovery.py": {
+    "bytes": 10703,
+    "sha256": "b0d45493087d0d489137f6ebc80aed5a41836e0df7fe940f00f3bb2169706b54"
+  },
+  "scripts/drive_changes_reconciler.py": {
+    "bytes": 7485,
+    "sha256": "7a51d61315bd567c53942cf9d636f9cb6fdc042b347fd21fd492afced113e1f7"
+  },
+  "scripts/install_skill_local.ps1": {
+    "bytes": 1092,
+    "sha256": "a5c3450e24a820847eb68816bb84b0f086d4ea6aaa5abac2d30e88fef48826db"
+  },
+  "scripts/nexus_cli.py": {
+    "bytes": 9490,
+    "sha256": "81ee520286a297a7596245618de5aa8755ef2ae5b6ba7f07b0ab6b945c3a8439"
+  },
+  "scripts/preflight_skill.py": {
+    "bytes": 679,
+    "sha256": "ae41e7a7fa18771e8b1270c10ac2723f937985e0c4fac6dad7d2bab0a742f343"
+  },
+  "scripts/reconcile_cloud.py": {
+    "bytes": 1512,
+    "sha256": "95f9962c22e2772a5824f9c0c00685346e2aca5848745489ff1834083083416a"
+  },
+  "scripts/register_nexus_scheduler_15m.ps1": {
+    "bytes": 4684,
+    "sha256": "99dd579bdf5a4b12f147e17c268a1abee4afb5788ddd5f39084964dce7c1f8e8"
+  },
+  "scripts/run_nexus_maintenance_15m.ps1": {
+    "bytes": 4220,
+    "sha256": "48594ed3dbc7f21109447e4a8fbc8d38e6d30667958e98a812db0a7a49195e1b"
+  },
+  "scripts/verify_recovered_7_originals.py": {
+    "bytes": 6210,
+    "sha256": "fd9e27bbf5e1a6cf97853fb55e21df6bf50ede80a86a8a1398da3458e68589f3"
+  },
+  "taxonomy/DOMAIN_TAXONOMY.md": {
+    "bytes": 8199,
+    "sha256": "962d56a10ef7e373aab248d4a7244afeda54fd105c45dd83184a5bcea3a45981"
+  },
+  "taxonomy/domain_taxonomy.csv": {
+    "bytes": 6794,
+    "sha256": "fdcd95a0aeccd641476477fdc87e30024aa9db851f3b9af7bf7de121be8b5920"
+  },
+  "taxonomy/domain_taxonomy.json": {
+    "bytes": 10970,
+    "sha256": "f9c7d90bf241987ca368b798334a44898e137186ac2f10a77962921a6761e3b3"
+  },
+  "taxonomy/source_inventory.csv": {
+    "bytes": 12882,
+    "sha256": "9a3db04b3460513ce4952be37c0d93a50173ba9a09f0e487da9646683567fa8a"
+  },
+  "taxonomy/source_inventory.json": {
+    "bytes": 23052,
+    "sha256": "fa667a053735b6ac38e548d9e8f310c49ab96c92285151a320749b9fde501e30"
+  },
+  "tests/__init__.py": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "tests/test_delta_ingest.py": {
+    "bytes": 2073,
+    "sha256": "715e65a0c78e450637b6d18d6d4f14f11b355fb2bacd2a8b0cd43d862b959e00"
+  },
+  "tests/test_discovery.py": {
+    "bytes": 4634,
+    "sha256": "b03653a50e5791cb91fffc91cf23e79aae5975f3a288b78f14c28bbbc27eadf3"
+  },
+  "tests/test_drive_changes_reconciler.py": {
+    "bytes": 2138,
+    "sha256": "958aeab78c30dcec2fcc041be8970e50ea39aa7e1287ec9e433472b672d718f0"
+  },
+  "tests/test_maintenance_delta_ingest.py": {
+    "bytes": 951,
+    "sha256": "1dfe2166a7033b90f68d827b64f06409ab6876d8916fc57c23f090c0b8aa39f8"
+  },
+  "tests/test_nexus_ssot.py": {
+    "bytes": 4634,
+    "sha256": "b03653a50e5791cb91fffc91cf23e79aae5975f3a288b78f14c28bbbc27eadf3"
+  },
+  "tests/test_verify_recovered_7.py": {
+    "bytes": 2840,
+    "sha256": "b28acbf9d7b4a7f18c45698f8a11241d1cedaac23768613766194c45148c7529"
+  },
+  "validation": {
+    "preflight": "PASS",
+    "unit_tests": "15/15 PASS",
+    "recovered_7_bundle_selftest": "7/7 EXACT_MATCH",
+    "package_zip_test": "PASS",
+    "jul_installation": false,
+    "drive_work_readback": false,
+    "registry_append": false,
+    "release_gate": "NO_RELEASE_GO"
+  }
+}
