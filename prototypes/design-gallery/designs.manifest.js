@@ -3,22 +3,6 @@ window.NEXUS_DESIGNS = {
  "commit": "7ca0755a52e013eeffe7610aba92cf06dd115b7d",
  "designs": [
   {
-   "id": "HTML-2FFBC04F",
-   "title": "FT-Träger-Matrix 26.02 Vers-D — Dashboard",
-   "kind": "html",
-   "path": "USECASES/P205_EISTEICHE/FT_TRAEGER_MATRIX/26_11_23_FT_Traeger_Matrix_VersD-RevE_Dashboard_v1.1.html",
-   "preview": "../../USECASES/P205_EISTEICHE/FT_TRAEGER_MATRIX/26_11_23_FT_Traeger_Matrix_VersD-RevE_Dashboard_v1.1.html",
-   "sha256": "1de517ecc5d001f53d4a46111a02054d5419a2c72e60d39ba92ae53c0c624276",
-   "bytes": 1350473,
-   "status": "prototype_unreviewed",
-   "summary": "",
-   "tags": [
-    "USECASES",
-    "P205_EISTEICHE",
-    "FT_TRAEGER_MATRIX"
-   ]
-  },
-  {
    "id": "HTML-EED3E925",
    "title": "NEXUS · AEC Control Panel",
    "kind": "html",
@@ -399,6 +383,22 @@ window.NEXUS_DESIGNS = {
    "tags": [
     "reports",
     "2026-10-13_parsing-pipeline"
+   ]
+  },
+  {
+   "id": "HTML-8AFAEA8A",
+   "title": "FT-Träger-Matrix 26.02 Vers-D — Dashboard",
+   "kind": "html",
+   "path": "usecases/P205_EISTEICHE/FT_TRAEGER_MATRIX/26_11_23_FT_Traeger_Matrix_VersD-RevE_Dashboard_v1.1.html",
+   "preview": "../../usecases/P205_EISTEICHE/FT_TRAEGER_MATRIX/26_11_23_FT_Traeger_Matrix_VersD-RevE_Dashboard_v1.1.html",
+   "sha256": "1de517ecc5d001f53d4a46111a02054d5419a2c72e60d39ba92ae53c0c624276",
+   "bytes": 1350473,
+   "status": "prototype_unreviewed",
+   "summary": "",
+   "tags": [
+    "usecases",
+    "P205_EISTEICHE",
+    "FT_TRAEGER_MATRIX"
    ]
   },
   {
