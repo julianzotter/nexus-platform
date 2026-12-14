@@ -1,0 +1,109 @@
+{
+  "schema_version": "nexus.ct.notes-queue/1.0",
+  "focus_inclusion": false,
+  "source_evidence": {
+    "pdf_name": "ct.26.26 Reverse-Engineering_Quanten-Computing_AI-Office-Skills.pdf",
+    "pdf_sha256": "7357867ace34b1c952395fcc75a583f161707b44f37ff82cc7e51a8a250fd589",
+    "pdf_page": 1,
+    "catalog_name": "26_12_14_ID03_CT_2026_INDEX.csv",
+    "catalog_sha256": "67da3567eeef8624c18876da97f1eabd0929a518393a06a9c2037ed6117c10a8"
+  },
+  "note": "Vier Metadaten-Leads, keine geparsten Artikeltexte und keine P0-Fokusrecords.",
+  "records": [
+    {
+      "record_id": "CT26-NOTE-PICO",
+      "catalog_record_id": "local:ct:2026:26:archive:48",
+      "article_id": "2630817432212581850",
+      "title": "Funkbrücklein",
+      "subtitle": "Raspberry Pi Pico (2) W als USB-WLAN-Adapter für Spezialfälle",
+      "authors": [
+        "Christof Windeck"
+      ],
+      "year": 2026,
+      "issue": 26,
+      "catalog_pages": "154-156",
+      "article_url": "https://www.heise.de/select/ct/2026/26/2630817432212581850",
+      "softlink": "https://ct.de/yr1m",
+      "status": "METADATA_ONLY_NOT_BODY_REVIEWED",
+      "priority": "P2",
+      "priority_basis": "EDITORIAL",
+      "priority_reason": "Embedded-/IoT-Ergänzung; kein unmittelbarer Kernbeleg für die NEXUS-Knowledge-Pipeline.",
+      "scope_limitations": [
+        "Nur handschriftlicher Verweis und Katalogmetadaten, kein Artikeltext geliefert."
+      ],
+      "url_status": "NOT_LIVE_CHECKED"
+    },
+    {
+      "record_id": "CT26-NOTE-QUANTUM",
+      "catalog_record_id": "local:ct:2026:26:archive:38",
+      "article_id": "2631515172026271557",
+      "title": "Nullen, Einsen, Grenzen",
+      "subtitle": "KI beweist, dass Quantencomputer nicht allmächtig sind",
+      "authors": [
+        "Sabrina Patsch"
+      ],
+      "year": 2026,
+      "issue": 26,
+      "catalog_pages": "112-113",
+      "article_url": "https://www.heise.de/select/ct/2026/26/2631515172026271557",
+      "softlink": "https://ct.de/yq7r",
+      "status": "METADATA_ONLY_NOT_BODY_REVIEWED",
+      "priority": "P2",
+      "priority_basis": "EDITORIAL",
+      "priority_reason": "Forschungs-/Methodenbeobachtung; Beweis, Voraussetzungen und Relevanz für NEXUS sind aus dem Notizblatt nicht prüfbar.",
+      "scope_limitations": [
+        "Titel und Untertitel sind Katalogdaten, kein von uns bestätigter mathematischer Beweis.",
+        "Kein Artikeltext und keine Primärpublikation vorliegend."
+      ],
+      "url_status": "NOT_LIVE_CHECKED"
+    },
+    {
+      "record_id": "CT26-NOTE-WORLD-MODELS",
+      "catalog_record_id": "local:ct:2026:26:archive:39",
+      "article_id": "2629212394107553529",
+      "title": "Mehr als Worte",
+      "subtitle": "Weltmodelle: Wie Roboter die Welt verstehen lernen",
+      "authors": [
+        "Thomas Brandstetter"
+      ],
+      "year": 2026,
+      "issue": 26,
+      "catalog_pages": "114-119",
+      "article_url": "https://www.heise.de/select/ct/2026/26/2629212394107553529",
+      "softlink": null,
+      "status": "METADATA_ONLY_NOT_BODY_REVIEWED",
+      "priority": "P2",
+      "priority_basis": "EDITORIAL",
+      "priority_reason": "Langfristige Beobachtung multimodaler räumlicher Modelle; kein Nachweis eines NEXUS-CAD-/BIM-Anwendungsfalls.",
+      "scope_limitations": [
+        "Kein Artikeltext im PDF.",
+        "Kein Kurzlink in diesem Katalogdatensatz; nicht synthetisieren."
+      ],
+      "url_status": "NOT_LIVE_CHECKED"
+    },
+    {
+      "record_id": "CT26-NOTE-SOFTWARE-ENGINEERING",
+      "catalog_record_id": "local:ct:2026:26:archive:40",
+      "article_id": "2620509324255836720",
+      "title": "Spannungsfeld",
+      "subtitle": "KI in der Softwareentwicklung: Drei IT-Manager über Kosten, Risiken, Produktivitätsgewinne",
+      "authors": [
+        "Andreas Weck"
+      ],
+      "year": 2026,
+      "issue": 26,
+      "catalog_pages": "120-123",
+      "article_url": "https://www.heise.de/select/ct/2026/26/2620509324255836720",
+      "softlink": "https://ct.de/yur6",
+      "status": "METADATA_ONLY_NOT_BODY_REVIEWED",
+      "priority": "P1",
+      "priority_basis": "EDITORIAL",
+      "priority_reason": "Thematisch passend zur NEXUS-Software-Governance; vor P0-Einstufung Inhalt und Belege lesen.",
+      "scope_limitations": [
+        "Handschriftlicher Kurzcode r/t-mehrdeutig; yur6 stammt aus dem vorhandenen Katalog.",
+        "Kosten-, Risiko- und Produktivitätsaussagen nicht ausgelesen oder verifiziert."
+      ],
+      "url_status": "NOT_LIVE_CHECKED"
+    }
+  ]
+}
