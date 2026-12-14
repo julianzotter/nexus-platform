@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta name="description" content="NEXUS Knowledge Orbit: quellengebundener c’t-Suchindex für KI, MCP, RAG, Software und AEC. Eigenständiges Offline-HTML mit 3D-Navigation und Quellenverweisen.">
+  <title>NEXUS Knowledge Orbit · c’t × AI × AEC</title>
+  <style>/*__STYLES__*/</style>
+</head>
+<body>
+<a class="skip-link" href="#workspace">Zum Suchindex</a>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">N<span>×</span></div><div><div class="brand-name">NEXUS <span>KNOWLEDGE</span></div><div class="eyebrow">AI / AEC / COMPUTERTECHNIK</div></div></div>
+  <nav class="primary-nav" aria-label="Hauptansicht">
+    <button class="nav-item active" data-view="explore" aria-current="page">Orbit & Index</button>
+    <button class="nav-item" data-view="stack">Technologie-Stack</button>
+    <button class="nav-item" data-view="sources">Quellen & Artefakte</button>
+    <button class="nav-item" data-view="issues">Heftarchiv</button>
+  </nav>
+  <div class="top-actions"><button id="helpBtn" class="quiet" title="Anleitung und Datenstand" aria-label="Anleitung und Datenstand">Info</button><button id="themeBtn" class="icon-btn" aria-label="Farbschema umschalten" title="Farbschema umschalten">◐</button></div>
+</header>
+<div class="statusline"><span class="snapshot-label">LOKALER WISSENS-SNAPSHOT</span><span id="snapshotDate">14.12.2026</span><span class="status-divider"></span><span>Suche offline · Quellen online</span><span class="status-end" id="storageStatus">Leseliste nur auf diesem Gerät</span></div>
+<button id="mobileFilters" class="mobile-filter-toggle" aria-expanded="false" aria-controls="filters">Suche & Filter einblenden</button>
+<div class="app-shell">
+  <aside class="filters" id="filters" aria-label="Suche und Filter">
+    <div class="section-caption">WISSEN FINDEN <kbd>/</kbd></div>
+    <label class="search-box"><span class="search-glyph" aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="MCP, Claude, RAG …" autocomplete="off" aria-label="Artikel, IDs, Quellen oder Softlinks durchsuchen"></label>
+    <p class="micro search-hint">Mehrere Wörter = UND · <code>"…"</code> = Phrase · <code>-wort</code> = Ausschluss</p>
+    <label class="field-label" for="scopeSelect">Suchbereich</label>
+    <select id="scopeSelect"><option value="focus">NEXUS-Fokus</option><option value="curated">Kuratierte Leseliste</option><option value="all">Gesamter geladener Katalog</option></select>
+    <div class="section-caption filter-heading">WISSENSDOMÄNEN</div>
+    <div id="topicFilters" class="topic-filters"></div>
+    <div class="filter-pair"><div><label class="field-label" for="prioritySelect">Priorität</label><select id="prioritySelect"><option value="all">Alle</option><option value="P0">P0 · zuerst</option><option value="P1">P1 · relevant</option><option value="P2">P2 · ergänzend</option><option value="P3">P3 · Kontext</option><option value="UNRANKED">Ohne Rang</option></select></div><div><label class="field-label" for="issueSelect">c’t-Heft</label><select id="issueSelect"><option value="all">Alle Hefte</option></select></div></div>
+    <label class="field-label" for="brandSelect">Modelle & Werkzeuge</label><select id="brandSelect"><option value="all">Alle Namen</option></select>
+    <label class="field-label" for="usecaseSelect">NEXUS-Anwendung · abgeleitet</label><select id="usecaseSelect"><option value="all">Alle Anwendungen</option></select>
+    <label class="check-label"><input id="savedOnly" type="checkbox"><span>Nur meine Leseliste <span id="savedCount" class="count">0</span></span></label>
+    <button id="resetFilters" class="quiet fullwidth">Filter zurücksetzen</button>
+    <div class="sidebar-note"><span class="small-square" aria-hidden="true"></span><div><b>Quellengebundene Navigation</b><p>Der Inspector zeigt die Herkunft; Graphkanten zeigen abgeleitete Themenbezüge. Kein aktiver LLM-, MCP- oder RAG-Service.</p></div></div>
+  </aside>
+  <main id="workspace" class="workspace" tabindex="-1">
+    <section class="introbar"><div><div class="eyebrow accent">FULL-STACK AI KNOWLEDGE HUB</div><h1>c’t × NEXUS <span>Knowledge Orbit</span></h1><p>Von der Quelle zum Thema. Vom Thema zum Engineering-Usecase.</p></div><button id="exportBtn" class="primary">Treffer exportieren</button></section>
+    <div id="metrics" class="metrics" aria-label="Tatsächlicher Datenumfang"></div>
+    <section id="exploreView" class="view-section">
+      <div class="orbit-panel panel" id="orbitPanel">
+        <div class="panel-heading"><div><span class="section-caption">SEMANTISCHE NAVIGATION</span><h2 id="orbitHeading">Ein Orbit. Zehn Wissensdomänen.</h2></div><button id="toggleOrbit" class="quiet" aria-expanded="true">Graph ausblenden</button></div>
+        <div id="orbitStage" class="orbit-stage">
+          <canvas id="orbitCanvas" tabindex="0" role="img" aria-label="Interaktiver 3D-Themengraph. Mit Maus oder Touch drehen, mit Mausrad zoomen. Alle Graphartikel sind auch in der folgenden Trefferliste auswählbar.">Ihr Browser unterstützt Canvas nicht. Nutzen Sie die vollständige Trefferliste darunter.</canvas>
+          <div class="orbit-hud"><span class="orbit-tag">3D-PROJEKTION · ECHTE INDEXDATEN</span><span id="graphStats" class="micro"></span></div>
+          <div class="orbit-controls" aria-label="Orbit steuern"><button id="rotateBtn" class="icon-btn" aria-pressed="false" title="Automatische Rotation umschalten">▶</button><button id="zoomOut" class="icon-btn" aria-label="Verkleinern">−</button><button id="zoomIn" class="icon-btn" aria-label="Vergrößern">+</button><button id="resetOrbit" class="quiet">Ansicht zurücksetzen</button></div>
+          <div id="orbitTooltip" class="orbit-tooltip" hidden></div>
+          <div class="orbit-instruction">Ziehen: drehen · Rad: zoomen · Knoten: auswählen</div>
+        </div>
+        <div id="graphLegend" class="graph-legend"></div>
+        <div class="micro graph-limit" id="graphLimit"></div>
+      </div>
+      <section class="results-panel panel" aria-label="Suchergebnisse">
+        <div class="results-heading"><div><span class="section-caption">ARTIKEL & WISSENSQUELLEN</span><h2><span id="resultCount">0</span> Treffer <span id="resultContext" class="muted"></span></h2></div><div class="results-actions"><label class="sr-only" for="sortSelect">Sortierung</label><select id="sortSelect"><option value="relevance">Relevanz & Priorität</option><option value="newest">Heft absteigend</option><option value="oldest">Heft aufsteigend</option><option value="title">Titel A–Z</option></select><button id="listStyleBtn" class="quiet" aria-pressed="false">Kompakt</button></div></div>
+        <div id="activeFilters" class="active-filters"></div>
+        <div id="resultList" class="result-list"></div>
+        <div id="emptyState" class="empty-state" hidden><span class="empty-glyph" aria-hidden="true">⌕</span><h3>Keine passenden Nachweise im geladenen Bestand</h3><p>Suchbegriff vereinfachen oder auf den gesamten Katalog wechseln. Ein leerer Filter ist kein Beleg, dass das Thema im Verlag fehlt.</p><button id="emptyReset" class="primary">Alle Filter öffnen</button></div>
+        <div class="pagination"><span id="shownCount" class="micro"></span><button id="loadMore" class="quiet">Weitere Artikel anzeigen</button></div>
+      </section>
+    </section>
+    <section id="stackView" class="view-section" hidden><div class="panel subview-head"><div class="eyebrow accent">THEMENLANDKARTE, KEINE LAUFZEITKONSOLE</div><h2>AI / IT / Engineering Stack</h2><p>Fachgebiete führen zu belegten Artikeln. Die Zuordnung zu NEXUS-Anwendungen ist redaktionell abgeleitet. Filter und Suche gelten auch hier.</p></div><div id="stackContent"></div></section>
+    <section id="sourcesView" class="view-section" hidden><div class="panel subview-head"><div class="eyebrow accent">PROVENIENZ & WIEDERVERWENDUNG</div><h2>Quellen, Artefakte, Einstiegspunkte</h2><p>Originale bleiben unverändert. Verknüpfungen zu Drive öffnen mit den bestehenden Berechtigungen; dieser Wrapper erteilt keinen Zugriff.</p></div><div id="sourceContent"></div></section>
+    <section id="issuesView" class="view-section" hidden><div class="panel subview-head"><div class="eyebrow accent">c’t-JAHRGANG 2026</div><h2>26 Heft-Einstiegspunkte</h2><p>Heftlinks und Trefferzahlen dieses Snapshots. Die Zählung ist keine Vollständigkeitsprüfung des Verlagsarchivs.</p></div><div id="issuesContent" class="issue-grid"></div></section>
+    <footer class="workspace-footer"><span>NEXUS · Knowledge Orbit v2.0</span><span>Suchprojektion, kein neuer SSOT-Master · <button id="footerHelp" class="link-button">Datenstand & Grenzen</button></span></footer>
+  </main>
+  <aside id="inspector" class="inspector" aria-label="Quelle und Artikel im Detail"><div class="inspector-head"><span class="section-caption">SOURCE INSPECTOR</span><button id="closeInspector" class="quiet" aria-label="Artikelauswahl schließen">×</button></div><div id="detailContent"></div></aside>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="helpDialog"><div class="dialog-head"><h2>So nutzt du den Knowledge Hub</h2><button class="quiet" data-close="helpDialog" aria-label="Anleitung schließen">×</button></div><div id="helpContent"></div></dialog>
+<dialog id="exportDialog"><div class="dialog-head"><h2>Gefilterten Bestand exportieren</h2><button class="quiet" data-close="exportDialog" aria-label="Export schließen">×</button></div><p id="exportDescription"></p><div class="export-actions"><button class="primary" id="exportCsv">CSV · Treffer</button><button class="quiet" id="exportJson">JSON · Treffer & Quellen</button><button class="quiet" id="exportGraph">JSON · gefilterter Graph</button><button class="quiet" id="exportBookmarks">JSON · Leseliste sichern</button></div><label class="field-label" for="importBookmarks">Gesicherte Leseliste einlesen</label><input id="importBookmarks" type="file" accept="application/json,.json"><p class="micro">Import liest ausschließlich Artikel-IDs. Keine Skripte und keine Cloud-Schreibvorgänge. Export enthält dieselben Quellenhinweise wie die Ansicht.</p></dialog>
+<script id="hubData" type="application/json">/*__DATA__*/</script>
+<script>/*__ORBIT__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

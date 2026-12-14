@@ -1,0 +1,107 @@
+{
+  "scope": "Own-application bootstrap using minimal DOM/renderer doubles; not real browser, pixel/layout or Canvas rendering test",
+  "source_sha256": "d78a2f0090342eff2a07d635595fb53d886c89f29b48e9deb5c7fa6561590c56",
+  "actual_dataset_sha256": "2f72fb73197cbb7e8391c567db008e4fd3f360dc31656813f37093e26d81bbca",
+  "actual_dataset_status": "TESTED",
+  "tests": 24,
+  "passed": 24,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Bootstrap renders 150 matches and only 30 initial cards",
+      "status": "PASS"
+    },
+    {
+      "name": "Pagination advances to 60 cards without dropping result count",
+      "status": "PASS"
+    },
+    {
+      "name": "Pagination reaches full result list and hides more button",
+      "status": "PASS"
+    },
+    {
+      "name": "Graph reports 100 of 150 with visible limit message",
+      "status": "PASS"
+    },
+    {
+      "name": "Selecting outside initial graph cap includes chosen node",
+      "status": "PASS"
+    },
+    {
+      "name": "Search resets pagination and selected item when excluded",
+      "status": "PASS"
+    },
+    {
+      "name": "Clearing search restores 150 and initial card cap",
+      "status": "PASS"
+    },
+    {
+      "name": "Article text uses textContent, not parsed HTML sink",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid article URL never becomes actionable anchor",
+      "status": "PASS"
+    },
+    {
+      "name": "Original long string ID remains visible in detail metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "Source anchors are isolated new-window links",
+      "status": "PASS"
+    },
+    {
+      "name": "Curated scope separates 81 records from focus 150",
+      "status": "PASS"
+    },
+    {
+      "name": "Stack/source/issue views are generated without fetch",
+      "status": "PASS"
+    },
+    {
+      "name": "Export dialog includes private-source warning and real count",
+      "status": "PASS"
+    },
+    {
+      "name": "Bookmark import only accepts existing string IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "Oversized bookmark input fails before file body read",
+      "status": "PASS"
+    },
+    {
+      "name": "Blocked storage preserves boot and informs user",
+      "status": "PASS"
+    },
+    {
+      "name": "Canvas failure preserves boot and durable fallback label",
+      "status": "PASS"
+    },
+    {
+      "name": "Renderer-originated pause changes synchronize control state",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual complete data boot preserves computed focus count",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual catalog scopes, resources and all issue cards initialize",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual selected catalog records all render detail safely",
+      "status": "PASS"
+    },
+    {
+      "name": "Every actual legacy ID and original identifier is visible in the inspector",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual data boot survives denied localStorage and Canvas",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "scope": "Independent Node pure-function and static-source checks; no browser/layout test",
+  "source_sha256": "d78a2f0090342eff2a07d635595fb53d886c89f29b48e9deb5c7fa6561590c56",
+  "tests": 30,
+  "passed": 30,
+  "failed": 0,
+  "results": [
+    {
+      "name": "NFKD accents and lower-case normalization",
+      "status": "PASS"
+    },
+    {
+      "name": "AND tokens require all positive terms",
+      "status": "PASS"
+    },
+    {
+      "name": "Quoted phrase is contiguous",
+      "status": "PASS"
+    },
+    {
+      "name": "Negative token excludes matching record",
+      "status": "PASS"
+    },
+    {
+      "name": "Negative quoted phrase works",
+      "status": "PASS"
+    },
+    {
+      "name": "Exact long article ID searchable without numeric loss",
+      "status": "PASS"
+    },
+    {
+      "name": "Softlink code searchable",
+      "status": "PASS"
+    },
+    {
+      "name": "Source locator searchable",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty query includes all records in all scope",
+      "status": "PASS"
+    },
+    {
+      "name": "Focus and curated scopes stay distinct",
+      "status": "PASS"
+    },
+    {
+      "name": "Independent filters compose as AND",
+      "status": "PASS"
+    },
+    {
+      "name": "Bookmark-only selection uses stable IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "Newest and oldest ordering",
+      "status": "PASS"
+    },
+    {
+      "name": "Sort does not mutate input",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject script, data, file and credential URLs",
+      "status": "PASS"
+    },
+    {
+      "name": "Reject whitespace/control URL characters",
+      "status": "PASS"
+    },
+    {
+      "name": "Absolute observed HTTPS URL retained",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV formula characters escaped",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV LF and Unicode-whitespace formula bypass blocked",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV quotes escaped and newline preserved in normal text",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV export includes source metadata and exact ID characters",
+      "status": "PASS"
+    },
+    {
+      "name": "Known-topic graph has valid endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Unknown topic does not create orphan edge",
+      "status": "PASS"
+    },
+    {
+      "name": "Selected article outside initial 100 remains included",
+      "status": "PASS"
+    },
+    {
+      "name": "Filtered graph does not re-add excluded selected record",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty result graph has root only",
+      "status": "PASS"
+    },
+    {
+      "name": "No dynamic code execution or HTML string sinks in app",
+      "status": "PASS"
+    },
+    {
+      "name": "Standalone template forbids network connections and frames",
+      "status": "PASS"
+    },
+    {
+      "name": "No external font import or runtime fetch in app and CSS",
+      "status": "PASS"
+    },
+    {
+      "name": "Responsive and reduced-motion CSS alternatives exist",
+      "status": "PASS"
+    }
+  ]
+}

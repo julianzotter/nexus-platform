@@ -1,0 +1,110 @@
+{
+  "scope": "Actual dataset pure graph/filter checks; no frontend/pixel or live URL test",
+  "data_sha256": "2f72fb73197cbb7e8391c567db008e4fd3f360dc31656813f37093e26d81bbca",
+  "app_sha256": "d78a2f0090342eff2a07d635595fb53d886c89f29b48e9deb5c7fa6561590c56",
+  "tests": 25,
+  "passed": 25,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Actual default focus filter equals all focus flags",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual curated filter equals exact curated flags",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual all filter includes every unique projected record",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual topic rag selects exact records and graph endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual topic mcp selects exact records and graph endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual topic agents selects exact records and graph endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual topic models selects exact records and graph endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual topic coding selects exact records and graph endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual topic data selects exact records and graph endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual topic algorithms selects exact records and graph endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual topic security selects exact records and graph endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual topic operations selects exact records and graph endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual topic aec selects exact records and graph endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "All actual brand filters include only matching records",
+      "status": "PASS"
+    },
+    {
+      "name": "All actual usecase filters include only matching records",
+      "status": "PASS"
+    },
+    {
+      "name": "All 26 actual Heft filters have source-derived focus counts",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual P0 subset contains only curated records",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual full focused graph obeys 100-node article cap and includes last selected",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual full graph export covers all focus articles without invented records",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual exact long IDs are searchable with no rounding",
+      "status": "PASS"
+    },
+    {
+      "name": "All curated original focus IDs are searchable in all scope",
+      "status": "PASS"
+    },
+    {
+      "name": "All 67 legacy archive IDs are searchable without losing their original record",
+      "status": "PASS"
+    },
+    {
+      "name": "Every original ID namespace/value is retained in the searchable text",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing CT softlink codes are searchable without URL fetch",
+      "status": "PASS"
+    },
+    {
+      "name": "Zero-result search graph contains root only",
+      "status": "PASS"
+    }
+  ]
+}

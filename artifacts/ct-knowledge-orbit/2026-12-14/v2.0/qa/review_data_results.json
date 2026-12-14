@@ -1,0 +1,72 @@
+{
+  "scope": "Independent source-provenance, pure builder, public sanitizer checks; no live URL/browser/layout test",
+  "data_sha256": "2f72fb73197cbb7e8391c567db008e4fd3f360dc31656813f37093e26d81bbca",
+  "builder_sha256": "d04f63d93a1b1aa6b7eecc6fd74ed06c0f384adf3d8e5a6a71a32c28c1ac5ce5",
+  "records": 1462,
+  "focus": 401,
+  "tests": 15,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "name": "All 81 curated identities/IDs/URLs/priorities match original CSV",
+      "status": "PASS"
+    },
+    {
+      "name": "All 1452 original catalog row IDs, article IDs, URLs and page variants retained",
+      "status": "PASS"
+    },
+    {
+      "name": "Two duplicated catalog IDs retain both rows and page conflicts",
+      "status": "PASS"
+    },
+    {
+      "name": "Five full source hashes/sizes and every record source locator consistent",
+      "status": "PASS"
+    },
+    {
+      "name": "All topic/brand/usecase facet counts and related IDs consistent",
+      "status": "PASS"
+    },
+    {
+      "name": "All 26 Heft counters independently recomputed",
+      "status": "PASS"
+    },
+    {
+      "name": "Every stored softlink observed verbatim and not upgraded to live verification",
+      "status": "PASS"
+    },
+    {
+      "name": "Metadata/partial-review/editorial/runtime boundaries retained",
+      "status": "PASS"
+    },
+    {
+      "name": "All stored actionable article, landing and target URLs safe",
+      "status": "PASS"
+    },
+    {
+      "name": "Full source/topic/brand/usecase graph endpoints valid",
+      "status": "PASS"
+    },
+    {
+      "name": "Public copy contains no private Drive identifiers or locators",
+      "status": "PASS"
+    },
+    {
+      "name": "Public pseudonymization preserves graph/ref endpoints",
+      "status": "PASS"
+    },
+    {
+      "name": "Inline JSON escapes script closers and final assembly preserves data",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV roundtrip retains exact string IDs and all records",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual private/public HTML JSON CSV match current build and public files are identifier-free",
+      "status": "PASS"
+    }
+  ]
+}
