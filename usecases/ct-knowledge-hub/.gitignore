@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+input/
+private/
+*.sqlite*
+*.pdf
+*.zip
+.env
+artifacts/
