@@ -1,0 +1,98 @@
+{
+  "sources": [
+    {
+      "name": "ct.26.26 Reverse-Engineering_Quanten-Computing_AI-Office-Skills.pdf",
+      "label": "Private PDF source; metadata only",
+      "sha256": "7357867ace34b1c952395fcc75a583f161707b44f37ff82cc7e51a8a250fd589",
+      "bytes": 32835579
+    },
+    {
+      "name": "26_12_14_ID03_CT_2026_INDEX.csv",
+      "label": "Existing SSOT catalog; no new live check",
+      "sha256": "67da3567eeef8624c18876da97f1eabd0929a518393a06a9c2037ed6117c10a8",
+      "bytes": 4348097
+    }
+  ],
+  "records": [
+    {
+      "page": "16-18",
+      "subtitle": "So ändert KI das Machtverhältnis zwischen Hersteller und Nutzer von Software",
+      "author": "Jan Mahn",
+      "html_id": "",
+      "article_id": "2632013012522964821",
+      "keywords": "Ghidra; REA; Reverse Engineer Anything; SQL-Schema; mysqldump --no-data; REST-API; Weboberfläche; Claude; ChatGPT",
+      "coverage_note": "PDF S.2–3 = Druckseiten 17–18; Katalogartikel S.16–18. S.16 fehlt.",
+      "nexus_usecase": "DERIVED: Autorisierte read-only Schemaanalyse einer Altanwendung als Grundlage eines versionierten Schnittstellenvertrags. Vorhandene Repositories/Frameworks als überprüfte Wiederverwendungsquellen erfassen, statt aus einem Prompt Funktionsgleichheit zu behaupten. API- und Dashboard-Prototypen erst nach Human Gate, Datenprüfung und reproduzierbaren Tests an Produktivdaten anschließen.",
+      "technical_fundstelle": "KI-unterstützte Analyse kann bestehende Software und Geräte zugänglicher machen. Besonders relevant ist das beschriebene SQL-Schema-Beispiel sowie die ausdrücklich geforderte menschliche Steuerung. Ghidra und REA sind genannte Werkzeuge, keine hier implementierten Komponenten.",
+      "source_refs": "ct.26.26 Reverse-Engineering_Quanten-Computing_AI-Office-Skills.pdf · PDF-Seiten 2,3; 26_12_14_ID03_CT_2026_INDEX.csv · CSV-Dateizeile 7 (Header=1)",
+      "evidence_basis": "Artikelangaben aus Katalog; Teiltexte und Kurzlinks visuell geprüft. Technische Aussagen ARTICLE_REPORTED; NEXUS-Anwendungen DERIVED.",
+      "priority_xlsx": "",
+      "priority_md": "",
+      "priority_catalog": "P1",
+      "url_status": "EXISTING_SSOT_OBSERVATION",
+      "evidence": "PDF-AUSZUG + BESTEHENDER SSOT-KATALOG",
+      "id": "N080",
+      "title": "Mal eben nachgebaut",
+      "issue_no": 26,
+      "priority": "P0",
+      "cluster": "AI Engineering / Legacy APIs",
+      "topic": "AI Engineering",
+      "extra": true,
+      "rank": 11,
+      "article_url": "https://www.heise.de/select/ct/2026/26/2632013012522964821",
+      "issue_url": "https://www.heise.de/select/ct/2026/26",
+      "shortlinks": [
+        "https://ct.de/yrsq"
+      ],
+      "landing_urls": [
+        "https://www.heise.de/select/ct/2026/26/softlinks/yrsq"
+      ],
+      "shortlink_status": "Im gedruckten Auszug beobachtet; Redirect nicht geprüft",
+      "landing_status": "Im bestehenden SSOT-Katalog belegt; hier nicht live geprüft",
+      "url_status_code": "EXISTING_SSOT_OBSERVATION",
+      "dossier_id": "N080",
+      "dossier_priority": "P0",
+      "original_article_url": "https://www.heise.de/select/ct/2026/26/2632013012522964821"
+    },
+    {
+      "page": "104-109",
+      "subtitle": "Was Claudes Docs, Sheets, Slides und Whiteboards können und wo Microsofts Office vorn bleibt",
+      "author": "Jo Bager",
+      "html_id": "",
+      "article_id": "2631514273445958541",
+      "keywords": "Claude Docs; Claude Sheets; Claude Slides; Claude Whiteboards; Artefakte; Linkfreigabe; Export; Versionshistorie; Suggesting; OneDrive; SharePoint",
+      "coverage_note": "PDF S.4–5 = Druckseite 104 + Fortsetzung; 105 nur abgeleitet, Folio abgeschnitten. Katalogartikel S.104–109; S.106–109 fehlen.",
+      "nexus_usecase": "DERIVED: Pro Cloud-Artefakt Original-URL, Owner, Zugriffsart, beobachtete Version und Export-Zeitpunkt zusammen mit der SSOT-Datei und deren Hash registrieren. Lesen, Kommentieren, Bearbeiten und öffentliche Linkfreigabe getrennt prüfen; keine Veröffentlichung aus dem Vorhandensein einer URL ableiten. Die Artikel-Links als Prüfpfad nutzen; aktuelle Herstellerdokumentation und eigener Funktionstest sind vor einem Office-Workflow-Rollout erforderlich.",
+      "technical_fundstelle": "Der Artikel beschreibt kollaborative Cloud-Artefakte und Docs-Bearbeitung. Für NEXUS ist besonders die Trennung von Anthropic-gehostetem Objekt, Zugriffsrechten und separat exportierter SSOT-Kopie relevant. Der weitergehende Vergleich der gesamten Office-Suite fehlt im Ausschnitt.",
+      "source_refs": "ct.26.26 Reverse-Engineering_Quanten-Computing_AI-Office-Skills.pdf · PDF-Seiten 4,5; 26_12_14_ID03_CT_2026_INDEX.csv · CSV-Dateizeile 37 (Header=1)",
+      "evidence_basis": "Artikelangaben aus Katalog; Teiltexte und Kurzlinks visuell geprüft. Technische Aussagen ARTICLE_REPORTED; NEXUS-Anwendungen DERIVED.",
+      "priority_xlsx": "",
+      "priority_md": "",
+      "priority_catalog": "P1",
+      "url_status": "EXISTING_SSOT_OBSERVATION",
+      "evidence": "PDF-AUSZUG + BESTEHENDER SSOT-KATALOG",
+      "id": "N081",
+      "title": "Claude wird zur Office-Suite",
+      "issue_no": 26,
+      "priority": "P0",
+      "cluster": "Cloud Artifacts + Governance",
+      "topic": "Sicherheit & Qualität",
+      "extra": true,
+      "rank": 12,
+      "article_url": "https://www.heise.de/select/ct/2026/26/2631514273445958541",
+      "issue_url": "https://www.heise.de/select/ct/2026/26",
+      "shortlinks": [
+        "https://ct.de/yhvj"
+      ],
+      "landing_urls": [
+        "https://www.heise.de/select/ct/2026/26/softlinks/yhvj"
+      ],
+      "shortlink_status": "Im gedruckten Auszug beobachtet; Redirect nicht geprüft",
+      "landing_status": "Im bestehenden SSOT-Katalog belegt; hier nicht live geprüft",
+      "url_status_code": "EXISTING_SSOT_OBSERVATION",
+      "dossier_id": "N081",
+      "dossier_priority": "P0",
+      "original_article_url": "https://www.heise.de/select/ct/2026/26/2631514273445958541"
+    }
+  ]
+}
