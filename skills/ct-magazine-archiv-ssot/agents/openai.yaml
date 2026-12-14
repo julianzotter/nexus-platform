@@ -1,0 +1,14 @@
+interface:
+  display_name: c't-magazine-archiv-ssot
+  short_description: c’t-Artikel, Softlinks und NEXUS-Wissen erschließen
+  default_prompt: Nutze $ct-magazine-archiv-ssot, um mein c’t-Archiv quellengebunden
+    zu indexieren und die Ergebnisse geprüft abzulegen.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
