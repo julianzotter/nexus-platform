@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "source_hashes_verified": true,
+  "public_routing_scan": "PASS",
+  "knowledge_records": 2,
+  "metadata_only_leads": 4,
+  "normalized": {
+    "status": "PASS",
+    "record_count": 4,
+    "source_count": 2,
+    "counts_by_type": {
+      "article": 2,
+      "softlink_observed": 2
+    },
+    "errors": [],
+    "exit_code": 0
+  },
+  "csv": {
+    "status": "PASS",
+    "record_count": 2,
+    "source_count": 2,
+    "counts_by_type": {
+      "article": 2
+    },
+    "errors": [],
+    "exit_code": 0
+  },
+  "live_checks": 0,
+  "complete_article_reviews": 0,
+  "hashes": {
+    "26_12_14_ID03_CT26_P0_KNOWLEDGE_v1.0.jsonl": "a3c6d93b905845790b03601614d7fec989cd904e16f2c763ad0abdd4a1aeda8e",
+    "26_12_14_ID03_CT26_P0_KNOWLEDGE_v1.0.md": "a94079c69d58e25c279dadfb27446033990db505fba583153ba5d8a237df0b85",
+    "26_12_14_ID03_CT26_P0_KNOWLEDGE_v1.0_INDEX.csv": "3a933890237fb4f96708d855855bc486255c4c5cb1a8e85cbfaf68e9bacdbe82",
+    "26_12_14_ID03_CT26_P0_KNOWLEDGE_v1.0_NOTES_QUEUE.json": "306b95c215fc4a2fdbbef6d642b3c5681632e300ab137e49129a2ffb1d68ea43",
+    "26_12_14_ID03_CT26_P0_KNOWLEDGE_v1.0_SOURCES.jsonl": "68638e9b85b01710aa1dbfeb893a102802aae89078bc950e719ef6bfa154a926",
+    "26_12_14_ID03_CT26_P0_KNOWLEDGE_v1.0_NORMALIZED.jsonl": "b609b84a505afb018b30604d7734839bc25d8ce8fb1a7353205017768716d957"
+  }
+}
