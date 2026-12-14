@@ -1,0 +1,112 @@
+{
+  "schema": "ct-dashboard-logic-qa/1.0",
+  "test_environment": "Node.js, dependency-free minimal DOM stubs",
+  "browser_visual_qa": "NOT_RUN_ENVIRONMENT",
+  "browser_qa_note": "Preview relay unavailable. No browser, rendering, CSS-layout or real-device validation claimed.",
+  "node_version": "v24.24.0",
+  "record_count": 81,
+  "base_count": 79,
+  "extra_count": 2,
+  "issue_link_count": 26,
+  "checks_passed": 24,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "node --check: inline application syntax",
+      "status": "PASS"
+    },
+    {
+      "name": "all DOM IDs unique; literal bindings resolve",
+      "status": "PASS"
+    },
+    {
+      "name": "79 base identities preserved; additive identities unique",
+      "status": "PASS"
+    },
+    {
+      "name": "all 26 supplied issue links and year link present",
+      "status": "PASS"
+    },
+    {
+      "name": "offline/CSP/privacy guardrails declared",
+      "status": "PASS"
+    },
+    {
+      "name": "all article/shortlink/landing URLs use allowed HTTPS hosts",
+      "status": "PASS"
+    },
+    {
+      "name": "Python builder whitelist, privacy sanitizer and rank zero",
+      "status": "PASS"
+    },
+    {
+      "name": "application initializes all rows and sources",
+      "status": "PASS"
+    },
+    {
+      "name": "search: title, diacritics, exact shortlink, AND semantics",
+      "status": "PASS"
+    },
+    {
+      "name": "topic and priority facets combine correctly",
+      "status": "PASS"
+    },
+    {
+      "name": "P0 metric resets filters and keeps editorial order",
+      "status": "PASS"
+    },
+    {
+      "name": "issue filtering: missing focus is not a missing issue",
+      "status": "PASS"
+    },
+    {
+      "name": "heft view contains 26 functional issue selections",
+      "status": "PASS"
+    },
+    {
+      "name": "sort: issue ascending/descending and title",
+      "status": "PASS"
+    },
+    {
+      "name": "bookmarks: add, filter, persist, remove",
+      "status": "PASS"
+    },
+    {
+      "name": "storage denial uses session memory without crashing",
+      "status": "PASS"
+    },
+    {
+      "name": "theme switching persists locally",
+      "status": "PASS"
+    },
+    {
+      "name": "detail view has correct source fields and functional navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "detail keyword initiates search and closes dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "detail close restores focus after a bookmark rerenders the list",
+      "status": "PASS"
+    },
+    {
+      "name": "additive coverage note and SSOT URL evidence are shown",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile sidebar inert state and keyboard search shortcut",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV export: exactly filtered rows, complete source fields",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV export quotes newlines and neutralizes formula prefixes",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}
