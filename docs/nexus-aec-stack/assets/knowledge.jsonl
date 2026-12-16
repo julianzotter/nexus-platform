@@ -1,0 +1,1 @@
+{"chunk_id":"synthetic-length-01","source_id":"synthetic-rule","source_revision":"1","source_sha256":"06b0ee0ee4b11969c5cf88207e093856639baba0a5168614d106adf13465e3e7","access_class":"synthetic","anchor":{"byte_start":20,"byte_end":64},"text":"The sample length shall be at most 12.50 mm.","rule":{"id":"sample-max-length","version":"1","limit":"12.50","unit":"mm"}}
