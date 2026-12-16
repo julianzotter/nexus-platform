@@ -23,6 +23,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 MAX_TOK = 1500          # Zielgroesse eines Blocks
@@ -101,8 +102,11 @@ def read_index(store: Path) -> list[dict]:
         raise StoreError(f"kein Store in {store}")
     raw = (store / "manifest.json").read_bytes()
     anchor = os.environ.get("NEXUS_CTX_ANCHOR")
-    if anchor and sha(raw) != anchor:
+    if anchor is not None and sha(raw) != anchor.strip():      # leerer Anker blockiert
         raise StoreError("Manifest passt nicht zum Anker aus dem Checkpoint")
+    if not (store / "manifest.sha256").exists() or \
+            (store / "manifest.sha256").read_text(encoding="ascii").strip() != sha(raw):
+        raise StoreError("Manifest wurde veraendert")
     manifest, index = json.loads(raw), (store / "index.jsonl").read_bytes()
     if sha(index) != manifest["index_sha256"]:
         raise StoreError("Index wurde veraendert")
@@ -114,14 +118,25 @@ def read_index(store: Path) -> list[dict]:
 
 
 def ingest(store: Path, files: list[Path], max_tok: int = MAX_TOK) -> list[dict]:
-    """Dateien auslagern. Erst in <store>.tmp bauen, dann umbenennen (nie halbfertig)."""
+    """Dateien auslagern. Erst in einem eigenen Temp-Ordner bauen, dann umbenennen (nie halbfertig)."""
     if store.exists():
         raise StoreError("Store existiert bereits (append-only: neuen Store anlegen)")
     if not files:
         raise StoreError("keine Quelldateien")
-    tmp = store.with_name(store.name + ".tmp")
-    shutil.rmtree(tmp, ignore_errors=True)
-    (tmp / "blocks").mkdir(parents=True)
+    store.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=store.name + ".", dir=store.parent))
+    try:
+        rows = write_store(tmp, files, max_tok)
+        tmp.rename(store)
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)     # nur das eben selbst angelegte Verzeichnis
+        raise
+    return rows
+
+
+def write_store(tmp: Path, files: list[Path], max_tok: int) -> list[dict]:
+    """Bloecke, Index und Manifest in ein leeres Verzeichnis schreiben."""
+    (tmp / "blocks").mkdir()
     rows: list[dict] = []
     sources: dict[str, dict] = {}
     for d, file in enumerate(files, 1):
@@ -136,10 +151,10 @@ def ingest(store: Path, files: list[Path], max_tok: int = MAX_TOK) -> list[dict]
                          "tok": tokens(render(pid, body)), "sha256": sha(data)})
     index = "".join(json.dumps(r) + "\n" for r in rows).encode("ascii")
     (tmp / "index.jsonl").write_bytes(index)
-    (tmp / "manifest.json").write_text(json.dumps(
-        {"version": "0.2", "token_method": METHOD, "index_sha256": sha(index),
-         "sources": sources}, indent=1), encoding="ascii")
-    tmp.rename(store)
+    manifest = json.dumps({"version": "0.3", "token_method": METHOD, "index_sha256": sha(index),
+                           "sources": sources}, indent=1).encode("ascii")
+    (tmp / "manifest.json").write_bytes(manifest)
+    (tmp / "manifest.sha256").write_text(sha(manifest), encoding="ascii")
     return rows
 
 
@@ -201,6 +216,9 @@ def verify(store: Path) -> dict[str, bool]:
 
 
 def main(argv: list[str]) -> int:
+    for stream in (sys.stdout, sys.stderr):            # Windows: cp1252 und CRLF vermeiden
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", newline="\n")
     if len(argv) < 2:
         print(__doc__)
         return 2

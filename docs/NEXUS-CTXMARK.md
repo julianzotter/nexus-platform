@@ -1,6 +1,6 @@
 # nexus_ctxmark – Kontext auslagern statt zusammenfassen
 
-Status: KANDIDAT, v0.2. Unabhängiges Review offen. Keine technische Freigabe.
+Status: KANDIDAT, v0.3. Zwei Reviews durch frische Claude-Instanzen (12 Befunde, alle behoben). Fremdprüfung durch ID02 bis ID05 offen. Keine technische Freigabe.
 
 Lange Markdown-Quellen werden in Blöcke zerlegt, gehasht und durch Zeiger (`d1.s3`) ersetzt. Ein neuer Run lädt nur den Checkpoint und die nötigen Zeiger. Der Originaltext kommt byte-genau zurück.
 
@@ -12,7 +12,7 @@ python tools/nexus_ctxmark.py load   STORE d1.s3
 python tools/nexus_ctxmark.py plan   STORE 54000    # Runs, je 60 % des Budgets
 ```
 
-- Den Anker in den Checkpoint schreiben und im Folge-Run als `NEXUS_CTX_ANCHOR` setzen. Nur dann fällt auch eine koordinierte Fälschung auf.
+- Den Anker in den Checkpoint schreiben und im Folge-Run als `NEXUS_CTX_ANCHOR` setzen. Nur dann fällt auch eine koordinierte Fälschung auf. Ein leerer Anker blockiert.
 - Den Store nicht ins Repo legen. Er enthält Originaltexte.
 - `find` ist exakte Stichwortsuche. Auswahl nach Relevanz macht `mcp_bridge/ctx_router.py`.
 
@@ -31,6 +31,6 @@ Exakt mit dem Tokenizer des Zielmodells zählen. Geht das nicht: 1 Token je UTF-
 | Token je Frage | 730 statt 89.040 |
 | Getrennter Run nur mit Checkpoint | 12 von 12 richtig (n = 1, v0.1) |
 
-Ein getrennter Run hat eine hohe Startlast (hier rund 106.000 Token gesamt) und lohnt sich nur für große Pakete. Unscharfe Suche, parallele Zugriffe und Windows sind ungetestet.
+Ein getrennter Run hat eine hohe Startlast (hier rund 106.000 Token gesamt) und lohnt sich nur für große Pakete. Unscharfe Suche und parallele Zugriffe sind ungetestet. Windows ist nur simuliert geprüft (cp1252, Zeilenenden), nicht auf einem echten Rechner.
 
 Idee: Context Bookmarking, https://arxiv.org/abs/2612.12493 (Preprint).
