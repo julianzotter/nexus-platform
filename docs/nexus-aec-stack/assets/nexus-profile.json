@@ -1,0 +1,48 @@
+{
+  "version": "0.1.0",
+  "mode": "offline_fixture",
+  "source_authority": {
+    "operational_documents": "drive",
+    "working_copy": "immutable_local_snapshot",
+    "code_and_review": "git"
+  },
+  "hosts": [
+    "gem",
+    "gpt",
+    "skill",
+    "plugin",
+    "repo",
+    "mcp"
+  ],
+  "actions": {
+    "resolve_source": "read",
+    "retrieve_evidence": "read",
+    "extract_document": "sandbox_compute",
+    "check_applicability": "rule_check",
+    "inspect_ifc": "sandbox_compute",
+    "validate_ids": "sandbox_compute",
+    "run_calc": "sandbox_compute",
+    "prepare_bcf": "stage",
+    "stage_mirror": "stage",
+    "request_release": "human_gate",
+    "read_source": "read",
+    "review": "opposition_review",
+    "reconcile_structure": "rule_check",
+    "inventory_cad": "sandbox_compute",
+    "validate_geometry": "sandbox_compute",
+    "export_preview": "stage",
+    "validate_inputs": "rule_check",
+    "reconcile_results": "rule_check",
+    "read_version": "read",
+    "diff": "sandbox_compute",
+    "prepare_rfi": "stage"
+  },
+  "live_adapters_enabled": false,
+  "writing_enabled": false,
+  "rule_set": "synthetic-v1",
+  "tools": {
+    "mcp": "planned",
+    "http_openapi": "planned",
+    "grpc": "optional"
+  }
+}

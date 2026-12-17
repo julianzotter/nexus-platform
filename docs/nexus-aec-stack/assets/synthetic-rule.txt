@@ -1,0 +1,2 @@
+SYNTHETIC TEST RULE
+The sample length shall be at most 12.50 mm.
