@@ -1,6 +1,6 @@
 window.NEXUS_DESIGNS = {
  "schema": "nexus-design-gallery/1",
- "commit": "7ca0755a52e013eeffe7610aba92cf06dd115b7d",
+ "commit": "a1a41d6de0e412d640530df3dcc2e1268e5cbfd3",
  "designs": [
   {
    "id": "HTML-EED3E925",
@@ -383,6 +383,22 @@ window.NEXUS_DESIGNS = {
    "tags": [
     "reports",
     "2026-10-13_parsing-pipeline"
+   ]
+  },
+  {
+   "id": "HTML-EC179A71",
+   "title": "NEXUS | Workbench Library",
+   "kind": "html",
+   "path": "tools/nexus_source_registry/nexus_source/webui_template.html",
+   "preview": "../../tools/nexus_source_registry/nexus_source/webui_template.html",
+   "sha256": "fc540e1a5edcbe1b36e3002dd44a44f44bb3e89992df7fd446e9f4beaa67f862",
+   "bytes": 5043,
+   "status": "prototype_unreviewed",
+   "summary": "",
+   "tags": [
+    "tools",
+    "nexus_source_registry",
+    "nexus_source"
    ]
   },
   {
