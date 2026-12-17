@@ -1,0 +1,53 @@
+{
+  "role_id": "ID03",
+  "account": "private",
+  "runtime": "OpenAI Codex Work /root; Google Drive and GitHub connectors; isolated Linux/Python; no Windows mount",
+  "captured_at": "2026-12-14T08:46:19+01:00",
+  "status": "REVIEW_SNAPSHOT_INCOMPLETE_GLOBAL",
+  "registration_status": "REGISTRATION_PENDING",
+  "ledger_number": null,
+  "baseline": {
+    "revision": "Rev.3",
+    "date": "2026-10-28",
+    "commit": "805d7ddc2f2933892050b043cd8ff6765b126737"
+  },
+  "repository_head": "3e2d0f63e384a27cf6d4132ebd2789021ed34592",
+  "previous_repository_head": "d2544123da413d9676df77bf7c72f2ac3457eb49",
+  "discovery": {
+    "comparable_documents": 420,
+    "previous_documents": 216,
+    "added_ids": 204,
+    "missing_prior_ids": 0,
+    "changed_metadata": 9,
+    "master_direct_documents": 86,
+    "master_added_ids": 0,
+    "master_missing_ids": 0,
+    "folder_name_candidates": 651,
+    "previous_folder_candidates": 609,
+    "new_folder_ids": 42,
+    "missing_prior_folder_ids": 0,
+    "pages": {
+      "documents": 5,
+      "folders": 7,
+      "masters": 1
+    },
+    "global_recursive_completeness": false,
+    "content_validation_of_all_candidates": false
+  },
+  "repository_delta": {
+    "commits_ahead": 46,
+    "added_paths": 182,
+    "removed_paths": 15,
+    "modified_paths": 34,
+    "case_renames_same_blob": 15,
+    "unmatched_removed_paths": 0,
+    "tree_truncated": false
+  },
+  "gates": {
+    "current_consistent_anythingsearch_snapshot": "BLOCKED_NOT_VERIFIED",
+    "sqlite_access": "NOT_PERFORMED",
+    "independent_review": "PENDING",
+    "production": "NOT_CHANGED_NOT_ACCEPTED"
+  },
+  "privacy": "Only aggregate findings and existing public repository locators. Private source names/IDs/locations and technical scheduler receipts excluded."
+}
