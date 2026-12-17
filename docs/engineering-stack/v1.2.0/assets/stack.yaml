@@ -1,0 +1,16 @@
+version: '1.2.0'
+state: PROPOSED
+routing:
+  norm: [registry.search, source.read, applicability.check]
+  beam: [kernel.beam_udl]
+  fem: [rfem.read, rfem.solve_gated]
+  bim: [ifc.query, ids.validate]
+  matrix: [sheet.read, formula.validate, kernel.compute]
+  lca: [epd.find, quantity.normalize, lca.aggregate]
+  ingestion: [hash, parse, chunk, index, graph.link]
+  office: [drive.search, docs.write_gated, github.review]
+  skill: [tool.discover, tests.run, review]
+implemented: [kernel.beam_udl]
+proposed_only: [registry.search, source.read, applicability.check, rfem.read, rfem.solve_gated, ifc.query, ids.validate, sheet.read, formula.validate, kernel.compute, epd.find, quantity.normalize, lca.aggregate, hash, parse, chunk, index, graph.link, drive.search, docs.write_gated, github.review, tool.discover, tests.run, review]
+limits: {active_tools: 5, refine_passes: 2, transient_retries: 3}
+security: {access: read_only, egress: deny_unless_authorized, mutation_gate: human, secrets: external}

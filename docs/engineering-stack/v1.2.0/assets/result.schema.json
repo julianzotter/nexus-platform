@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runtime": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "BLOCKED",
+        "REVIEW_PENDING",
+        "FILE_VERIFIED",
+        "RELEASED"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "artifact_sha256": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "next_action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registration_status": {
+      "enum": [
+        "REGISTRATION_PENDING",
+        "REGISTERED"
+      ]
+    },
+    "release_status": {
+      "enum": [
+        "NO_RELEASE_GO",
+        "RELEASE_GO"
+      ]
+    }
+  },
+  "required": [
+    "run_id",
+    "task_id",
+    "role",
+    "runtime",
+    "model_id",
+    "status",
+    "findings",
+    "evidence_ids",
+    "artifact_sha256",
+    "risks",
+    "next_action",
+    "registration_status",
+    "release_status"
+  ]
+}

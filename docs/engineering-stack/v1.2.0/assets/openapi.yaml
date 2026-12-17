@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info: {title: NEXUS AEC reference, version: '1.2.0'}
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /v1/reference/beam-udl:
+    post:
+      operationId: referenceBeamUdl
+      summary: Compute synthetic simply supported Euler-Bernoulli beam reference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [L_mm, q_N_per_mm, E_MPa, I_mm4]
+              properties:
+                L_mm: {type: number, exclusiveMinimum: 0}
+                q_N_per_mm: {type: number, minimum: 0}
+                E_MPa: {type: number, exclusiveMinimum: 0}
+                I_mm4: {type: number, exclusiveMinimum: 0}
+      responses:
+        '200':
+          description: Reference result; not a design check
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reaction_left_N, reaction_right_N, max_sagging_moment_Nmm, max_downward_deflection_mm, kernel_version, scope]
+                properties:
+                  reaction_left_N: {type: number}
+                  reaction_right_N: {type: number}
+                  max_sagging_moment_Nmm: {type: number}
+                  max_downward_deflection_mm: {type: number}
+                  kernel_version: {type: string}
+                  scope: {type: string}
+        '422': {description: Invalid input or numerical range}
