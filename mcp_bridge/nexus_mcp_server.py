@@ -84,7 +84,10 @@ class NexusBridge:
                 'text': data[:min(max_bytes, MAX_READ)].decode('utf-8', errors='replace')}
 
     def _git(self, *args: str) -> str:
-        r = subprocess.run(['git', '-C', str(self.repo), *args], capture_output=True, text=True, timeout=30)
+        # stdin=DEVNULL: under the MCP stdio transport the server's stdin is the JSON-RPC
+        # stream; an inherited stdin let git block on it until the 30 s timeout (ND-20261216-1834).
+        r = subprocess.run(['git', '-C', str(self.repo), *args], stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, timeout=30)
         if r.returncode:
             raise BridgeError('GIT_ERROR')
         return r.stdout.strip()
@@ -141,9 +144,18 @@ class NexusBridge:
         return meta
 
 
+def _server_class():
+    """FastMCP (mcp 1.x) or its 2.x successor MCPServer; same tool()/run() surface."""
+    try:
+        from mcp.server.fastmcp import FastMCP  # mcp>=1.2,<2
+        return FastMCP
+    except ModuleNotFoundError:
+        from mcp.server.mcpserver import MCPServer  # mcp>=2 renamed FastMCP
+        return MCPServer
+
+
 def build_server(bridge: NexusBridge):
-    from mcp.server.fastmcp import FastMCP  # pip install "mcp>=1.2"
-    mcp = FastMCP('nexus-bridge')
+    mcp = _server_class()('nexus-bridge')
 
     def safe(fn):
         def wrapper(*a, **k):
