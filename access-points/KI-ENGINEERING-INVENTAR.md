@@ -1,3 +1,13 @@
+---
+role_id: ID03
+account: private
+runtime: "OpenAI Codex Work /root; connectors and isolated Linux Python; no Windows access"
+model_id: null
+captured_at: "2026-12-21T08:22:41+01:00"
+status: REVIEW_REQUIRED
+registration_status: REGISTRATION_PENDING
+ledger_number: null
+---
 # NEXUS Wissensinventar und Data-Refresh
 
 Stand 28.10.2026. Abgeleitete Review-Sicht; keine neue kanonische Master-Registry.
@@ -94,3 +104,10 @@ Keine geplante Ausführung als erfolgreiche Durchführung melden. Kein Produktio
 - Aktuelle CI/Poll/Monitor/Delivery erfolgreich belegt; Consumer-ACK/Review/Abnahme getrennt offen. DB-Snapshot weiter BLOCKED_NOT_FOUND_IN_SCOPE; kein SQLite-Zugriff.
 - Neue kleine Dokumentationsliste ist kein Gesamtindex. Surfaces-Bericht ist partiell paginiert; Gemini-HTML/CDN und Reviewbehauptung benötigen Versions-/Hashabgleich. [Panel-Roadmap](../apps/control-panel/wrappers/ROADMAP_REVIEW_v3.2.0.md) wiederverwenden.
 - AGB-Inhalt v007.3 gelesen, ID03 als tatsächliche Rolle; Registrierung bei ID06 offen. Kanonische Register, Berechtigungen und produktive Dienste unverändert.
+
+
+## Delta-Erhebung 21.12.2026
+
+- [Review-Snapshot](../docs/infrastructure-status/2026-12-21/DELTA_STATUS.md) und [Aggregatdaten](../docs/infrastructure-status/2026-12-21/DELTA_EVIDENCE.json): 454 Dokumente (+34 IDs), 657 Ordnerkandidaten (+6), 86 direkte Mastereinträge unverändert; keine fehlenden Vor-IDs im Vergleichsfilter.
+- Refresh INCOMPLETE: OAuth-Störung bei Poll/Delivery; Monitor-Erfolg ersetzt Zustellbeleg nicht. Aktueller konsistenter AnythingSearch-Snapshot BLOCKED_NOT_VERIFIED.
+- Voriger Review #246 weiterhin offen. Neue Projektion ersetzt keine Masterregister. Private Detailquellen intern, technische Laufbelege ausschließlich im vorgesehenen History-Ziel.
