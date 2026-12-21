@@ -10,6 +10,12 @@ status: REVIEW_REQUIRED
 registration_status: REGISTRATION_PENDING
 ledger_number: null
 role_override: ID01_TASK_INSTRUCTION_2026-12-10
+runtime: "OpenAI Codex Work /root; connectors and isolated Linux Python; no Windows access"
+model_id: null
+captured_at: "2026-12-21T08:22:41+01:00"
+status: REVIEW_REQUIRED
+registration_status: REGISTRATION_PENDING
+ledger_number: null
 ---
 # NEXUS Wissensinventar und Data-Refresh
 
@@ -116,3 +122,8 @@ Keine geplante Ausführung als erfolgreiche Durchführung melden. Kein Produktio
 - Git-Tree: alle 15 weggefallenen Pfade haben einen Gegenpfad mit anderer Groß-/Kleinschreibung und identischem Blob. Vorherigen Review #222 als gemergt bestätigt.
 - Aktueller konsistenter AnythingSearch-Snapshot BLOCKED_NOT_VERIFIED. Kein SQLite- oder Windows-Zugriff. Shadow Registry, statisches HTML und echte Host-/Produktivnachweise getrennt halten.
 - Vorhandene `skills/nexus-anythingsearch-discovery/`, `local_stack/inventory/` und Panel-Verträge wiederverwenden. Kanonische Register bleiben unangetastet. Registrierung ausschließlich durch ID06; Nummernblock bis zur echten Zuteilung weggelassen.
+## Delta-Erhebung 21.12.2026
+
+- [Review-Snapshot](../docs/infrastructure-status/2026-12-21/DELTA_STATUS.md) und [Aggregatdaten](../docs/infrastructure-status/2026-12-21/DELTA_EVIDENCE.json): 454 Dokumente (+34 IDs), 657 Ordnerkandidaten (+6), 86 direkte Mastereinträge unverändert; keine fehlenden Vor-IDs im Vergleichsfilter.
+- Refresh INCOMPLETE: OAuth-Störung bei Poll/Delivery; Monitor-Erfolg ersetzt Zustellbeleg nicht. Aktueller konsistenter AnythingSearch-Snapshot BLOCKED_NOT_VERIFIED.
+- Voriger Review #246 weiterhin offen. Neue Projektion ersetzt keine Masterregister. Private Detailquellen intern, technische Laufbelege ausschließlich im vorgesehenen History-Ziel.
