@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>NEXUS | Workbench Library</title><style>
+:root{color-scheme:dark;font:16px system-ui,Arial;background:#101722;color:#e8edf5}body{max-width:980px;margin:auto;padding:28px 20px}h1{font-size:clamp(25px,4vw,36px)}h2{font-size:19px}p{line-height:1.55}.muted{color:#a7b5ca}.panel{border:1px solid #35445a;background:#192536;border-radius:12px;padding:20px;margin-top:18px}.tag{display:inline-block;border:1px solid #52647a;border-radius:6px;padding:5px 9px;margin:3px 4px 3px 0;font-size:12px}.warn{color:#ffcb85}a{color:#a1d6ff}input{background:#121d2e;color:white;border:1px solid #506079;border-radius:8px;padding:12px;width:min(100%,500px);box-sizing:border-box;font:inherit}.hash{overflow-wrap:anywhere;font:13px monospace}button{padding:10px;border:1px solid #52647a;border-radius:6px;background:#23374c;color:white;cursor:pointer}dl{display:grid;grid-template-columns:minmax(100px,160px) 1fr;gap:8px}dt{color:#a7b5ca}dd{margin:0;overflow-wrap:anywhere}.kpi{font-size:30px;font-weight:650}footer{margin-top:24px;font-size:13px}summary{cursor:pointer;color:#a1d6ff;padding:12px 0}details{border-top:1px solid #35445a;margin-top:16px}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #a1d6ff;outline-offset:3px}@media(max-width:540px){body{padding:20px 14px}.panel{padding:16px}dl{grid-template-columns:1fr;gap:4px}dd{margin-bottom:10px}}
+</style></head><body><header><div class="muted">NEXUS AI-AEC · Quellenübersicht</div><h1>Workbench Library</h1><p class="warn">NO_RELEASE_GO · Keine fachliche Freigabe</p></header>
+<p class="muted">Quellbytes, App-Identität und fachliche Freigabe werden getrennt angezeigt. Weitere Nachweise lassen sich pro Quelle aufklappen.</p>
+<label for="q">Suche nach Workbench, Format oder Quellen-ID</label><p><input id="q" type="search" placeholder="Suchbegriff" autocomplete="off"> <button id="reset" type="button">Reset</button></p>
+<div class="kpi" id="counter" aria-live="polite"></div><main id="cards"></main><footer class="muted">Offline-Ansicht der Quellenmetadaten. Links öffnen Originalquellen; deren Zugriffsrechte gelten dort.</footer>
+<script type="application/json" id="payload">__NEXUS_PROJECTION_JSON__</script>
+<script>
+'use strict';
+const rows=JSON.parse(document.getElementById('payload').textContent).records;
+const q=document.getElementById('q');
+const cards=document.getElementById('cards');
+function el(tag,text,cls){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node}
+function pair(dl,key,value){dl.append(el('dt',key),el('dd',value==null?'UNRESOLVED':String(value)))}
+function safeURL(value){
+  if(typeof value!=='string'||/[\s\\]/.test(value))return null;
+  try{const u=new URL(value);return u.protocol==='https:'&&['drive.google.com','docs.google.com'].includes(u.host)&&!u.username&&!u.password?u.href:null}catch{return null}
+}
+function card(row){
+  const c=el('article','','panel');
+  c.append(el('h2',row.title),el('span','Quellbytes: '+row.source_verification,'tag'),el('span',row.release_status,'tag warn'));
+  if(row.review_pending)c.append(el('span','Review offen','tag'));
+  const summary=document.createElement('dl');
+  pair(summary,'Artefakt-ID',row.artifact_id);pair(summary,'App-ID',row.app_id);
+  pair(summary,'Fachliche Freigabe',row.engineering_released?'FREIGEGEBEN':'NICHT FREIGEGEBEN');
+  c.append(summary,el('p',row.tags,'muted'));
+  const uri=safeURL(row.canonical_uri);
+  if(uri){const a=el('a','Originalquelle in Google Drive öffnen');a.href=uri;a.target='_blank';a.rel='noopener noreferrer';const p=el('p','');p.append(a);c.append(p)}
+  const details=document.createElement('details');details.append(el('summary','Quellen- und Prüfnachweise'));
+  const evidence=document.createElement('dl');pair(evidence,'Identitätsstatus',row.identity_status);
+  pair(evidence,'Dateigröße',row.bytes+' Byte');pair(evidence,'P3-Referenzen',row.p3_ids.length?row.p3_ids.join(', '):'Keine exakte Zuordnung');
+  pair(evidence,'Ledger-Abgleich','Kein Registrierungsnachweis in dieser Ansicht');
+  details.append(evidence,el('p','SHA-256: '+row.sha256,'hash'));c.append(details);return c;
+}
+function render(){
+  const term=q.value.trim().toLocaleLowerCase();
+  const found=rows.filter(row=>[row.title,row.tags,row.artifact_id,row.app_id,row.identity_status].join(' ').toLocaleLowerCase().includes(term));
+  document.getElementById('counter').textContent=found.length+' / '+rows.length+' Quellenartefakte';
+  cards.replaceChildren(...found.map(card));if(!found.length)cards.append(el('p','Keine Treffer.','muted'));
+}
+q.addEventListener('input',render);document.getElementById('reset').addEventListener('click',()=>{q.value='';render();q.focus()});render();
+</script></body></html>
