@@ -1,0 +1,30 @@
+{
+  "role_id": "ID03",
+  "account": "private",
+  "runtime": "OpenAI Codex Work /root; connectors and isolated Linux Python; no Windows access",
+  "captured_at": "2026-12-21T08:22:41+01:00",
+  "status": "INCOMPLETE_GLOBAL",
+  "registration_status": "REGISTRATION_PENDING",
+  "ledger_number": null,
+  "repo_head": "bed15f6799b247d88215723f997fdeb092d98f3c",
+  "documents": 454,
+  "added_document_ids": 34,
+  "missing_previous_document_ids": 0,
+  "changed_document_metadata": 0,
+  "folder_name_candidates": 657,
+  "added_folder_ids": 6,
+  "master_direct_documents": 86,
+  "pages": {
+    "documents": 5,
+    "folders": 7,
+    "master": 1
+  },
+  "git_delta": {
+    "commits_ahead": 5,
+    "added_files": 3,
+    "modified_files": 0,
+    "removed_files": 0
+  },
+  "current_sqlite": "BLOCKED_NOT_VERIFIED",
+  "global_completeness": false
+}
