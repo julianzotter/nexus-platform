@@ -1,8 +1,11 @@
+import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mcp_bridge'))
@@ -55,6 +58,56 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(json.loads(out.with_name(out.name + '.meta.json').read_text())['sha256'], meta['sha256'])
         with self.assertRaises(BridgeError):
             b.submit_result('WO-1', '../x.md', 'x', 'ID-02')
+
+
+    def test_git_does_not_inherit_stdin(self):
+        # Under the stdio transport stdin carries JSON-RPC; git must never read it (ND-20261216-1834 fault B).
+        b = NexusBridge(self.work, self.repo)
+        real_run = subprocess.run
+        with mock.patch('nexus_mcp_server.subprocess.run', side_effect=real_run) as run:
+            self.assertEqual(len(b.status()['repo_head']), 40)
+        self.assertIs(run.call_args.kwargs.get('stdin'), subprocess.DEVNULL)
+
+    @unittest.skipUnless(importlib.util.find_spec('mcp'), 'mcp SDK not installed')
+    def test_stdio_handshake_and_bridge_status(self):
+        # End-to-end over stdio, as an MCP client starts it (fault A: mcp 1.x and 2.x; fault B: no hang).
+        server = Path(__file__).resolve().parents[1] / 'mcp_bridge' / 'nexus_mcp_server.py'
+        env = dict(os.environ, NEXUS_WORK_ROOT=str(self.work), NEXUS_REPO_ROOT=str(self.repo), NEXUS_MCP_WRITE='0')
+        msgs = [
+            {'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {
+                'protocolVersion': '2025-06-18', 'capabilities': {},
+                'clientInfo': {'name': 'nexus-test', 'version': '0'}}},
+            {'jsonrpc': '2.0', 'method': 'notifications/initialized'},
+            {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'},
+            {'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call', 'params': {'name': 'bridge_status', 'arguments': {}}},
+        ]
+        proc = subprocess.Popen([sys.executable, str(server)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True, env=env, cwd=str(server.parent))
+        replies = {}
+        try:
+            for m in msgs:
+                proc.stdin.write(json.dumps(m) + '\n'); proc.stdin.flush()
+                if 'id' not in m:
+                    continue
+                while m['id'] not in replies:  # skip server notifications/log lines
+                    line = proc.stdout.readline()
+                    self.assertTrue(line, proc.stderr.read() if proc.poll() is not None else 'EOF')
+                    msg = json.loads(line)
+                    if 'id' in msg:
+                        replies[msg['id']] = msg
+        finally:
+            proc.stdin.close()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        names = {t['name'] for t in replies[2]['result']['tools']}
+        self.assertTrue({'bridge_status', 'read_repo_file', 'get_governance', 'submit_result'} <= names)
+        result = replies[3]['result']
+        self.assertFalse(result.get('isError'), result)
+        text = json.dumps(result)
+        self.assertIn('repo_head', text)
+        self.assertIn('"write_enabled\\": false', text)
 
 
 if __name__ == '__main__':
