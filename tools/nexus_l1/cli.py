@@ -1,4 +1,4 @@
-"""CLI: python -m tools.nexus_l1.cli {ingest|query|check} ...  Exit codes: 0 ok, 2 BLOCK, 11 governance, 12 format, 13 quality/OCR.
+"""CLI: python -m tools.nexus_l1.cli {ingest|query|check} ...  Exit codes: 0 ok/PASS, 2 BLOCK, REVIEW_REQUIRED or package integrity, 11 governance, 12 format, 13 quality/OCR.
 
 Output is always UTF-8 (console, redirect, pipe); --json-out writes a UTF-8 file without relying on the shell."""
 from __future__ import annotations
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from .common import emit_json, utf8_stdio
-from .gate import Package, check_claim
+from .gate import Package, PackageIntegrityError, check_claim
 from .pipeline import GovernanceError, ingest
 from .ocr import OcrUnavailable
 from .preparse import QualityError, UnsupportedFormat
@@ -29,6 +29,8 @@ def _args(argv: list[str] | None) -> argparse.Namespace:
     c.add_argument("--json-out", type=Path)
     c.add_argument("--cite", action="append", default=[]); c.add_argument("--informative", action="store_true")
     c.add_argument("--target", default="local_processing")
+    for s in (q, c):
+        s.add_argument("--root", help="expected root_hash from a trusted register")
     return p.parse_args(argv)
 
 
@@ -39,13 +41,15 @@ def main(argv: list[str] | None = None) -> int:
         if a.cmd == "ingest":
             print(ingest(a.src, a.doc_id, a.out, a.classification, a.decision, tuple(a.informative_annex), a.ocr))
             return 0
-        pkg = Package(a.pkg)
+        pkg = Package(a.pkg, a.root)
         if a.cmd == "query":
             emit_json(pkg.retrieve(a.text, a.k), a.json_out)
             return 0
         d = check_claim(pkg, a.claim, a.cite, not a.informative, a.target)
         emit_json(d.__dict__, a.json_out)
         return 0 if d.status == "PASS" else 2
+    except PackageIntegrityError as e:
+        print(f"BLOCK: {e}", file=sys.stderr); return 2
     except GovernanceError as e:
         print(f"GOVERNANCE: {e}", file=sys.stderr); return 11
     except UnsupportedFormat as e:
