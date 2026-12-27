@@ -57,7 +57,7 @@ dann im Control Tower `bridges` → *Neu*.
 |---|---|
 | `Start-NexusLocal.cmd` | Start über die Aufgabenplanung + Dashboard öffnen |
 | `Stop-NexusLocal.cmd` | geordneter Stopp; bleibt gestoppt bis zum nächsten Start |
-| `Test-NexusLocal.ps1` | Abnahme T1–T9 (PASS / FAIL / NOT_RUN) |
+| `Test-NexusLocal.ps1` | Abnahme T1–T9 (PASS / FAIL / NOT_RUN / NOT_CONFIGURED). T7 prüft Modell und Digest, Antworttext und GPU getrennt; T8 verlangt die erwarteten Brückenregeln |
 | `Setup-NexusModels.ps1 [-NoPull]` | Ollama-Umgebung, Varianten, Messung, Standardmodell |
 | `Install-NexusLocal.ps1 -Uninstall` | Aufgabe abmelden (nichts wird gelöscht) |
 
@@ -71,7 +71,12 @@ dann im Control Tower `bridges` → *Neu*.
 
 Die KV-Cache-Kosten sind klein (32 KiB/Token f16, nur 8 von 32 Schichten mit voller Attention).
 Die 32K-Stufe gilt trotzdem erst als gesetzt, wenn `Setup-NexusModels.ps1` auf dem Rechner 100 % GPU und
-mindestens 15 Tokens/s gemessen hat. Das Skript wählt das Standardmodell nach dieser Messung.
+mindestens 15 Tokens/s gemessen hat.
+
+Automatische Modellwahl (`windows/NexusGates.ps1`): feste Reihenfolge `-DefaultModel` (`nexus-q35-9b-16k`), dann `-FallbackModel`
+(`nexus-q35-4b-32k`). Ein Kandidat braucht kalt und warm 100 % GPU und mindestens `-MinReserveMiB` freie VRAM-Reserve sowie warm
+15 Tokens/s. Vorgabe ist 500 MiB (bestehende Sperrgrenze, siehe `MEASUREMENTS.md`). Ein fehlender Messwert gilt als nicht bestanden.
+32K wird nie automatisch Standard, nur mit `-DefaultModel nexus-q35-9b-32k`.
 
 DeepSeek Harness: Base URL `http://127.0.0.1:11434/v1`, Model-ID = Standardmodell, neue Session.
 
@@ -120,6 +125,19 @@ Actions und Auth werden nicht übernommen.
 
 Echte Bidirektionalität auf demselben Ordner, Schreib-Tools über MCP, Web-Fetch, Tunnel nach außen,
 automatisches `git push` von WORK und automatische Skill-Aktivierung. Begründung: Review G01–G06.
+
+## Systemcheck (nur lesend, jedes Gerät)
+
+`Test-NexusSystem.cmd [DEV-ID]` (Doppelklick) oder `Test-NexusSystem.ps1 -Device DEV-LEGION-LT [-DeepLocal] [-PublishToDrive]`.
+Kern ist `nexus_syscheck.py` (nur Standardbibliothek).
+
+- S01–S11: System, Ollama-Umgebung (Soll/Ist), GPU, Ollama-Modelle und CPU-Offload, Ports, AnythingLLM, MCP-Gateway
+  (401 ohne Token), Control Tower, Drive/OneDrive/Runtime, Werkzeuge, Aufgabe `NEXUS-LocalStack`.
+- S12–S14 (Referenzstand): Digest, Quantisierung, Template- und Lizenz-Hash je Modell; Versionen von Open WebUI, LM Studio,
+  AnythingLLM und Docker; Konfigurations-Hash, Brückenregeln, installierter App-Commit und Repo-Commit.
+- Secrets erscheinen nur als `SET`/`NOT_SET`. Report: `%LOCALAPPDATA%\NEXUS\local\reports\syscheck_*.json|.md|.sha256`.
+
+`Setup-NexusModels.ps1 -NoPull` ist kein Inventarbefehl, weil es Umgebung, Varianten und Konfiguration ändert.
 
 ## Hardware-Abnahme
 

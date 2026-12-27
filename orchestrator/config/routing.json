@@ -30,7 +30,7 @@
     "local": {
       "kind": "ollama",
       "base_url": "http://localhost:11434",
-      "model": "qwen2.5:7b",
+      "model": "nexus-q35-9b-16k",
       "env_key": null,
       "num_ctx": 16384
     },
