@@ -1,4 +1,4 @@
-"""pytest: Träger-Nachweise (nachweis.py) auf synthetischem Blatt im Zeilenmodell D-S3."""
+"""pytest: Träger-Nachweise (nachweis.py) auf synthetischem Blatt im Zeilenmodell der FT-Matrix."""
 from __future__ import annotations
 
 import sys
@@ -29,7 +29,7 @@ def _ws(vals: dict[int, list], konsole_label: str = "KONSOLENAUSLASTUNG", ges: b
 
 
 def test_grenzen_und_zellbezug():
-    bc = scan_sheet("EG-X", _ws({34: [0.5, 1.06], 57: [1.05, 1.051], 66: [1.0], 72: [1.001], 245: [0.9]}))
+    bc = scan_sheet("T-1", _ws({34: [0.5, 1.06], 57: [1.05, 1.051], 66: [1.0], 72: [1.001], 245: [0.9]}))
     c = bc.checks
     assert (c["V"].eta_max, c["V"].cell, c["V"].n_over_lim) == (1.06, "H34", 1)
     assert c["FUGE"].n_over_1 == 2 and c["FUGE"].n_over_lim == 1          # 1,05 hält, 1,051 nicht
@@ -38,17 +38,17 @@ def test_grenzen_und_zellbezug():
 
 
 def test_rfem_platzhalter_und_fehlerzellen():
-    bc = scan_sheet("1OG-J", _ws({22: ["?", 10], 24: [None, "?"], 33: ["#VALUE!"]}))
+    bc = scan_sheet("T-2", _ws({22: ["?", 10], 24: [None, "?"], 33: ["#VALUE!"]}))
     assert bc.rfem_missing == ["G22", "H24"] and bc.errors == ["G33"]
     assert bc.status == "GESPERRT"
 
 
 def test_konsole_als_gesamt_unter_z200_und_db_teil_eta():
-    bc = scan_sheet("4OG-1", _ws({156: [1.2], 162: [1.3]}, konsole_label="GESAMTAUSLASTUNG", ges=False))
+    bc = scan_sheet("T-3", _ws({156: [1.2], 162: [1.3]}, konsole_label="GESAMTAUSLASTUNG", ges=False))
     assert bc.checks["KONS"].row == 156 and bc.checks["KONS"].eta_max == 1.2
     assert bc.checks["DB"].row is None and bc.checks["DB"].partial and bc.checks["DB"].eta_max == 1.3
 
 
 def test_alles_in_grenze_planbar():
-    bc = scan_sheet("4OG-X", _ws({34: [0.9], 57: [1.04], 66: [1.05], 72: [1.0], 156: [0.8], 245: [0.99]}))
+    bc = scan_sheet("T-4", _ws({34: [0.9], 57: [1.04], 66: [1.05], 72: [1.0], 156: [0.8], 245: [0.99]}))
     assert bc.reasons() == [] and bc.status.startswith("PLANBAR")

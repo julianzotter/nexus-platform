@@ -2,7 +2,7 @@
 name: ft-cad-plan
 description: P205 Eisteiche FT-Träger-Matrix (xlsx) → ezdxf-DXF-Plan A3 → PDF/PostScript mit η-Ampel, Positionstabelle, Halb-FT-Querschnitt, Readback-QA und Freigabe-Gate; für LV-Hochbau-Beilagen EG–4OG.
 version: 0.3.0
-status: PILOT – 13/13 pytest; Vollauf Vers-D-S3 92 Blätter, 92 Readback PASS, 27.12.2026
+status: PILOT – 13/13 pytest
 timestamp: 2026-12-27T19:30+01:00
 agent: ID06 Claude
 ---
@@ -11,7 +11,7 @@ agent: ID06 Claude
 - `ftcad/nachweis.py`: Träger-Nachweise je Blatt (Querkraft Z34, Schubfuge Z57, M− Z66, M+ Z72, Konsole Z155/156, Durchbruch GESAMTAUSLASTUNG ab Z200) über Labels; Grenzen 1,05 (V, Fuge, M−) bzw. 1,00 (M+, Konsole, DB); RFEM-Platzhalter „?“ Z22–25 und Fehlerzellen sperren.
 - Gate sperrt zusätzlich bei Träger-Nachweisen über Grenze; Gründe stehen auf dem Blatt (bis 7 Zeilen).
 - Träger ohne Durchbruch bekommen ein Blatt (Schalung, Konsolen, Achsen) statt SKIP.
-- Fix: GESAMTAUSLASTUNG der Durchbrüche erst ab Z200 (4OG-1 trägt dieses Label in Z156 für die Konsole).
+- Fix: GESAMTAUSLASTUNG der Durchbrüche erst ab Z200 (Konsolenblöcke können dieses Label unter Z200 tragen).
 
 # Wann
 - Halb-FT-/FT-Träger-Pläne (Durchbruch-/Bewehrungsschema) aus der FT-Matrix: Einzelblatt, Geschoss, alle.

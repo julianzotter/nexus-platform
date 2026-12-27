@@ -1,6 +1,6 @@
 """Träger-Nachweise je Ergebnisblatt (V, Schubfuge, M−, M+, Konsole, Durchbruch) aus gespeicherten Werten.
 
-Read-only. Zeilen über Labels in Spalten A–F gefunden (nicht fest verdrahtet), Grenzen laut Restliste D-S3.
+Read-only. Zeilen über Labels in Spalten A–F gefunden (nicht fest verdrahtet), Grenzen siehe LIMITS.
 Ergebnis: je Nachweis Maximum mit Zellbezug, Anzahl > 1,00 und > Grenze, Fehlerzellen, RFEM-Platzhalter.
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from openpyxl.utils import get_column_letter as L
 
-# Grenzen: Projektvorgabe laut Restliste D-S3 (26.12.2026); 1,05 = Sichtungsgrenze, EC2 selbst verlangt η ≤ 1,00
+# Grenzen: 1,05 = Sichtungsgrenze, EC2 selbst verlangt η ≤ 1,00
 LIMITS: dict[str, float] = {"V": 1.05, "FUGE": 1.05, "M-": 1.05, "M+": 1.00, "KONS": 1.00, "DSUK": 1.00, "DB": 1.00}
 NAMES: dict[str, str] = {"V": "Querkraft", "FUGE": "Schubfuge", "M-": "Stützmoment", "M+": "Feldmoment",
                          "KONS": "Konsole", "DSUK": "Konsole Druckstrebe", "DB": "Durchbruch"}
@@ -82,7 +82,7 @@ def find_check_rows(grid: list[list]) -> tuple[dict[str, int | None], list[int]]
     after = lambda a, k=0: ([n for n in lab["NW"] if a and n > a] + [None] * 2)[k]   # noqa: E731
     first = lambda k: lab[k][0] if lab[k] else None                                  # noqa: E731
     ges = [r for r in lab["GES"] if r >= 200]
-    kons = first("KONS") or next((r for r in lab["GES"] if r < 200), None)            # 4OG-1: Konsole = Z156 GESAMT
+    kons = first("KONS") or next((r for r in lab["GES"] if r < 200), None)            # Konsolenblock mit Label GESAMT unter Z200
     rows = {"V": after(first("QUER")), "FUGE": after(first("VED")), "M-": after(first("MOM")),
             "M+": after(first("MOM"), 1), "KONS": kons, "DSUK": first("DSUK"), "DB": ges[0] if ges else None}
     posnw = [r + 1 for r in lab["POSNW"] if 158 <= r <= 175 and r + 1 in lab["NW"]]
