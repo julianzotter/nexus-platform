@@ -26,8 +26,9 @@ def run(xlsx: Path, sheets: list[str] | None, storeys: list[str] | None, out: Pa
     for bs in load_workbook_sheets(xlsx, sheets):
         if storeys and bs.storey not in storeys:
             continue
-        if not bs.openings or not bs.contour:
-            results.append({"sheet": bs.sheet, "status": "SKIP – keine Durchbrüche", "issues": bs.issues})
+        if not bs.contour:
+            results.append({"sheet": bs.sheet, "status": "SKIP – keine Kontur", "issues": bs.issues,
+                            "gate_reasons": [f"Träger: {c}" for c in bs.beam_checks]})
             continue
         (out / f"{bs.sheet}_FTBeam.json").write_text(json.dumps(bs.to_dict(), ensure_ascii=False, indent=1),
                                                      encoding="utf-8")

@@ -106,6 +106,7 @@ class BeamSheet:
     corbels: list[tuple[float, int]] = field(default_factory=list)     # (x [m], 1=links/2=rechts) aus Z15
     contour: list[tuple[float, float, float]] = field(default_factory=list)  # (x [m], h [cm], h1 [cm])
     sections: list[dict] = field(default_factory=list)                 # BT-Querschnitte (MRd-Katalog)
+    beam_checks: list[str] = field(default_factory=list)               # Sperrgründe Träger-Nachweise (nachweis.py)
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -126,4 +127,5 @@ def beam_from_dict(d: dict) -> BeamSheet:
     return BeamSheet(d["sheet"], d["storey"], d["axis"], d["axis_group"], ops, d["source_file"],
                      d["source_sha256"], d["x_min_m"], d["x_max_m"], d.get("issues", []),
                      [tuple(a) for a in d.get("axes", [])], [tuple(c) for c in d.get("corbels", [])],
-                     [tuple(c) for c in d.get("contour", [])], d.get("sections", []))
+                     [tuple(c) for c in d.get("contour", [])], d.get("sections", []),
+                     d.get("beam_checks", []))
