@@ -76,6 +76,8 @@ class Orchestrator:
                 system, 0.0)["text"]
         out = {"route": route, "members": members, "answers": answers, "consensus": consensus, "quorum": quorum,
                "valid_answers": len(valid),
+               "status": "CONSENSUS_UNVERIFIED" if consensus else "DRAFT_DISSENT" if quorum else "NO_QUORUM",
+               "result": next(iter(valid.values())) if consensus else None,  # only field for automated use
                "synthesis": synth or next(iter(valid.values()))}
         self._audit(out, prompt)
         return out
@@ -83,7 +85,7 @@ class Orchestrator:
     def _audit(self, out, prompt):
         d = self.root / "COMMUNICATION/audit"; d.mkdir(parents=True, exist_ok=True)
         rec = {"ts": dt.datetime.now(dt.timezone.utc).isoformat(), "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-               **{k: out[k] for k in ("route", "provider", "consensus") if k in out}}
+               **{k: out[k] for k in ("route", "provider", "consensus", "status") if k in out}}
         with open(d / f"{dt.date.today():%y_%m_%d}_audit.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
