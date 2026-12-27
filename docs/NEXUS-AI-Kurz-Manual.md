@@ -54,7 +54,7 @@ python -m nexus_orch.cli run research "Recherchiere Thema X und nenne die Quelle
 
 - **Fallback:** Fällt der Hauptanbieter aus, wird der nächste genutzt; der Fehler wird protokolliert.
 - **Privacy Hard Gate:** Anfragen mit `VERTRAULICH`, `CONFIDENTIAL` oder `[P3]` laufen nur lokal, ohne Cloud-Fallback.
-- **Model Council:** Mehrere Modelle beantworten dieselbe Frage; bei Abweichungen entsteht eine Synthese (Konsens / Abweichungen / Empfehlung).
+- **Model Council:** Mehrere Modelle beantworten dieselbe Frage; bei Abweichungen entsteht ein DRAFT (Exit 10) mit allen Positionen nebeneinander, keine Zusammenfassung. Verglichen wird der Wortlaut; frei formulierte Antworten ergeben deshalb fast immer DRAFT.
 - **Lessons:** Erfahrungsregeln werden gespeichert (Status PROPOSED) und können gesucht werden.
 - **Audit:** Das Protokoll enthält nur den Prompt-Hash, keinen Klartext.
 
@@ -86,7 +86,7 @@ python -m nexus_orch.cli registry
 - `status` prüft nur, ob Schlüssel vorhanden sind, nicht ihre Gültigkeit und nicht, ob Ollama läuft.
 - Der Aufgabentyp muss selbst angegeben werden.
 - Lessons werden nicht automatisch an jede Anfrage angehängt.
-- Das Council-Ergebnis ist eine KI-Zusammenfassung, keine fachliche Freigabe.
+- Auch ein Council-Konsens ist keine fachliche Freigabe.
 - Eine Suche in eigenen Dokumenten ist nicht angebunden: Das Inventar (858 Objekte, inkl. Ordner) listet nur Dateien; OCR, Chunking und Vektorindex stehen laut Bericht noch aus.
 
 ## PDF-Export

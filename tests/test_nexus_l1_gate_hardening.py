@@ -154,6 +154,24 @@ def test_omitted_condition_is_reported(pkg: Package) -> None:
     assert any(w.startswith("W1_CONDITION_OMITTED") for w in d.warnings)
 
 
+def test_omitted_condition_notifies_logs_and_continues(pkg_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """ID01 2026-12-27: an omitted condition must not stop the run; it is reported and documented."""
+    log = tmp_path / "n.jsonl"
+    args = ["check", str(pkg_dir), "Für Brettschichtholz darf γM = 1,25 angesetzt werden.", "--cite", "T#2.1(3)", "--notice-log"]
+    assert main([*args, str(log)]) == 0
+    assert "HINWEIS: W1_CONDITION_OMITTED:sofern" in capsys.readouterr().err
+    row = json.loads(log.read_text(encoding="utf-8"))
+    assert row["status"] == "PASS" and row["cited"] == ["T#2.1(3)"] and row["warnings"]
+    assert main([*args, str(tmp_path / "missing" / "n.jsonl")]) == 0        # unwritable log does not stop either
+    assert "Protokoll nicht geschrieben" in capsys.readouterr().err
+
+
+def test_clean_pass_writes_no_notice(pkg_dir: Path, tmp_path: Path) -> None:
+    log = tmp_path / "n.jsonl"
+    assert main(["check", str(pkg_dir), "Fugenbreite ≤ 20 mm", "--cite", "T#2.2(1)", "--notice-log", str(log)]) == 0
+    assert not log.exists()
+
+
 def test_review_exits_nonzero(pkg_dir: Path) -> None:
     assert main(["check", str(pkg_dir), "kmod für Vollholz beträgt 0,60.", "--cite", "T#2.3:tab(2.1)"]) == 2
 

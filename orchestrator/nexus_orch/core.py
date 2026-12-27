@@ -8,6 +8,7 @@ def load_config(path=None):
     return json.loads(pathlib.Path(path or ROOT / "config/routing.json").read_text(encoding="utf-8"))
 
 MIN_COUNCIL = 2
+EXIT_DRAFT = 10  # 0 = COMMIT-faehig, 10 = DRAFT, 20 = FAIL_CLOSED
 
 def _norm(s):
     return " ".join(unicodedata.normalize("NFKC", s).casefold().split())
@@ -67,23 +68,20 @@ class Orchestrator:
             groups.setdefault(norm(v), []).append(k)
         quorum = len(valid) >= MIN_COUNCIL  # O-01: Konsens erst ab 2 gueltigen Antworten
         consensus = quorum and len(groups) == 1
-        synth = None
-        if quorum and not consensus:
-            judge = r["primary"] if r["primary"] in valid else next(iter(valid))
-            body = "\n\n".join(f"### {k}\n{v}" for k, v in valid.items())
-            synth = self.providers[judge].complete(
-                f"Frage:\n{prompt}\n\nAntworten:\n{body}\n\nSynthetisiere: 1) Konsens, 2) Abweichungen je Modell, 3) begruendete Empfehlung.",
-                system, 0.0)["text"]
+        # ID01 2026-12-27: dissent (or no quorum) yields DRAFT with all positions, never a synthesis as result.
+        status = "CONSENSUS" if consensus else "DRAFT"
         out = {"route": route, "members": members, "answers": answers, "consensus": consensus, "quorum": quorum,
-               "valid_answers": len(valid),
-               "synthesis": synth or next(iter(valid.values()))}
+               "valid_answers": len(valid), "status": status, "exit_code": 0 if consensus else EXIT_DRAFT,
+               "reason": None if consensus else "DISSENT" if quorum else "NO_QUORUM",
+               "positions": [{"members": m, "answer": valid[m[0]]} for m in groups.values()],
+               "synthesis": next(iter(valid.values())) if consensus else None}
         self._audit(out, prompt)
         return out
 
     def _audit(self, out, prompt):
         d = self.root / "COMMUNICATION/audit"; d.mkdir(parents=True, exist_ok=True)
         rec = {"ts": dt.datetime.now(dt.timezone.utc).isoformat(), "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-               **{k: out[k] for k in ("route", "provider", "consensus") if k in out}}
+               **{k: out[k] for k in ("route", "provider", "consensus", "status", "reason") if k in out}}
         with open(d / f"{dt.date.today():%y_%m_%d}_audit.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 

@@ -7,7 +7,7 @@ decide; they do NOT prove that a source supports a claim. Three outcomes:
   review codes R1 term not in source, R2 value binding unclear, R3 condition not in source,
               R4 qualifier (ohne, nur, ...) omitted
                                                                          -> REVIEW_REQUIRED
-  warnings    W1 the source states a condition that the claim omits      -> no status change
+  warnings    W1 the source states a condition that the claim omits      -> notice only, run continues (ID01 2026-12-27)
 Out of scope: role swaps without numbers ("A bears on B"), unit conversion except MPa = N/mm2 and
 kPa = kN/m2, spelled-out numbers (reported as R1).
 """
@@ -296,5 +296,5 @@ def compare(claim: str, sources: list[str], context: str = "") -> tuple[list[str
         reasons += _match_quantity(q, qty)
     for u in c.units:
         reasons += _match_unit(u, units, bool(RE_QTY.search(u.text)))
-    omitted = any(u.cond for u in units) and not any(u.cond for u in c.units)
-    return list(dict.fromkeys(reasons)), ["W1_CONDITION_OMITTED"] if omitted else []
+    omitted = [] if any(u.cond for u in c.units) else [f"W1_CONDITION_OMITTED:{u.text[:80]}" for u in units if u.cond]
+    return list(dict.fromkeys(reasons)), list(dict.fromkeys(omitted))

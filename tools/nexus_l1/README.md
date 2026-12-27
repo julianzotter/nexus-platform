@@ -40,7 +40,9 @@ Exit 13 = quality gate (>50 % font-encoded pages, OCR required).
   Vertrauensanker von außen: `--root <root_hash>` bzw. `Package(dir, expected_root=...)`. Ohne ihn ist nur Unversehrtheit belegt, nicht Herkunft.
 - **Aussagebindung (`claimcheck.py`):** G7 Einheit, G8 Zahl gehört zu anderer Größe, G9 Vergleich/Verneinung, G10 muss/soll/darf,
   G11 fremdes Formelzeichen → BLOCK. R1 fremder Begriff, R2 Zuordnung unklar, R3 fremde Bedingung, R4 „ohne/nur“ weggelassen → REVIEW_REQUIRED.
-  W1 = Bedingung der Quelle fehlt in der Aussage (nur Warnung).
+  W1 = Bedingung der Quelle fehlt in der Aussage. Der Lauf geht weiter (Exit 0). Hinweis auf stderr und Eintrag im Protokoll (ID01, 27.12.2026).
+- **Protokoll:** `check` schreibt jede Entscheidung mit Grund oder Hinweis nach `gate-notices.jsonl` neben dem Paket (`--notice-log`).
+  Die Datei enthält Aussagen und kurze Bedingungstexte aus der Quelle, daher lokal halten.
 - **PASS heißt:** kein Widerspruch nach diesen Wortregeln gefunden. Es ist kein Beweis, dass die Quelle die Aussage trägt.
 - **Grenzen:** Rollentausch ohne Zahl, Umrechnung außer MPa = N/mm² und kPa = kN/m², Zahlwörter (→ R1), Tausendertrennzeichen.
   Freie Umschreibungen landen oft in REVIEW_REQUIRED. An echten Normpaketen nicht gemessen.
