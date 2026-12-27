@@ -11,10 +11,13 @@ from dataclasses import dataclass, field
 
 from openpyxl.utils import get_column_letter as L
 
-# Grenzen: 1,05 = Sichtungsgrenze, EC2 selbst verlangt η ≤ 1,00
-LIMITS: dict[str, float] = {"V": 1.05, "FUGE": 1.05, "M-": 1.05, "M+": 1.00, "KONS": 1.00, "DSUK": 1.00, "DB": 1.00}
+# Grenzen: EC2 streng η ≤ 1,00 (z. B. EN 1992-1-1 §6.2.5 Gl. 6.23). SICHTUNG = alte Projektgrenze 1,05 (Quelle unbelegt),
+# nur noch als Hinweis im Text.
+LIMITS: dict[str, float] = {k: 1.00 for k in ("V", "FUGE", "M-", "M+", "KONS", "DSUK", "DB", "KONS_H")}
+SICHTUNG: dict[str, float] = {"V": 1.05, "FUGE": 1.05, "M-": 1.05}
 NAMES: dict[str, str] = {"V": "Querkraft", "FUGE": "Schubfuge", "M-": "Stützmoment", "M+": "Feldmoment",
-                         "KONS": "Konsole", "DSUK": "Konsole Druckstrebe", "DB": "Durchbruch"}
+                         "KONS": "Konsole", "DSUK": "Konsole Druckstrebe", "DB": "Durchbruch",
+                         "KONS_H": "Konsole Zugband mit H_Ed=0,1F_Ed (B 1992-1-1 25.4.1 d, Nachrechnung)"}
 FIRST_COL, STATION_ROW, RFEM_ROWS = 7, 10, range(22, 26)
 
 
@@ -42,7 +45,8 @@ class BeamChecks:
 
     def reasons(self) -> list[str]:
         """Sperrgründe (leer = alle Nachweise innerhalb Grenze, Daten vollständig)."""
-        r = [f"{NAMES[c.key]} η {c.eta_max:.3f} > {c.limit:.2f} ({c.cell}, {c.n_over_lim}×)".replace(".", ",")
+        r = [(f"{NAMES[c.key]} η {c.eta_max:.3f} > {c.limit:.2f} ({c.cell}, {c.n_over_lim}×)"
+              + (" [≤ 1,05]" if c.key in SICHTUNG and c.eta_max <= SICHTUNG[c.key] + 1e-9 else "")).replace(".", ",")
              for c in self.checks.values() if c.n_over_lim]
         if self.rfem_missing:
             r.append(f"RFEM-Werte fehlen: {len(self.rfem_missing)} Zellen ({self.rfem_missing[0]} …)")
@@ -65,7 +69,8 @@ def _label_rows(grid: list[list]) -> dict[str, list[int]]:
     """Alle Zeilen je Label-Muster (Spalten A–F)."""
     pats = {"QUER": r"QUERKRAFTBEMESSUNG", "VED": r"^v,Ed$", "MOM": r"MOMENTENBEMESSUNG", "NW": r"^Nachweis$",
             "KONS": r"KONSOLENAUSLASTUNG", "DSUK": r"Druckstrebe-UK", "GES": r"GESAMTAUSLASTUNG",
-            "POSNW": r"^Pos\.?\s*[1-5]\b"}
+            "POSNW": r"^Pos\.?\s*[1-5]\b", "SCHL": r"^SCHLAUFEN", "KL": r"Konsolenlänge", "KH": r"Konsolenhöhe",
+            "B": r"^Breite$", "H": r"^Gesamthöhe", "H1": r"^Höhe Vergussfuge", "KON": r"^Konsole \("}
     out: dict[str, list[int]] = {k: [] for k in pats}
     for r, row in enumerate(grid, 1):
         for v in row[:6]:
@@ -86,7 +91,23 @@ def find_check_rows(grid: list[list]) -> tuple[dict[str, int | None], list[int]]
     rows = {"V": after(first("QUER")), "FUGE": after(first("VED")), "M-": after(first("MOM")),
             "M+": after(first("MOM"), 1), "KONS": kons, "DSUK": first("DSUK"), "DB": ges[0] if ges else None}
     posnw = [r + 1 for r in lab["POSNW"] if 158 <= r <= 175 and r + 1 in lab["NW"]]
+    rows["KONS_H"] = first("SCHL") + 1 if first("SCHL") else None                     # Pos.1 Schlaufen, Nachweis
+    rows.update({f"_{k}": first(k) for k in ("KL", "KH", "H", "H1", "KON")})          # Hilfszeilen, nicht geprüft
     return rows, posnw
+
+
+def konsole_h(get, rows: dict, c: int) -> float | None:
+    """η Pos.1 mit H_Ed = 0,1·F_Ed: Ftd = F·a/z + H_Ed (B 1992-1-1:2018 25.4.1 d, Gl. 39; a, z nach Gl. 41/42 wie Mappe)."""
+    eta, k = _num(get(rows["KONS_H"], c)), _num(get(rows["_KON"], c))
+    if eta is None or k not in (1.0, 2.0):
+        return None
+    l = _num(get(rows["_KL"], c)) or 30.0                                              # Mappe: IF(l=0,30,l)
+    hc = _num(get(rows["_KH"], c)) or ((_num(get(rows["_H"], c)) or 0) - (_num(get(rows["_H1"], c)) or 0) - 1) / 2
+    d = hc - 3.5 - 1 - 0.5                                                             # Mappe: Deckung + Bügel + 1/2 d
+    if d <= 0:
+        return None
+    a_z = (l / 2 + 5.0 + 0.12 * d) / (0.9 * d)
+    return eta * (a_z + 0.1) / a_z
 
 
 def scan_sheet(name: str, ws, max_row: int = 300) -> BeamChecks:
@@ -94,11 +115,15 @@ def scan_sheet(name: str, ws, max_row: int = 300) -> BeamChecks:
     grid = [list(r) for r in ws.iter_rows(min_row=1, max_row=max_row, values_only=True)]
     rows, posnw = find_check_rows(grid)
     bc = BeamChecks(name, {k: Check(k, r, partial=(k == "DB" and r is None and bool(posnw)))
-                           for k, r in rows.items()})
+                           for k, r in rows.items() if not k.startswith("_")})
     get = lambda r, c: grid[r - 1][c - 1] if r and r <= len(grid) and c <= len(grid[r - 1]) else None  # noqa: E731
     cols = [c for c in range(FIRST_COL, max(map(len, grid)) + 1) if _num(get(STATION_ROW, c)) is not None]
     for c in cols:
         for k, ch in bc.checks.items():
+            if k == "KONS_H":
+                if ch.row:
+                    _account(ch, konsole_h(get, rows, c), f"{L(c)}{ch.row}")
+                continue
             cand = [ch.row] if ch.row else (posnw if ch.partial else [])
             for r in cand:
                 _account(ch, _num(get(r, c)), f"{L(c)}{r}")

@@ -159,8 +159,12 @@ def read_sheet(g: Grid, title: str, rows: dict, cat: list[dict], src: Path, dige
 
 
 def load_workbook_sheets(xlsx: Path, sheets: list[str] | None = None,
-                         cfg_path: Path = CFG_DEFAULT) -> list[BeamSheet]:
-    """Liest Ergebnisblätter EG…4OG (oder Auswahl). Quelle bleibt unverändert."""
+                         cfg_path: Path = CFG_DEFAULT, extra: dict[str, list[str]] | None = None) -> list[BeamSheet]:
+    """Liest Ergebnisblätter EG…4OG (oder Auswahl). Quelle bleibt unverändert.
+
+    extra: zusätzliche Sperrgründe je Blatt aus einer externen Prüfung (z. B. Formel-Audit),
+    werden wie Träger-Nachweise ins Gate übernommen.
+    """
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     digest = sha256(xlsx)
     wb = load_workbook(xlsx, data_only=True, read_only=True)
@@ -170,7 +174,7 @@ def load_workbook_sheets(xlsx: Path, sheets: list[str] | None = None,
         g = Grid(wb[n], cfg["max_row"])
         rows, notes = find_rows(g, cfg)
         bs = read_sheet(g, n, rows, cat, xlsx, digest)
-        bs.beam_checks = scan_sheet(n, wb[n], cfg["max_row"]).reasons()
+        bs.beam_checks = scan_sheet(n, wb[n], cfg["max_row"]).reasons() + list((extra or {}).get(n, []))
         bs.issues += notes + [f"Querschnitt {s['b']:g}/{s['h']:g}/h1 {s['h1']:g}: {s['issue']}"
                               for s in bs.sections if s["issue"]]
         if not rows.get("eta"):

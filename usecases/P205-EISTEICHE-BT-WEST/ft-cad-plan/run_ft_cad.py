@@ -20,10 +20,10 @@ from ftcad.sheetset import build_dxf
 
 
 def run(xlsx: Path, sheets: list[str] | None, storeys: list[str] | None, out: Path,
-        approved_by: str | None, postscript: bool) -> list[dict]:
+        approved_by: str | None, postscript: bool, extra: dict[str, list[str]] | None = None) -> list[dict]:
     out.mkdir(parents=True, exist_ok=True)
     results = []
-    for bs in load_workbook_sheets(xlsx, sheets):
+    for bs in load_workbook_sheets(xlsx, sheets, extra=extra):
         if storeys and bs.storey not in storeys:
             continue
         if not bs.contour:
@@ -49,8 +49,11 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=Path("OUT_FT_CAD"))
     ap.add_argument("--approved-by", help="nur ID01 nach Prüfung – sonst Stempel VORABZUG")
     ap.add_argument("--no-ps", action="store_true")
+    ap.add_argument("--extra-checks", type=Path,
+                    help="JSON {Blatt: [Sperrgrund, …]} aus externer Prüfung, geht ins Gate ein")
     a = ap.parse_args()
-    res = run(a.xlsx, None if a.all else a.sheets, a.storey, a.out, a.approved_by, not a.no_ps)
+    extra = json.loads(a.extra_checks.read_text(encoding="utf-8")) if a.extra_checks else None
+    res = run(a.xlsx, None if a.all else a.sheets, a.storey, a.out, a.approved_by, not a.no_ps, extra)
     stamp = datetime.now().astimezone().isoformat(timespec="seconds")
     (a.out / "RUN_RESULT.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     with open(a.out / "RUNLOG.md", "a", encoding="utf-8") as log:

@@ -14,11 +14,11 @@ ANNO_LAYERS = ["FT_ANNO", "FT_BEMASSUNG", "FT_ETA_OK", "FT_ETA_GELB", "FT_ETA_RO
 
 
 def gate(bs: BeamSheet, approved_by: str | None) -> tuple[str, list[str]]:
-    """FREIGEGEBEN nur: alle η (Gesamt) ≤ 1,05, Träger-Nachweise in Grenze, 0 Datenbefunde, kein Teil-η, ID01."""
+    """FREIGEGEBEN nur: alle η ≤ 1,00 (DB + Träger-Nachweise), 0 Datenbefunde, kein Teil-η, Human Gate ID01."""
     r = []
-    bad = [o for o in bs.openings if o.eta_cls not in ("OK", "GELB")]
+    bad = [o for o in bs.openings if o.eta_cls != "OK"]          # streng η ≤ 1,00 (EC2), GELB sperrt
     if bad:
-        r.append(f"{len(bad)} DB mit η ROT/FEHLT/NEGATIV")
+        r.append(f"{len(bad)} DB mit η > 1,00 / FEHLT / NEGATIV")
     r += [f"Träger: {c}" for c in bs.beam_checks]
     if any(o.eta_src != "GESAMT" for o in bs.openings):
         r.append("Teil-η (keine GESAMTAUSLASTUNG)")
