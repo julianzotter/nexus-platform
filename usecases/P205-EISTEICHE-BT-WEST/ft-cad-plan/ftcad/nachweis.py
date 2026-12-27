@@ -110,12 +110,17 @@ def konsole_h(get, rows: dict, c: int) -> float | None:
     return eta * (a_z + 0.1) / a_z
 
 
-def scan_sheet(name: str, ws, max_row: int = 300) -> BeamChecks:
-    """Ein Trägerblatt auswerten: Maxima, Überschreitungen, Fehlerzellen, RFEM-Platzhalter."""
+def scan_sheet(name: str, ws, max_row: int = 300, h_ed_included: bool = False) -> BeamChecks:
+    """Ein Trägerblatt auswerten: Maxima, Überschreitungen, Fehlerzellen, RFEM-Platzhalter.
+
+    h_ed_included: die Mappe rechnet H_Ed = 0,1·F_Ed im Konsolen-Zugband bereits selbst
+    → keine zusätzliche Nachrechnung KONS_H (sonst doppelt).
+    """
     grid = [list(r) for r in ws.iter_rows(min_row=1, max_row=max_row, values_only=True)]
     rows, posnw = find_check_rows(grid)
     bc = BeamChecks(name, {k: Check(k, r, partial=(k == "DB" and r is None and bool(posnw)))
-                           for k, r in rows.items() if not k.startswith("_")})
+                           for k, r in rows.items() if not k.startswith("_")
+                           and not (h_ed_included and k == "KONS_H")})
     get = lambda r, c: grid[r - 1][c - 1] if r and r <= len(grid) and c <= len(grid[r - 1]) else None  # noqa: E731
     cols = [c for c in range(FIRST_COL, max(map(len, grid)) + 1) if _num(get(STATION_ROW, c)) is not None]
     for c in cols:

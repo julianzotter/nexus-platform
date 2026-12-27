@@ -1,11 +1,14 @@
 ---
 name: ft-cad-plan
 description: P205 Eisteiche FT-Träger-Matrix (xlsx) → ezdxf-DXF-Plan A3 → PDF/PostScript mit η-Ampel, Positionstabelle, Halb-FT-Querschnitt, Readback-QA und Freigabe-Gate; für LV-Hochbau-Beilagen EG–4OG.
-version: 0.3.1
+version: 0.3.2
 status: PILOT – 13/13 pytest
 timestamp: 2026-12-27T19:30+01:00
 agent: ID06 Claude
 ---
+
+# Neu in 0.3.2
+- `--h-ed-included`: rechnet die Mappe H_Ed im Konsolen-Zugband bereits selbst, entfällt die Zusatz-Nachrechnung (keine Doppelzählung).
 
 # Neu in 0.3.1
 - Gate streng nach EC2 (E_d ≤ R_d): alle Träger-Nachweise η ≤ 1,00; Werte bis 1,05 nur als Hinweis „[≤ 1,05]“, bleiben gesperrt.

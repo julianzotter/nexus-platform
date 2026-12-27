@@ -69,3 +69,15 @@ def test_konsole_zugband_mit_horizontalkraft():
     ch = scan_sheet("T-6", ws).checks["KONS_H"]
     a_z = (15 + 5 + 0.12 * 27.5) / (0.9 * 27.5)
     assert abs(ch.eta_max - 0.979 * (a_z + 0.1) / a_z) < 1e-9 and ch.n_over_lim == 1   # 1,083 > 1,00
+
+
+
+def test_h_ed_included_skips_konsole_h():
+    """Rechnet die Mappe H_Ed selbst, entfällt die Zusatz-Nachrechnung (keine Doppelzählung)."""
+    ws = _ws({15: [1], 129: [0.979], 124: [30], 126: [32.5]})
+    for r, t in ((15, "Konsole (1…links; 2…rechts)"), (124, "Konsolenlänge (opt.)"), (126, "Konsolenhöhe (opt.)"),
+                 (128, "SCHLAUFEN")):
+        ws.cell(r, 5, t)
+    assert "KONS_H" in scan_sheet("T-7", ws).checks
+    bc = scan_sheet("T-7", ws, h_ed_included=True)
+    assert "KONS_H" not in bc.checks and bc.status == "PLANBAR (Vorabzug)"
