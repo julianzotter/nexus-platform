@@ -1,0 +1,58 @@
+[
+ {
+  "key": "agbs",
+  "name": "_AGBS.md",
+  "path": "WORK/_AGBS.md",
+  "drive_id": "10TzHQJzmqhCjfi1CLYIQyW4J2kyryFqg",
+  "version": "v007.4",
+  "load": "ALWAYS",
+  "approved_sha256": "594931980370dcf443bd31c61d2bce27e04b899cfaf18f5dcb293bc32a673d11",
+  "released": true,
+  "frozen_by": "ID06",
+  "frozen_at": "2026-12-15T01:29:08+01:00",
+  "released_by": "ID01",
+  "released_at": "2026-12-15T01:29:08+01:00"
+ },
+ {
+  "key": "manifest",
+  "name": "00_NEXUS_MANIFEST",
+  "drive_id": "1POfiQCWHDU_7iVMj_A2X3mxNvEjR5Lvn",
+  "path": "00_NEXUS_MANIFEST__CURRENT__2026-09-28.md",
+  "version": "ROLES-v1.4",
+  "load": "ON_DEMAND",
+  "approved_sha256": "10ed939b59bda4d106b6388312a09bdec725a72f440774567cf639cad4557ba1",
+  "released": true,
+  "frozen_by": "ID06",
+  "frozen_at": "2026-12-15T01:29:08+01:00",
+  "released_by": "ID01",
+  "released_at": "2026-12-15T01:29:08+01:00"
+ },
+ {
+  "key": "baseline",
+  "name": "00_NEXUS_BASELINE r3",
+  "drive_id": "1pU3N_82s_6tkgEqQYdobHmyaYh8bu9cz",
+  "path": "00_NEXUS_BASELINE_INSTRUCTIONS__CURRENT__2026-11-27_r3.md",
+  "version": "r3",
+  "load": "ON_DEMAND",
+  "approved_sha256": "edd53ac17fb61fc18f793972726d5853cf30193bf01350e6c16992d48380110b",
+  "released": true,
+  "frozen_by": "ID06",
+  "frozen_at": "2026-12-15T01:29:08+01:00",
+  "released_by": "ID01",
+  "released_at": "2026-12-15T01:29:08+01:00"
+ },
+ {
+  "key": "troubleshooting",
+  "name": "_TROUBLESHOOTING.md",
+  "path": "WORK/_TROUBLESHOOTING.md",
+  "drive_id": "1OXKmuSPdXTwwy3AfECQR4hRm1iNu_4JR",
+  "version": "v001",
+  "load": "ON_BLOCKER",
+  "approved_sha256": "fabbe8691d94cfdedb1d5181496bba667d51f6affaf4534a8716a1cbb97945cb",
+  "released": true,
+  "frozen_by": "ID06",
+  "frozen_at": "2026-12-15T01:29:08+01:00",
+  "released_by": "ID01",
+  "released_at": "2026-12-15T01:29:08+01:00"
+ }
+]
