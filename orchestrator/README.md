@@ -8,7 +8,7 @@ Integrationsschicht des NEXUS AI-OS: ein Einstiegspunkt, der Aufgaben determinis
 | Routing nach Aufgabentyp | `config/routing.json` → `routes` (research, norm_check, code, review, draft, long_context, private, engineering_decision) |
 | Fallback-Kette | primary → fallback[], Fehler protokolliert |
 | Privacy Hard Gate | Marker `VERTRAULICH`/`CONFIDENTIAL`/`[P3]` → nur `local`, kein Cloud-Fallback |
-| Model Council | `council`: alle Mitglieder, Konsensprüfung, sonst Synthese (Konsens / Abweichungen / Empfehlung) |
+| Model Council | `council`: alle Mitglieder, Konsensprüfung. Dissens oder weniger als 2 Antworten: `status: DRAFT`, Exit 10, alle Positionen in `positions`, keine Synthese |
 | Perplexity-Integration | Sonar API (`sonar-pro`), Zitate werden mit ausgegeben |
 | Shared Lessons Layer | `COMMUNICATION/lessons/lessons.jsonl` (agent, context, condition, pattern, evidence; Status PROPOSED) |
 | OCR (Google Cloud Vision) | Route `ocr`: Vision `DOCUMENT_TEXT_DETECTION` (Bild-URL, gs:// oder lokaler Pfad), Fallback Gemini; vertraulich → lokal |

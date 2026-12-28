@@ -98,6 +98,7 @@ def main(argv=None):
     else:
         r = json.loads((ROOT / "registry/workflow-registry.json").read_text(encoding="utf-8"))
     print(json.dumps(r, ensure_ascii=False, indent=2))
+    return r["exit_code"] if a.cmd == "council" else 0
 
 if __name__ == "__main__":
     sys.exit(main())

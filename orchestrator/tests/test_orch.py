@@ -29,12 +29,33 @@ def test_unknown_task(tmp_path):
 
 def test_council_dissent(tmp_path):
     r = mk(tmp_path).council("engineering_decision", "Q")
-    assert r["consensus"] is False and r["synthesis"]
+    assert r["consensus"] is False and r["synthesis"] is None
+    assert (r["status"], r["reason"], r["exit_code"]) == ("DRAFT", "DISSENT", 10)
+    assert len(r["positions"]) == r["valid_answers"] >= 2      # every position stays visible
+
+def test_council_dissent_makes_no_judge_call(tmp_path):
+    cfg = load_config(); calls = []
+    class Counting(MockProvider):
+        def complete(self, *a, **k):
+            calls.append(self.name); return super().complete(*a, **k)
+    o = Orchestrator(cfg, {n: Counting(n, answer=f"A-{n}") for n in cfg["providers"]}, root=tmp_path)
+    r = o.council("engineering_decision", "Q")
+    assert sorted(calls) == sorted(r["members"])
+    audit = next((tmp_path / "COMMUNICATION/audit").glob("*.jsonl")).read_text(encoding="utf-8")
+    assert '"status": "DRAFT"' in audit and '"reason": "DISSENT"' in audit
+
+def test_council_cli_exit_codes(monkeypatch, capsys):
+    from nexus_orch import cli
+    for code in (0, 10):
+        monkeypatch.setattr(cli.Orchestrator, "council", lambda self, *a, _c=code: {"exit_code": _c})
+        assert cli.main(["council", "engineering_decision", "Q"]) == code
 
 def test_council_consensus(tmp_path):
     cfg = load_config()
     o = Orchestrator(cfg, {n: MockProvider(n, answer="Same") for n in cfg["providers"]}, root=tmp_path)
     assert o.council("engineering_decision", "Q")["consensus"] is True
+    r = o.council("engineering_decision", "Q")
+    assert (r["status"], r["exit_code"], r["synthesis"]) == ("CONSENSUS", 0, "Same")
 
 def test_lessons(tmp_path):
     with pytest.raises(ValueError):
@@ -124,6 +145,7 @@ def test_o01_council_needs_two(tmp_path):
     over = {n: MockProvider(n, fail=True) for n in ("claude", "gpt", "gemini")}
     r = mk(tmp_path, **over).council("engineering_decision", "Q")
     assert r["valid_answers"] == 1 and r["quorum"] is False and r["consensus"] is False
+    assert r["status"] == "DRAFT" and r["reason"] == "NO_QUORUM" and r["synthesis"] is None
 
 def test_o01_parse_error_triggers_fallback(tmp_path, monkeypatch):
     from nexus_orch import providers

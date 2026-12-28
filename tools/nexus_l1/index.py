@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .common import Clause, canonical_json, sha256_text, tokenize
+from .integrity import load_verified
 
 BM25_K1, BM25_B = 1.5, 0.75
 
@@ -70,11 +71,12 @@ def write_package(files: dict[str, str], out_dir: Path) -> Path:
     target = out_dir / f"pkg-{root[:16]}"
     out_dir.mkdir(parents=True, exist_ok=True)
     if target.exists():
-        return target                                  # identical content already present
+        load_verified(target, root)                    # reuse only if the stored content is intact
+        return target
     tmp = Path(tempfile.mkdtemp(prefix=".tmp-", dir=out_dir))
     try:
         for name, content in files.items():
-            (tmp / name).write_text(content, encoding="utf-8")
+            (tmp / name).write_bytes(content.encode("utf-8"))     # LF on every platform, as hashed
         os.replace(tmp, target)
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)

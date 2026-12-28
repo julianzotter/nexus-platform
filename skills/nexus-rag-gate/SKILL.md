@@ -30,11 +30,16 @@ Query-Zeit-Schranke zwischen Knowledge Package und LLM-Antwort. Ergänzt `knowle
 | G4_NUMBER_NOT_IN_SOURCE | jede Zahl der Aussage steht in einer zitierten Clause |
 | G5_POLICY_DENY | Klassifikation erlaubt das Ziel (git/third_party nur public) |
 | G6_LOW_SUPPORT | Token-Überdeckung Aussage↔Quelle ≥ 0,3 |
+| G0_* | Paket stimmt mit Manifest überein (Datei-Hash, Root-Hash, Bezüge) |
+| G7–G11 | Einheit, Zuordnung der Zahl, Vergleich/Verneinung, muss/soll/darf, Formelzeichen passen zur Quelle |
+| R1–R4 | nicht entscheidbar → `REVIEW_REQUIRED`: ein Mensch liest die Fundstelle |
+
+`PASS` = kein Widerspruch gefunden, kein Beweis. `W1_CONDITION_OMITTED` = Bedingung der Quelle in die Antwort übernehmen.
 
 ## Ablauf für den Agenten
 1. `python -m tools.nexus_l1.cli query <pkg> "<Frage>"` → Treffer mit Clause-ID, Anker (Seite/Zeile).
 2. Antwort nur aus Treffertext formulieren; jede Aussage mit `[Clause-ID]`.
-3. `python -m tools.nexus_l1.cli check <pkg> "<Aussage>" --cite <ID>` je Aussage; Exit 2 = BLOCK → Aussage streichen oder als `HYP` kennzeichnen.
+3. `python -m tools.nexus_l1.cli check <pkg> "<Aussage>" --cite <ID>` je Aussage; Exit 2 = BLOCK oder REVIEW_REQUIRED → Aussage streichen, Fundstelle prüfen lassen oder als `HYP` kennzeichnen.
 4. Kein Treffer → Antwort `NO_SOURCE: Norm-PDF nicht geladen / Clause nicht gefunden`, keine Ersatzwerte aus Modellwissen.
 
 ## Evaluation (Pflicht vor Freigabe eines Pakets)
