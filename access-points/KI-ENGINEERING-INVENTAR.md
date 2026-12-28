@@ -127,3 +127,10 @@ Keine geplante Ausführung als erfolgreiche Durchführung melden. Kein Produktio
 - [Review-Snapshot](../docs/infrastructure-status/2026-12-21/DELTA_STATUS.md) und [Aggregatdaten](../docs/infrastructure-status/2026-12-21/DELTA_EVIDENCE.json): 454 Dokumente (+34 IDs), 657 Ordnerkandidaten (+6), 86 direkte Mastereinträge unverändert; keine fehlenden Vor-IDs im Vergleichsfilter.
 - Refresh INCOMPLETE: OAuth-Störung bei Poll/Delivery; Monitor-Erfolg ersetzt Zustellbeleg nicht. Aktueller konsistenter AnythingSearch-Snapshot BLOCKED_NOT_VERIFIED.
 - Voriger Review #246 weiterhin offen. Neue Projektion ersetzt keine Masterregister. Private Detailquellen intern, technische Laufbelege ausschließlich im vorgesehenen History-Ziel.
+
+
+## Delta-Erhebung 28.12.2026
+
+- [Review-Snapshot](../docs/infrastructure-status/2026-12-28/DELTA_STATUS.md) und [Aggregatdaten](../docs/infrastructure-status/2026-12-28/DELTA_EVIDENCE.json): 637 Dokumente (+183 IDs, eine Metadatenänderung), 680 Ordnerkandidaten (+23), 86 direkte Mastereinträge unverändert. Keine fehlenden Vor-IDs im Vergleichsscope.
+- Review #255 gemergt; neue Stack-/Registry-WebUI-/MCP-Dateien in main vorhanden. Konzepte, Code, Tests und Produktivbetrieb getrennt halten.
+- Refresh INCOMPLETE: OAuth-Störung bei Poll/Delivery; aktueller konsistenter AnythingSearch-Snapshot BLOCKED_NOT_VERIFIED. Private Detailquellen intern, technische Laufbelege ausschließlich im vorgesehenen History-Ziel. Keine kanonischen Register ersetzt.
