@@ -31,6 +31,12 @@ jobs:
       - name: Claude Code kit installer on PowerShell 7
         shell: pwsh
         run: .\tests\windows\test_install_claude_kit.ps1
+      - name: Local stack model choice and T7/T8 gates on Windows PowerShell 5.1
+        shell: powershell
+        run: .\tests\windows\test_local_stack_gates.ps1
+      - name: Local stack model choice and T7/T8 gates on PowerShell 7
+        shell: pwsh
+        run: .\tests\windows\test_local_stack_gates.ps1
       - name: Claude Code kit Stop hook on Windows Python
         shell: pwsh
         run: |

@@ -1,8 +1,12 @@
 # NEXUS Local Stack - Ollama-Modelle einrichten + messen (RTX 3080 10 GB). v0.1.0
 #   powershell -ExecutionPolicy Bypass -File .\Setup-NexusModels.ps1
 #   ... -NoPull     keine Downloads, nur Varianten/Benchmark fuer vorhandene Modelle
-param([string]$ConfigPath = (Join-Path $env:LOCALAPPDATA "NEXUS\local\nexus-local.json"), [switch]$NoPull, [switch]$SkipNestedFix)
+#   ... -MinReserveMiB 1024   strengere freie VRAM-Reserve fuer die automatische Modellwahl
+# Kein Inventarbefehl: aendert Umgebung, Varianten und Konfiguration. Nur lesen: Test-NexusSystem.ps1
+param([string]$ConfigPath = (Join-Path $env:LOCALAPPDATA "NEXUS\local\nexus-local.json"), [switch]$NoPull, [switch]$SkipNestedFix,
+      [string]$DefaultModel = "nexus-q35-9b-16k", [string]$FallbackModel = "nexus-q35-4b-32k", [int]$MinReserveMiB = 500)
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "NexusGates.ps1")
 $api = "http://127.0.0.1:11434"
 $models = Join-Path $env:USERPROFILE ".ollama\models"
 $mfDir = Join-Path $env:USERPROFILE ".ollama\modelfiles"
@@ -73,13 +77,14 @@ foreach ($v in $variants | Where-Object { -not $_.skip }) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
     try { $r = Invoke-RestMethod "$api/api/chat" -Method Post -Body $body -ContentType "application/json" -TimeoutSec 600 } catch { $rows += [pscustomobject]@{ model = $v.name; phase = $phase; status = "FAIL $($_.Exception.Message)" }; continue }
     $sw.Stop()
-    $ps = (Invoke-RestMethod "$api/api/ps").models | Where-Object { $_.name -like "$($v.name)*" } | Select-Object -First 1
+    $ps = (Invoke-RestMethod "$api/api/ps").models
+    $ps = Find-NexusModel $ps $v.name
     $tps = if ($r.eval_duration) { [math]::Round($r.eval_count / ($r.eval_duration / 1e9), 1) } else { $null }
-    $gpu = if ($ps.size) { [math]::Round(100 * $ps.size_vram / $ps.size) } else { $null }
-    $smi = $null; try { $smi = (& nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits) -join " " } catch {}
+    $gpu = if ($ps.size) { [math]::Floor(100 * $ps.size_vram / $ps.size) } else { $null }
+    $smi = $null; try { $smi = (& nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits) | Select-Object -First 1 } catch {}
     $rows += [pscustomobject]@{ model = $v.name; phase = $phase; status = "OK"; seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1)
       tokens_per_s = $tps; context = $ps.context_length; size_gb = [math]::Round($ps.size / 1e9, 2); vram_gb = [math]::Round($ps.size_vram / 1e9, 2)
-      gpu_pct = $gpu; nvidia_smi_used_total_mib = $smi }
+      gpu_pct = $gpu; vram_reserve_mib = (Get-NexusVramReserveMiB $smi); nvidia_smi_used_total_mib = $smi }
   }
   try { ollama stop $v.name | Out-Null } catch {}
 }
@@ -87,13 +92,15 @@ $rows | Format-Table -AutoSize | Out-String | Write-Host
 $rows | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 (Join-Path $out "model_bench_$ts.json")
 
 # ---------------------------------------------------------------- 5 Standardmodell waehlen (gemessen, nicht angenommen)
-$best = $rows | Where-Object { $_.phase -eq "warm" -and $_.status -eq "OK" -and $_.gpu_pct -ge 100 -and $_.tokens_per_s -ge 15 } |
-        Sort-Object @{ e = { if ($_.model -like "*9b*") { 1 } else { 0 } } }, context -Descending | Select-Object -First 1
+# Feste Reihenfolge: Standard, dann Fallback. Groessere Kontexte (32k) nur bewusst per -DefaultModel.
+$choice = Select-NexusDefaultModel $rows @($DefaultModel, $FallbackModel) $MinReserveMiB
+$choice.rejected | ForEach-Object { Write-Host "Nicht geeignet: $_" -ForegroundColor Yellow }
+$best = $rows | Where-Object { $_.model -eq $choice.model -and $_.phase -eq "warm" } | Select-Object -First 1
 if ($best -and (Test-Path $ConfigPath)) {
   Copy-Item $ConfigPath "$ConfigPath.bak_$ts"
   $c = Get-Content $ConfigPath -Raw | ConvertFrom-Json
   $c.ollama.default_model = $best.model
   $c | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 $ConfigPath
-  Write-Host "Standardmodell (gemessen): $($best.model)  ctx=$($best.context)  $($best.tokens_per_s) tok/s  100% GPU" -ForegroundColor Green
-} else { Write-Host "Kein Modell erfuellt 100% GPU + >=15 tok/s -> Standard bleibt unveraendert. Bericht: $out\model_bench_$ts.json" -ForegroundColor Yellow }
+  Write-Host "Standardmodell (gemessen): $($best.model)  ctx=$($best.context)  $($best.tokens_per_s) tok/s  100% GPU  Reserve $($best.vram_reserve_mib) MiB" -ForegroundColor Green
+} else { Write-Host "Kein Kandidat erfuellt 100% GPU, >=15 tok/s und >=$MinReserveMiB MiB Reserve -> Standard bleibt unveraendert. Bericht: $out\model_bench_$ts.json" -ForegroundColor Yellow }
 Write-Host "DeepSeek Harness: Base URL http://127.0.0.1:11434/v1  Model-ID = obiges Standardmodell, neue Session."
