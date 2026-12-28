@@ -31,7 +31,9 @@ def _support_moments(spans: list[float], q: float) -> list[float]:
 
 
 def continuous_beam_udl(spans: list[float], q: float) -> dict:
-    """Stuetzmomente, Feldmomente, Auflagerkraefte; Endauflager gelenkig. Vorzeichen: Stuetzmoment negativ."""
+    """Stuetzmomente, Feldmomente, Auflagerkraefte; Endauflager gelenkig. Vorzeichen: Stuetzmoment negativ.
+
+    M_field = groesstes Moment innerhalb des Feldes (kurze Randfelder: Randwert, kann 0 oder negativ sein)."""
     m = _support_moments(spans, q)
     reactions = [0.0] * (len(spans) + 1)
     field, v_max = [], 0.0
@@ -40,7 +42,7 @@ def continuous_beam_udl(spans: list[float], q: float) -> dict:
         v_right = q * l - v_left
         reactions[i] += v_left
         reactions[i + 1] += v_right
-        x0 = v_left / q
+        x0 = min(max(v_left / q, 0.0), l)  # Querkraftnullpunkt; ausserhalb des Feldes gilt der Randwert
         field.append(m[i] + v_left * x0 - q * x0**2 / 2.0)
         v_max = max(v_max, abs(v_left), abs(v_right))
     sum_v = sum(reactions)

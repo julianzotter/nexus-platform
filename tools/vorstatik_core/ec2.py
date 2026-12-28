@@ -52,16 +52,18 @@ def shear_beam(v_ed: float, b: float, d: float, rho_l: float, fck: float, theta_
 
 def punching(v_ed: float, beta: float, u1: float, d: float, rho_l: float, fck: float,
              u0: float | None = None, k_max: float = 1.5) -> dict:
-    """Durchstanzen, EN 1992-1-1 §6.4.3-6.4.5. v_ed [kN] je Deckenebene (nicht kumuliert!)."""
+    """Durchstanzen, EN 1992-1-1 §6.4.3-6.4.5. v_ed [kN] je Deckenebene (nicht kumuliert!).
+
+    Ohne u0 wird der Nachweis am Stuetzenrand (v_Rd,max) nicht gefuehrt; status gilt dann nur fuer u1."""
     ved = beta * v_ed * 1e3 / (u1 * d)
     vrdc = v_rd_c(d, rho_l, fck)
     out = {"v_Ed": ved, "v_Rd_c": vrdc, "eta_c": ved / vrdc, "eta_with_reinf": ved / (k_max * vrdc)}
     if u0:
         nu = 0.6 * (1.0 - fck / 250.0)
         out["eta_max_u0"] = beta * v_ed * 1e3 / (u0 * d) / (0.4 * nu * fcd(fck))
-    out["status"] = ("PASS" if out["eta_c"] <= 1 else
-                     "PASS mit Durchstanzbewehrung" if out["eta_with_reinf"] <= 1 and out.get("eta_max_u0", 0) <= 1
-                     else "FAIL")
+    face_ok = out.get("eta_max_u0", 0.0) <= 1  # Stuetzenrand: immer massgebend, auch ohne Durchstanzbewehrung
+    out["status"] = ("FAIL" if not face_ok else "PASS" if out["eta_c"] <= 1 else
+                     "PASS mit Durchstanzbewehrung" if out["eta_with_reinf"] <= 1 else "FAIL")
     return out
 
 

@@ -19,6 +19,8 @@ NAMES: dict[str, str] = {"V": "Querkraft", "FUGE": "Schubfuge", "M-": "Stützmom
                          "KONS": "Konsole", "DSUK": "Konsole Druckstrebe", "DB": "Durchbruch",
                          "KONS_H": "Konsole Zugband mit H_Ed=0,1F_Ed (B 1992-1-1 25.4.1 d, Nachrechnung)"}
 FIRST_COL, STATION_ROW, RFEM_ROWS = 7, 10, range(22, 26)
+REQUIRED = ("V", "FUGE", "M-", "M+")          # je Blatt Pflicht; KONS zusätzlich, wenn das Blatt Konsolen hat
+BLANK = {"", "-", "--", "–", "—"}              # Platzhalter der Mappe für „kein Nachweis an dieser Station“
 
 
 @dataclass
@@ -42,12 +44,17 @@ class BeamChecks:
     checks: dict[str, Check] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)     # Zellen mit #WERT! usw.
     rfem_missing: list[str] = field(default_factory=list)  # '?' in V/M-Eingaben Z22–25
+    missing: list[str] = field(default_factory=list)    # Pflicht-Nachweise ohne Zeile oder ohne Zahlenwert
+    invalid: list[str] = field(default_factory=list)    # Nachweiszellen mit Text oder negativem η
 
     def reasons(self) -> list[str]:
         """Sperrgründe (leer = alle Nachweise innerhalb Grenze, Daten vollständig)."""
         r = [(f"{NAMES[c.key]} η {c.eta_max:.3f} > {c.limit:.2f} ({c.cell}, {c.n_over_lim}×)"
               + (" [≤ 1,05]" if c.key in SICHTUNG and c.eta_max <= SICHTUNG[c.key] + 1e-9 else "")).replace(".", ",")
              for c in self.checks.values() if c.n_over_lim]
+        r += [f"{m}: kein Nachweis gefunden" for m in self.missing]
+        if self.invalid:
+            r.append(f"{len(self.invalid)} Nachweiszellen mit Text/negativ ({self.invalid[0]} …)")
         if self.rfem_missing:
             r.append(f"RFEM-Werte fehlen: {len(self.rfem_missing)} Zellen ({self.rfem_missing[0]} …)")
         if self.errors:
@@ -131,11 +138,24 @@ def scan_sheet(name: str, ws, max_row: int = 300, h_ed_included: bool = False) -
                 continue
             cand = [ch.row] if ch.row else (posnw if ch.partial else [])
             for r in cand:
-                _account(ch, _num(get(r, c)), f"{L(c)}{r}")
+                v = get(r, c)
+                _account(ch, _num(v), f"{L(c)}{r}")
+                if _invalid(v) and f"{L(c)}{r}" not in bc.invalid:
+                    bc.invalid.append(f"{L(c)}{r}")
         bc.rfem_missing += [f"{L(c)}{r}" for r in RFEM_ROWS if isinstance(get(r, c), str) and get(r, c).strip() == "?"]
         bc.errors += [f"{L(c)}{r}" for r in range(1, len(grid) + 1)
                       if isinstance(get(r, c), str) and get(r, c).startswith("#")]
+    corbel = any(_num(get(rows["_KON"], c)) in (1.0, 2.0) for c in cols)
+    bc.missing = [NAMES[k] for k in (*REQUIRED, *(("KONS",) if corbel else ())) if bc.checks[k].eta_max is None]
     return bc
+
+
+def _invalid(v: object) -> bool:
+    """Text (außer Platzhalter und #-Fehlern, die zählt errors) oder negatives η."""
+    if isinstance(v, str):
+        return v.strip() not in BLANK and not v.strip().startswith("#")
+    n = _num(v)
+    return n is not None and n < 0
 
 
 def _account(ch: Check, v: float | None, cell: str) -> None:

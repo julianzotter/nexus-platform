@@ -14,6 +14,9 @@ LAB = {28: "QUERKRAFTBEMESSUNG", 34: "Nachweis", 56: "v,Ed", 57: "Nachweis", 60:
        161: "Pos.1", 162: "Nachweis", 245: "GESAMTAUSLASTUNG"}
 
 
+OK = {34: [0.9], 57: [0.9], 66: [0.9], 72: [0.9], 156: [0.8]}      # alle Pflicht-Nachweise erfüllt
+
+
 def _ws(vals: dict[int, list], konsole_label: str = "KONSOLENAUSLASTUNG", ges: bool = True):
     ws = Workbook().active
     for r, t in LAB.items():
@@ -74,10 +77,43 @@ def test_konsole_zugband_mit_horizontalkraft():
 
 def test_h_ed_included_skips_konsole_h():
     """Rechnet die Mappe H_Ed selbst, entfällt die Zusatz-Nachrechnung (keine Doppelzählung)."""
-    ws = _ws({15: [1], 129: [0.979], 124: [30], 126: [32.5]})
+    ws = _ws({**OK, 15: [1], 129: [0.979], 124: [30], 126: [32.5]})
     for r, t in ((15, "Konsole (1…links; 2…rechts)"), (124, "Konsolenlänge (opt.)"), (126, "Konsolenhöhe (opt.)"),
                  (128, "SCHLAUFEN")):
         ws.cell(r, 5, t)
     assert "KONS_H" in scan_sheet("T-7", ws).checks
     bc = scan_sheet("T-7", ws, h_ed_included=True)
     assert "KONS_H" not in bc.checks and bc.status == "PLANBAR (Vorabzug)"
+
+
+def test_fehlende_nachweiszeile_sperrt():
+    ws = Workbook().active                                   # Stationen, aber kein einziges Nachweis-Label
+    for i in range(4):
+        ws.cell(10, 7 + i, i * 1.35)
+    r = scan_sheet("T-8", ws).reasons()
+    assert [n for n in ("Querkraft", "Schubfuge", "Stützmoment", "Feldmoment") if any(n in x for x in r)] == [
+        "Querkraft", "Schubfuge", "Stützmoment", "Feldmoment"]
+
+
+def test_nachweiszeile_ohne_zahlenwert_sperrt():
+    bc = scan_sheet("T-9", _ws({**OK, 57: ["--", None]}))
+    assert bc.status == "GESPERRT" and len(bc.reasons()) == 1 and "Schubfuge" in bc.reasons()[0]
+
+
+def test_platzhalter_strich_neben_werten_sperrt_nicht():
+    assert scan_sheet("T-10", _ws({k: [*v, "--", " ", None] for k, v in OK.items()})).reasons() == []
+
+
+def test_text_und_negativ_in_nachweiszeile_sperren():
+    bc = scan_sheet("T-11", _ws({**OK, 34: [0.9, "n/a"], 72: [0.9, -1.5]}))
+    assert sorted(bc.invalid) == ["H34", "H72"]
+    assert bc.status == "GESPERRT" and "2 Nachweiszellen" in bc.reasons()[0]
+
+
+def test_konsole_pflicht_nur_bei_konsole():
+    ohne = {k: v for k, v in OK.items() if k != 156}
+    ws = _ws(ohne)
+    assert scan_sheet("T-12", ws).reasons() == []
+    ws.cell(15, 5, "Konsole (1…links; 2…rechts)")
+    ws.cell(15, 7, 1)
+    assert any("Konsole" in r for r in scan_sheet("T-12", ws).reasons())
