@@ -54,3 +54,32 @@ def test_c07_clt_plausible() -> None:
 
 def test_c08_deterministic() -> None:
     assert continuous_beam_udl([3.0, 4.5, 3.0], 12.0) == continuous_beam_udl([3.0, 4.5, 3.0], 12.0)
+
+
+def test_c09_field_moment_stays_inside_span() -> None:
+    # 1 m + 6 m, q = 10: M_B = -(1 + 216) * 10 / (8 * 7) = -38,75; V_A = 5 - 38,75 = -33,75 < 0
+    # -> kein Querkraftnulldurchgang in Feld 1, Feldmaximum = Randwert M_A = 0 (nicht 56,95 bei x = -3,4 m)
+    r = continuous_beam_udl([1.0, 6.0], 10.0)
+    assert r["M_support_kNm"][1] == pytest.approx(-38.75, rel=1e-9)
+    assert r["M_field_kNm"][0] == pytest.approx(0.0, abs=1e-9)
+    v_b = 30.0 + 38.75 / 6.0
+    assert r["M_field_kNm"][1] == pytest.approx(-38.75 + v_b**2 / 20.0, rel=1e-9)
+    assert continuous_beam_udl([6.0, 1.0], 10.0)["M_field_kNm"] == pytest.approx(r["M_field_kNm"][::-1], abs=1e-9)
+
+
+def test_c10_field_moment_matches_sampling() -> None:
+    spans, q = [1.0, 6.0, 1.5, 5.0], 10.0
+    r = continuous_beam_udl(spans, q)
+    m = r["M_support_kNm"]
+    for i, l in enumerate(spans):
+        v = q * l / 2.0 + (m[i + 1] - m[i]) / l
+        xs = [l * k / 20000 for k in range(20001)]
+        assert r["M_field_kNm"][i] == pytest.approx(max(m[i] + v * x - q * x * x / 2 for x in xs), abs=1e-5)
+
+
+def test_c11_punching_column_face_governs() -> None:
+    # u1 unkritisch, Stuetzenrand u0 ueber v_Rd,max (EN 1992-1-1 §6.4.3(2)a): FAIL, Bewehrung hilft nicht
+    args = (300.0, 1.15, ec2.u1_rect(100.0, 100.0, 200.0), 200.0, 0.02, 30.0)
+    r = ec2.punching(*args, u0=400.0)
+    assert r["eta_c"] < 1.0 < r["eta_max_u0"] and r["status"] == "FAIL"
+    assert ec2.punching(*args, u0=800.0)["status"] == "PASS"
