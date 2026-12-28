@@ -14,11 +14,12 @@ ANNO_LAYERS = ["FT_ANNO", "FT_BEMASSUNG", "FT_ETA_OK", "FT_ETA_GELB", "FT_ETA_RO
 
 
 def gate(bs: BeamSheet, approved_by: str | None) -> tuple[str, list[str]]:
-    """FREIGEGEBEN nur: alle η (Gesamt) ≤ 1,05, 0 Datenbefunde, kein Teil-η, Human Gate ID01."""
+    """FREIGEGEBEN nur: alle η ≤ 1,00 (DB + Träger-Nachweise), 0 Datenbefunde, kein Teil-η, Human Gate ID01."""
     r = []
-    bad = [o for o in bs.openings if o.eta_cls not in ("OK", "GELB")]
+    bad = [o for o in bs.openings if o.eta_cls != "OK"]          # streng η ≤ 1,00 (EC2), GELB sperrt
     if bad:
-        r.append(f"{len(bad)} DB mit η ROT/FEHLT/NEGATIV")
+        r.append(f"{len(bad)} DB mit η > 1,00 / FEHLT / NEGATIV")
+    r += [f"Träger: {c}" for c in bs.beam_checks]
     if any(o.eta_src != "GESAMT" for o in bs.openings):
         r.append("Teil-η (keine GESAMTAUSLASTUNG)")
     n = sum(len(o.issues) for o in bs.openings) + len(bs.issues)
@@ -36,6 +37,8 @@ def segments(bs: BeamSheet) -> list[tuple[str, float, float]]:
         ax = ax + [("Ende", bs.x_max_m)]
     segs = [(f"{ax[i][0]}–{ax[min(i + 2, len(ax) - 1)][0]}", ax[i][1], ax[min(i + 2, len(ax) - 1)][1])
             for i in range(0, len(ax) - 1, 2)]
+    if not bs.openings:   # Träger ohne Durchbruch: ein Blatt Schalung/Konsolen über die ganze Länge
+        return [(f"{ax[0][0]}–{ax[-1][0]}", bs.x_min_m, bs.x_max_m)]
     return [s for s in segs if any(s[1] - 1e-6 <= o.station_m <= s[2] + 1e-6 for o in bs.openings)]
 
 
@@ -61,14 +64,15 @@ def _titleblock(psp, bs: BeamSheet, seg: str, sc: tuple[int, int], k: int, n: in
         _t(psp, s, x0 + 2, y, h, "FT_RAHMEN")
         y -= h + 3.2
     _t(psp, status, 12, 30, 4.5, "FT_ETA_OK" if status == "FREIGEGEBEN" else "FT_ETA_ROT")
-    for j, r in enumerate(why[:4]):
-        _t(psp, f"Gate: {r}", 12, 24 - j * 3.0, 1.8, "FT_QA")
+    for j, r in enumerate(why[:7]):
+        _t(psp, f"Gate: {r}" if j < 6 or len(why) == 7 else f"Gate: … +{len(why) - 6} weitere (RUN_RESULT.json)",
+           12, 25 - j * 2.6, 1.6, "FT_QA")
 
 
 def build_dxf(bs: BeamSheet, out: Path, approved_by: str | None = None) -> dict:
     """DXF mit 1 Layout je Ausschnitt (2 Felder). Ein Detailmaßstab je Blatt → einheitliche Texthöhen."""
-    if not bs.openings or not bs.contour:
-        raise ValueError(f"{bs.sheet}: keine Durchbrüche/Kontur gelesen")
+    if not bs.contour:
+        raise ValueError(f"{bs.sheet}: keine Kontur gelesen")
     doc = ezdxf.new("R2018", setup=True, units=4)
     for name, color in LAYERS.items():
         doc.layers.add(name, color=color)

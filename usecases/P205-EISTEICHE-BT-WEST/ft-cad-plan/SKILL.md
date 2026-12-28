@@ -1,11 +1,26 @@
 ---
 name: ft-cad-plan
 description: P205 Eisteiche FT-Träger-Matrix (xlsx) → ezdxf-DXF-Plan A3 → PDF/PostScript mit η-Ampel, Positionstabelle, Halb-FT-Querschnitt, Readback-QA und Freigabe-Gate; für LV-Hochbau-Beilagen EG–4OG.
-version: 0.2.0
-status: PILOT – 9/9 pytest; Vollauf Vers-DRevE 92 Blätter, 0 Readback-FAIL, 23.11.2026
-timestamp: 2026-11-23T18:25+01:00
+version: 0.3.2
+status: PILOT – 13/13 pytest
+timestamp: 2026-12-27T19:30+01:00
 agent: ID06 Claude
 ---
+
+# Neu in 0.3.2
+- `--h-ed-included`: rechnet die Mappe H_Ed im Konsolen-Zugband bereits selbst, entfällt die Zusatz-Nachrechnung (keine Doppelzählung).
+
+# Neu in 0.3.1
+- Gate streng nach EC2 (E_d ≤ R_d): alle Träger-Nachweise η ≤ 1,00; Werte bis 1,05 nur als Hinweis „[≤ 1,05]“, bleiben gesperrt.
+- Durchbrüche: jeder DB mit η > 1,00, fehlend oder negativ sperrt das Blatt.
+- Konsole: zusätzlicher Nachweis Zugband mit H_Ed = 0,1·F_Ed (ÖNORM B 1992-1-1, NA 25.4.1).
+- `--extra-checks FILE.json` ({Blatt: [Sperrgrund, …]}): Ergebnisse eines externen Formel-Audits gehen ins Gate ein. Die Datei enthält Projektdaten und bleibt außerhalb des Repos.
+
+# Neu in 0.3.0
+- `ftcad/nachweis.py`: Träger-Nachweise je Blatt (Querkraft Z34, Schubfuge Z57, M− Z66, M+ Z72, Konsole Z155/156, Durchbruch GESAMTAUSLASTUNG ab Z200) über Labels; Grenzen 1,05 (V, Fuge, M−) bzw. 1,00 (M+, Konsole, DB); RFEM-Platzhalter „?“ Z22–25 und Fehlerzellen sperren.
+- Gate sperrt zusätzlich bei Träger-Nachweisen über Grenze; Gründe stehen auf dem Blatt (bis 7 Zeilen).
+- Träger ohne Durchbruch bekommen ein Blatt (Schalung, Konsolen, Achsen) statt SKIP.
+- Fix: GESAMTAUSLASTUNG der Durchbrüche erst ab Z200 (Konsolenblöcke können dieses Label unter Z200 tragen).
 
 # Wann
 - Halb-FT-/FT-Träger-Pläne (Durchbruch-/Bewehrungsschema) aus der FT-Matrix: Einzelblatt, Geschoss, alle.
