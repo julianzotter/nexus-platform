@@ -1,0 +1,23 @@
+{
+  "window_from": "2026-12-28T12:36:50.611Z",
+  "window_to": "2026-12-28T15:37:03.223Z",
+  "total": 21,
+  "by_day": {
+    "2026-12-28": 21
+  },
+  "by_mime": {
+    "application/json": 1,
+    "application/x-ndjson": 3,
+    "text/html": 1,
+    "text/markdown": 16
+  },
+  "by_role_id": {
+    "ID02": 3,
+    "ID03": 2,
+    "ID04": 1,
+    "ID05": 1,
+    "ID06": 8
+  },
+  "checkpoint": "2026-12-28T15:37:03.223Z",
+  "private_list": "project-files/bridge/2026-12-28_1642_changes.jsonl"
+}
