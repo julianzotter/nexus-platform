@@ -3,7 +3,7 @@ name: ft-cad-plan
 description: P205 Eisteiche FT-Träger-Matrix (xlsx) → ezdxf-DXF-Plan A3 → PDF/PostScript mit η-Ampel, Positionstabelle, Halb-FT-Querschnitt, Readback-QA und Freigabe-Gate; für LV-Hochbau-Beilagen EG–4OG.
 version: 0.3.3
 status: PILOT – 21/21 pytest
-timestamp: 2026-12-28T22:15+01:00
+timestamp: 2026-12-28T22:06+01:00
 agent: ID06 Claude
 ---
 
