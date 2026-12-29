@@ -1,4 +1,4 @@
-# gitleaks false positives, triaged by ID06 on 2026-12-30 (values never printed; see report 0307)
+# gitleaks false positives, triaged by ID06 on 2026-12-30 (values never printed; see report 0309)
 # TF-IDF vocabulary tokens in a generated vector index (no credentials):
 3caf8135a9c27a2733014138e4d6630ccd55b382:reports/2026-10-13_parsing-pipeline/NEXUS_VECTOR_INDEX_v1.0.json:generic-api-key:1
 3caf8135a9c27a2733014138e4d6630ccd55b382:reports/2026-10-13_parsing-pipeline/NEXUS_VECTOR_INDEX_v1.0.json:linkedin-client-id:1
