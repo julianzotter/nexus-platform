@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -17,6 +18,22 @@ HTML = (HERE / "index.html").read_text(encoding="utf-8")
 
 def embedded() -> dict:
     return json.loads(re.search(r"window\.DASHBOARD_DATA = (.*?);/\*DATA:END\*/", HTML, re.S).group(1))
+
+
+def _revision_available(rev: str) -> bool:
+    """False only in shallow clones (cloud sessions) that lack the embedded commit object."""
+    probe = subprocess.run(["git", "cat-file", "-e", f"{rev}^{{commit}}"], cwd=build_data.ROOT,
+                           capture_output=True)
+    return probe.returncode == 0
+
+
+def _require_history(test: unittest.TestCase, rev: str) -> None:
+    """CI (fetch-depth: 0) must never skip; local shallow clones skip with a stated reason."""
+    if _revision_available(rev):
+        return
+    if os.environ.get("GITHUB_ACTIONS") == "true" or os.environ.get("CI") == "true":
+        test.fail(f"embedded revision {rev} missing in CI checkout (fetch-depth: 0 required)")
+    test.skipTest(f"shallow clone lacks {rev}; run `git fetch --unshallow` to execute")
 
 
 class DataDashboardTests(unittest.TestCase):
@@ -40,10 +57,12 @@ class DataDashboardTests(unittest.TestCase):
 
     def test_embedded_data_matches_rebuild_at_its_revision(self):
         data = embedded()
+        _require_history(self, data["revision"])
         self.assertEqual(data, build_data.build(data["revision"]))
 
     def test_embedded_revision_is_in_history(self):
         rev = embedded()["revision"]
+        _require_history(self, rev)
         subprocess.run(["git", "merge-base", "--is-ancestor", rev, "HEAD"], cwd=build_data.ROOT, check=True)
 
     def test_rows_conform_to_declared_columns(self):
