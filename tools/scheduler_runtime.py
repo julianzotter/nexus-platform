@@ -126,6 +126,9 @@ def inspect_workflow(repository: str, spec: tuple[str, str, int, int],
         runs.sort(key=lambda run: timestamp(run["created_at"]), reverse=True)
         result["status"], result["reason"] = assess_runs(runs, now, interval, grace)
         result["runs"] = runs[:4]
+        successes = [r["created_at"] for r in runs if r["conclusion"] == "success"]
+        result["last_success_at"] = successes[0] if successes else None
+        result["observed_since"] = runs[-1]["created_at"] if runs else None
         if event == "schedule":
             result["fidelity"] = schedule_fidelity(runs, now, interval,
                                                    truncated=len(raw_runs) == API_PAGE_LIMIT)
@@ -150,3 +153,40 @@ def inspect_runtime(repository: str, fetch: Callable[[str], Any],
     result["status"] = ("ERROR" if "ERROR" in states else "FAIL" if "FAIL" in states
                         else "INCOMPLETE" if states & {"NO_DATA", "INCOMPLETE"} else "PASS")
     return result
+
+
+# End-to-end delivery alarm (O2, ID06): positive outage evidence only, never the monitor itself.
+DELIVERY_WORKFLOWS = ("nexus-drive-poll.yml", "nexus-delivery.yml")
+DELIVERY_MAX_AGE_HOURS = 24
+
+
+def delivery_outage(runtime: dict[str, Any], now: datetime,
+                    max_age_hours: int = DELIVERY_MAX_AGE_HOURS) -> dict[str, Any]:
+    """FAIL when a delivery workflow has no successful run for > max_age_hours.
+
+    UNVERIFIED (not a gate input) when run metadata is missing, so an API outage cannot
+    masquerade as a delivery outage and the monitor never blocks on its own history.
+    """
+    items = {item.get("file"): item for item in runtime.get("workflows", [])}
+    rows, outage, unverified = [], [], []
+    for name in DELIVERY_WORKFLOWS:
+        item = items.get(name)
+        if not item or item.get("status") == "ERROR" or not item.get("runs"):
+            unverified.append(name)
+            rows.append({"file": name, "last_success_at": None, "age_hours": None})
+            continue
+        last = item.get("last_success_at")
+        age = int((now - timestamp(last)).total_seconds() // 3600) if last else None
+        rows.append({"file": name, "last_success_at": last, "age_hours": age,
+                     "observed_since": item.get("observed_since")})
+        if age is None or age > max_age_hours:
+            outage.append(name)
+    if outage:
+        status, reason = "FAIL", "DELIVERY_OUTAGE_OVER_%dH: %s" % (max_age_hours, ", ".join(outage))
+    elif unverified:
+        status, reason = "UNVERIFIED", "RUN_METADATA_UNAVAILABLE: " + ", ".join(unverified)
+    else:
+        status, reason = "PASS", "LAST_SUCCESS_WITHIN_%dH" % max_age_hours
+    return {"status": status, "reason": reason, "max_age_hours": max_age_hours,
+            "scope": "Actions run metadata; byte readback receipts are verified separately",
+            "workflows": rows}
