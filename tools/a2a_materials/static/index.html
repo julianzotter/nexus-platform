@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS · MATERIAL-BOSS (A2A)</title>
+<style>
+  :root { --bg:#f6f5f1; --ink:#1d2321; --muted:#5d6763; --line:#d9d6cc; --accent:#2f6b4f; --warn:#9a6a12; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; flex:1; min-width:200px; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:0; height:calc(100vh - 58px); }
+  #chat { overflow:auto; padding:18px 20px 120px; }
+  aside { border-left:1px solid var(--line); padding:16px; overflow:auto; background:#fbfaf7; }
+  .msg { max-width:900px; margin:0 0 16px; padding:12px 14px; border-radius:10px; background:#fff; border:1px solid var(--line); }
+  .msg.user { background:#e9f1ec; border-color:#c9dccf; }
+  .msg table { border-collapse:collapse; font-size:13px; margin-top:6px; }
+  .msg td, .msg th { border:1px solid var(--line); padding:3px 6px; text-align:left; }
+  .msg h2 { font-size:16px; margin:0 0 6px; } .msg h3 { font-size:14px; margin:12px 0 4px; color:var(--accent); }
+  form { position:fixed; bottom:0; left:0; right:300px; padding:12px 20px; background:var(--bg); border-top:1px solid var(--line); display:flex; gap:8px; }
+  textarea { flex:1; min-height:52px; resize:vertical; padding:8px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  button, label.btn { border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:8px; padding:8px 12px; font:inherit; cursor:pointer; }
+  button.ghost, label.btn { background:#fff; color:var(--accent); }
+  .agent { display:flex; justify-content:space-between; gap:6px; font-size:13px; padding:4px 0; border-bottom:1px dashed var(--line); }
+  .state-ok { color:var(--accent); } .state-bad { color:var(--warn); }
+  #status { color:var(--muted); font-size:13px; }
+  @media (max-width:800px) { main { grid-template-columns:1fr; } aside { display:none; } form { right:0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>NEXUS · MATERIAL-BOSS · A2A-MoE-Experten</h1>
+  <span id="status" data-testid="status">bereit</span>
+  <button class="ghost" id="dl" data-testid="download" type="button" disabled>⬇ MD speichern</button>
+  <label class="btn" data-testid="upload-label">⬆ MD laden<input id="ul" data-testid="upload" type="file" accept=".md,text/markdown" hidden></label>
+</header>
+<main>
+  <section id="chat" data-testid="chat" aria-live="polite"></section>
+  <aside>
+    <h2 style="font-size:14px;margin:0 0 8px">A2A-Trace</h2>
+    <div id="trace" data-testid="trace"><p id="status-hint" style="color:var(--muted);font-size:13px">Noch keine Anfrage.</p></div>
+  </aside>
+</main>
+<form id="form">
+  <textarea id="q" data-testid="input" placeholder="Frage an den MATERIAL-BOSS, z. B. kreislauffähige Außenwand aus Stroh, Lehm und Holz …"></textarea>
+  <button id="send" data-testid="send" type="submit">Senden</button>
+</form>
+<script>
+let contextId = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function md(src) {
+  const out = []; let table = null;
+  for (const raw of src.split("\n")) {
+    const line = esc(raw).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|\s)_([^_]+)_(?=\s|$)/g, "$1<i>$2</i>");
+    if (raw.startsWith("|")) { if (/^\|[-| ]+\|$/.test(raw)) continue; table = table || []; table.push("<tr>" + line.split("|").slice(1, -1).map((c) => `<td>${c.trim()}</td>`).join("") + "</tr>"); continue; }
+    if (table) { out.push(`<table>${table.join("")}</table>`); table = null; }
+    if (raw.startsWith("### ")) out.push(`<h3>${line.slice(4)}</h3>`);
+    else if (raw.startsWith("## ")) out.push(`<h2>${line.slice(3)}</h2>`);
+    else if (raw.startsWith("- ")) out.push(`<div>• ${line.slice(2)}</div>`);
+    else if (raw.trim()) out.push(`<p style="margin:4px 0">${line}</p>`);
+  }
+  if (table) out.push(`<table>${table.join("")}</table>`);
+  return out.join("");
+}
+function add(role, text) {
+  const div = document.createElement("div");
+  div.className = "msg " + role; div.dataset.role = role;
+  div.innerHTML = role === "user" ? esc(text) : md(text);
+  $("chat").appendChild(div); div.scrollIntoView({ block: "end" });
+}
+function showTrace(trace) {
+  $("trace").innerHTML = trace.map((t) => `<div class="agent" data-testid="trace-row"><span>${t.expert}</span><span class="${t.state === "TASK_STATE_COMPLETED" ? "state-ok" : "state-bad"}">${t.state.replace("TASK_STATE_", "")}</span></div>`).join("");
+}
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("q").value.trim(); if (!text) return;
+  add("user", text); $("q").value = ""; $("status").textContent = "BOSS delegiert an Experten …"; $("send").disabled = true;
+  try {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, contextId }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status);
+    contextId = j.contextId; add("boss", j.markdown); showTrace(j.data.trace || []);
+    $("status").textContent = `fertig · ${j.state.replace("TASK_STATE_", "")}`; $("dl").disabled = false;
+  } catch (err) { $("status").textContent = "Fehler: " + err.message; }
+  finally { $("send").disabled = false; }
+});
+$("dl").addEventListener("click", async () => {
+  const r = await fetch(`/api/export?contextId=${encodeURIComponent(contextId)}`);
+  const blob = new Blob([await r.text()], { type: "text/markdown" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `nexus-material-boss_${contextId}.md` });
+  document.body.appendChild(a); a.click(); a.remove();
+});
+$("ul").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const r = await fetch("/api/import", { method: "POST", headers: { "Content-Type": "text/markdown" }, body: await file.text() });
+  const j = await r.json();
+  if (!r.ok) { $("status").textContent = "Import abgelehnt: " + j.error; return; }
+  $("chat").innerHTML = ""; contextId = j.contextId; j.turns.forEach((t) => add(t.role, t.text));
+  $("status").textContent = `Konversation geladen (${j.turns.length} Beiträge)`; $("dl").disabled = false;
+});
+</script>
+</body>
+</html>

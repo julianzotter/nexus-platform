@@ -1,0 +1,128 @@
+{
+  "schema": "nexus.a2a_materials.knowledge/1.0",
+  "as_of": "2026-12-30",
+  "author": "ID06",
+  "rule": "NO_SOURCE_NO_CLAIM: every claim names a source. Status NORM_REFERENCE = norm/regulation named with number (content not quoted). USER_PROVIDED = named by ID01, not yet checked. TO_VERIFY = needs a document (DoP/ETA/EPD/classification report) before it may be stated as fact. No numeric material values are stored until a verified source supplies them.",
+  "experts": {
+    "STROH": {
+      "name": "STROH-MoE-Experte",
+      "description": "Strohdämmung: Einblasstroh, Strohfaserdämmung, Strohballen im Holzrahmen- und Holztafelbau.",
+      "signals": ["stroh", "straw", "einblas", "strohfaser", "strohballen", "lopas", "isostroh", "ricehouse", "naturdämm", "biobased", "nachwachsend"],
+      "claims": [
+        {"id": "ST-01", "status": "NORM_REFERENCE", "tags": ["dämmung", "lambda", "kennwert"],
+         "text": "Wärmeleitfähigkeit und Brandverhalten einer Strohdämmung nur aus der Leistungserklärung (DoP) bzw. der Europäischen Technischen Bewertung (ETA) des konkreten Produkts übernehmen.",
+         "source": "Verordnung (EU) Nr. 305/2011 (BauPVO), Art. 4–6 Leistungserklärung"},
+        {"id": "ST-02", "status": "USER_PROVIDED", "tags": ["produkt", "einblas", "strohfaser"],
+         "text": "Kandidaten-Produkte laut ID01: Strohdämmung von LOPAS (Wien), ISOSTROH, RiceHouse (Reisstroh). Herstellerdaten (DoP/ETA/EPD) sind noch zu beschaffen.",
+         "source": "ID01-Anforderung 2026-12-30 (Chat)"},
+        {"id": "ST-03", "status": "TO_VERIFY", "tags": ["einblas", "setzung", "dichte"],
+         "text": "Einblasdichte und Setzungssicherheit im Gefach sind produktspezifisch nachzuweisen (Einbau nur durch geschulte Verarbeiter laut Zulassung).",
+         "source": "Hersteller-ETA bzw. Verarbeitungsrichtlinie des gewählten Produkts (zu beschaffen)"},
+        {"id": "ST-04", "status": "NORM_REFERENCE", "tags": ["feuchte", "schimmel", "bauphysik"],
+         "text": "Feuchteempfindliche Naturdämmstoffe im Gefach: Feuchteschutz mit instationärer hygrothermischer Simulation statt nur Glaser-Verfahren bewerten.",
+         "source": "EN 15026 (hygrothermische Simulation); Abgrenzung zu EN ISO 13788"}
+      ]
+    },
+    "LEHM": {
+      "name": "LEHM-MoE-Experte",
+      "description": "Lehmbaustoffe: Lehmtrockenbauplatten, Lehmputze, Innenbekleidung mit Feuchtepufferung und Brandschutzbeitrag.",
+      "signals": ["lehm", "clay", "lehmplatte", "lehmbauplatte", "trockenlehm", "lehmputz", "innenbekleidung", "brandschutz", "feuerwiderstand"],
+      "claims": [
+        {"id": "LE-01", "status": "NORM_REFERENCE", "tags": ["lehmplatte", "trockenbau", "produktnorm"],
+         "text": "Lehmplatten (Lehmtrockenbauplatten) werden nach eigener Produktnorm geprüft und gekennzeichnet; Lehmputzmörtel nach eigener Norm.",
+         "source": "DIN 18948 (Lehmplatten); DIN 18947 (Lehmputzmörtel)"},
+        {"id": "LE-02", "status": "NORM_REFERENCE", "tags": ["brandschutz", "feuerwiderstand", "klassifizierung"],
+         "text": "Brandverhalten und Feuerwiderstand der Bekleidung nur über Klassifizierung nach EN 13501 ansetzen; der 'erhöhte Feuerwiderstand' muss für den konkreten Wandaufbau belegt sein.",
+         "source": "EN 13501-1 (Brandverhalten), EN 13501-2 (Feuerwiderstand)"},
+        {"id": "LE-03", "status": "TO_VERIFY", "tags": ["brandschutz", "lehmplatte", "kapselung"],
+         "text": "Ob eine Trockenlehmputzplatte als Brandschutzbekleidung (Kapselung) der Holzkonstruktion wirkt, ist mit Prüf- bzw. Klassifizierungsbericht des Herstellers zu belegen.",
+         "source": "Klassifizierungsbericht des Herstellers (zu beschaffen); Prüfnorm EN 14135"},
+        {"id": "LE-04", "status": "NORM_REFERENCE", "tags": ["österreich", "brandschutz", "fassade"],
+         "text": "Brandschutzanforderungen an Außenwände und Fassaden in Österreich nach OIB-Richtlinie 2 objektspezifisch festlegen.",
+         "source": "OIB-Richtlinie 2 (Brandschutz)"}
+      ]
+    },
+    "HOLZ": {
+      "name": "HOLZ-MoE-Experte",
+      "description": "Vollholz-Ständerwände, Holzwerkstoffbeplankung, Bemessung nach Eurocode 5.",
+      "signals": ["holz", "timber", "ständer", "vollholz", "kvh", "osb", "mdf", "beplankung", "holztafel", "holzrahmen", "curtain", "vorgehängt", "außenwand", "aussenwand"],
+      "claims": [
+        {"id": "HO-01", "status": "NORM_REFERENCE", "tags": ["ständer", "festigkeitsklasse", "bemessung"],
+         "text": "Ständer aus Vollholz einer Festigkeitsklasse nach EN 338 (z. B. C24) zuordnen und nach EN 1995-1-1 bemessen; Nutzungsklasse nach §2.3.1.3 objektspezifisch festlegen, kmod nach Tab. 3.1.",
+         "source": "EN 338; EN 1995-1-1 §2.3.1.3, Tab. 3.1"},
+        {"id": "HO-02", "status": "NORM_REFERENCE", "tags": ["osb", "luftdicht", "innen"],
+         "text": "OSB innen als Luftdichtebene: Plattenstöße und Anschlüsse dauerhaft luftdicht ausbilden (verklebt/abgeklebt); Luftdichtheit am Gebäude messen.",
+         "source": "DIN 4108-7 (Luftdichtheit); EN ISO 9972 (Differenzdruckverfahren)"},
+        {"id": "HO-03", "status": "NORM_REFERENCE", "tags": ["holzwerkstoff", "beplankung", "tragend"],
+         "text": "Holzwerkstoffplatten im Bauwesen (OSB, MDF, Spanplatten) mit Eigenschaften und Kennzeichnung nach EN 13986 verwenden; OSB nach EN 300.",
+         "source": "EN 13986; EN 300"},
+        {"id": "HO-04", "status": "TO_VERIFY", "tags": ["mdf", "außen", "wasserableitend"],
+         "text": "Außenseitige MDF-Platte als wasserableitende, diffusionsoffene Ebene: Eignung für die Exposition (Bewitterung in Bau- und Nutzungsphase) mit Hersteller-DoP belegen.",
+         "source": "EN 622-5 (MDF); Hersteller-DoP (zu beschaffen)"},
+        {"id": "HO-05", "status": "SOURCE_POINTER", "tags": ["aufbau", "katalog", "geprüft"],
+         "text": "Geprüfte und klassifizierte Holzbau-Aufbauten (u. a. Außenwände mit Bauphysik- und Brandschutzkennwerten) im Online-Katalog dataholz.eu recherchieren.",
+         "source": "dataholz.eu (Bauteilkatalog, Holzforschung Austria) – offline nicht abgefragt"}
+      ]
+    },
+    "BAUPHYSIK": {
+      "name": "BAUPHYSIK-MoE-Experte",
+      "description": "Wärme- und Feuchteschutz, hygrothermische Simulation (WUFI), Luftdichtheit, U-Wert.",
+      "signals": ["bauphysik", "wufi", "feuchte", "hygrothermisch", "tauwasser", "diffusion", "u-wert", "wärmeschutz", "luftdicht", "simulation", "außenwand", "aussenwand", "curtain"],
+      "claims": [
+        {"id": "BP-01", "status": "NORM_REFERENCE", "tags": ["wufi", "simulation", "feuchte"],
+         "text": "Feuchtetechnische Bewertung von Holztafelwänden mit Naturdämmstoffen per instationärer Simulation (z. B. WUFI) nach EN 15026, mit realen Klimadaten und Anfangsfeuchten.",
+         "source": "EN 15026"},
+        {"id": "BP-02", "status": "NORM_REFERENCE", "tags": ["tauwasser", "glaser"],
+         "text": "Das Glaser-Verfahren ist ein vereinfachter stationärer Nachweis; für sorptionsfähige Naturdämmstoffe nur als Vorprüfung verwenden.",
+         "source": "EN ISO 13788; DIN 4108-3"},
+        {"id": "BP-03", "status": "NORM_REFERENCE", "tags": ["u-wert", "wärmeschutz"],
+         "text": "U-Wert inhomogener Holzständerwände über das kombinierte Verfahren (Gefach- und Ständeranteil) berechnen.",
+         "source": "EN ISO 6946 §6.7"},
+        {"id": "BP-04", "status": "NORM_REFERENCE", "tags": ["diffusion", "schichtfolge"],
+         "text": "Schichtfolge diffusionstechnisch von innen nach außen öffnen (innen dichter als außen), damit die Konstruktion austrocknen kann.",
+         "source": "DIN 4108-3 (Klimabedingter Feuchteschutz)"},
+        {"id": "BP-05", "status": "NORM_REFERENCE", "tags": ["österreich", "energie"],
+         "text": "Wärmeschutzanforderungen an Außenwände in Österreich nach OIB-Richtlinie 6.",
+         "source": "OIB-Richtlinie 6 (Energieeinsparung und Wärmeschutz)"}
+      ]
+    },
+    "PREFAB": {
+      "name": "PREFAB-MoE-Experte",
+      "description": "Offsite-Vorfertigung von Holztafelbau-Wandelementen, Transport, Kranmontage, Industrie 4.0.",
+      "signals": ["prefab", "vorfertigung", "fertigteil", "offsite", "element", "holztafel", "transport", "kran", "montage", "logistik", "modular", "industrie 4.0", "curtain", "vorgehängt"],
+      "claims": [
+        {"id": "PF-01", "status": "NORM_REFERENCE", "tags": ["vorfertigung", "wandelement", "anforderung"],
+         "text": "Vorgefertigte Wand-, Decken- und Dachelemente in Holzbauweise nach den Anforderungen der Produktnorm herstellen und kennzeichnen.",
+         "source": "EN 14732 (Vorgefertigte Wand-, Decken- und Dachelemente)"},
+        {"id": "PF-02", "status": "TO_VERIFY", "tags": ["kran", "montage", "anschlagpunkt"],
+         "text": "Anschlagpunkte und Hebemittel für die Kranmontage großformatiger Elemente statisch nachweisen (Lastfall Heben einschließlich dynamischer Beiwerte).",
+         "source": "EN 1995-1-1 und Zulassung des Hebesystems (zu beschaffen)"},
+        {"id": "PF-03", "status": "TO_VERIFY", "tags": ["transport", "logistik", "abmessung"],
+         "text": "Elementgröße an die Straßentransport-Grenzen (Breite, Höhe, Gewicht) und die Montagereihenfolge koppeln; Sondertransport-Genehmigungen frühzeitig klären.",
+         "source": "Nationales Kraftfahrrecht bzw. Transportgenehmigung (objektspezifisch zu prüfen)"},
+        {"id": "PF-04", "status": "TO_VERIFY", "tags": ["curtain", "vorhangfassade", "produktnorm"],
+         "text": "Ob die Produktnorm für Vorhangfassaden auf nichttragende Holztafel-Fassadenelemente anwendbar ist, ist im Einzelfall zu klären.",
+         "source": "EN 13830 (Vorhangfassaden) – Anwendbarkeit offen"}
+      ]
+    },
+    "LCA": {
+      "name": "LCA-MoE-Experte",
+      "description": "Lebenszyklusanalyse, Treibhauspotenzial (GWP), biogener Kohlenstoff, Kreislauffähigkeit und Rückbau.",
+      "signals": ["lca", "ökobilanz", "lebenszyklus", "gwp", "co2", "epd", "kreislauf", "zirkulär", "circular", "rückbau", "low-carbon", "treibhaus", "nachhaltig"],
+      "claims": [
+        {"id": "LC-01", "status": "NORM_REFERENCE", "tags": ["epd", "gwp", "module"],
+         "text": "Umweltkennwerte (u. a. GWP) aus EPDs nach EN 15804+A2 je Lebenszyklusmodul (A1–A3, C, D) übernehmen; Gebäudeebene nach EN 15978 bilanzieren.",
+         "source": "EN 15804+A2; EN 15978"},
+        {"id": "LC-02", "status": "NORM_REFERENCE", "tags": ["biogen", "kohlenstoff", "holz"],
+         "text": "Biogenen Kohlenstoff in Holz nach EN 16449 berechnen (Kohlenstoffanteil der Trockenmasse 0,5; CO2 = 44/12 · Kohlenstoffmasse).",
+         "source": "EN 16449"},
+        {"id": "LC-03", "status": "NORM_REFERENCE", "tags": ["rückbau", "kreislauf", "verbindung"],
+         "text": "Für Kreislauffähigkeit lösbare (mechanische) Verbindungen und sortenreine Schichten planen; Rückbaubarkeit nach Grundsätzen des Design for Disassembly bewerten.",
+         "source": "ISO 20887 (Design for disassembly and adaptability)"},
+        {"id": "LC-04", "status": "SOURCE_POINTER", "tags": ["datenbank", "generisch"],
+         "text": "Generische Ökobilanzdaten für Bauprodukte aus ÖKOBAUDAT beziehen, wenn keine produktspezifische EPD vorliegt; Datensatztyp kennzeichnen.",
+         "source": "ÖKOBAUDAT (BMWSB) – offline nicht abgefragt"}
+      ]
+    }
+  }
+}
