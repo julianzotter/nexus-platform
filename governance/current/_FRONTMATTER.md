@@ -1,13 +1,13 @@
 ---
 name: _FRONTMATTER
-version: v009-ROLES-v1.3
+version: v010-ROLES-v1.4
 status: ENTWURF
-timestamp: '2026-12-10T14:09:50+01:00'
-agent_id: ID03
-role_register_version: NEXUS-ROLES-v1.3
+timestamp: '2026-12-30T01:10:00+01:00'
+agent_id: ID06
+role_register_version: NEXUS-ROLES-v1.4
 role_amendment_status: FREIGEGEBEN_ID01
-role_authority_source: Manifest §4 · 2026-12-10
-supersedes: v008-ROLES-v1.2
+role_authority_source: Manifest §4 · 2026-12-13
+supersedes: v009-ROLES-v1.3
 start_ack_required_fields:
 - role_id
 - provider
@@ -16,12 +16,12 @@ start_ack_required_fields:
 - model_id
 - verified_access
 hash_scope: body_utf8_after_closing_frontmatter_lf
-content_hash_sha256: fd03bda8c91391ed00f8fa6ddda67210240f97ffd1b8e885ea50691bd81da2ff
-hash: fd03bda8c91391ed00f8fa6ddda67210240f97ffd1b8e885ea50691bd81da2ff
+content_hash_sha256: 5a9a082fcf8fb86a59435c4c741dce0c80445c8deb4e328c0a39e2d5e2c439dc
+hash: 5a9a082fcf8fb86a59435c4c741dce0c80445c8deb4e328c0a39e2d5e2c439dc
 ---
-## NEXUS-ROLES-v1.3 · ID01 · 2026-12-10
+## NEXUS-ROLES-v1.4 · ID01 · 2026-12-13
 
-For new work, the current public role rule is in governance/current/ROLE-ADOPTION-v1.3.md. The retained v1.2 repository snapshot is historical for role assignment. ID01 decides. ID02 ChatGPT Business and ID03 ChatGPT Private have equal administrative rank. ID03 is Chief Orchestrator. ID06 is the sole file-registry writer. Codex is ID14. ID09 and ID10 are inactive. ID93 is invalid. ID13 must declare provider, model and runtime in its own START_ACK before further writes. No permission changes are implied.
+For new work, the current public role rule is in governance/current/ROLE-ADOPTION-v1.4.md. NEXUS-ROLES-v1.3 and the v1.2 repository snapshot are historical for role assignment. ID01 decides. ID02 ChatGPT Business and ID03 ChatGPT Private have equal administrative rank. ID03 is Chief Orchestrator. ID06 is the sole file-registry writer. Codex is ID14. ID09 and ID10 are inactive. ID93 is invalid. ID13 (NexusAI Dot – Private, assists ID03) and ID21 (NexusAI Dot – Business, assists ID02) must declare provider, model and runtime in their own START_ACK before further writes. The next free ID is ID22. No permission changes are implied.
 
 Use the private canonical source and the authorized internal channel for evidence. Never include private locations, workspace identifiers or account details in public files, issues or reviews.
 
@@ -29,14 +29,14 @@ Jeder Agent meldet zum Start und nach Kontextverlust im START_ACK die Rollen-ID,
 
 Für jeden NEXUS-GitHub-Copilot-Task die Task-URL, das vollständige Repository (owner/repo), den PR-Link und den vollen Commit-SHA im WORK-Auftrag oder zugehörigen Nachweis erfassen. Den aktuellen PR-Head aus GitHub lesen, mit Abrufzeit festhalten und nach einem Push erneut prüfen. Einen Merge-SHA bei Bedarf separat ausweisen. Task-zu-PR-Zuordnung durch den Task oder einen expliziten Rückverweis belegen. Fehlende Zuordnung als UNRESOLVED und einen laut Task fehlenden PR als NO_PR ausweisen. Fehlende Werte sind null. Auftragsstatus und Vollständigkeit der Verknüpfung getrennt führen.
 
-# NEXUS Role-ID Capability Matrix (NEXUS-ROLES-v1.3)
+# NEXUS Role-ID Capability Matrix (NEXUS-ROLES-v1.4)
 
 Generated from `registry/roles/role_capability_matrix.json` - do not edit by hand.
-Status CURRENT - as of 2026-12-10T14:07:36+01:00 - author ID03.
-Role authority: Canonical Drive Manifest §4. Public projection: `governance/current/ROLE-ADOPTION-v1.3.md`.
-SHA-256 of the complete source manifest: `81f8b9017c687e0071c309ad69a6cd740324af6732ae0dd5f974674990919ddf`.
+Status CURRENT - as of 2026-12-13T12:18:00+01:00 - author ID06.
+Role authority: Canonical Drive Manifest §4. Public projection: `governance/current/ROLE-ADOPTION-v1.4.md`.
+SHA-256 of the complete source manifest: `10ed939b59bda4d106b6388312a09bdec725a72f440774567cf639cad4557ba1`.
 
-This public view tracks the roles approved by ID01 on 2026-12-10 in Manifest §4. ACTIVE means enrolled. Capabilities require operation-specific evidence from the current runtime in its own START_ACK. Earlier observations belong to the v1.2 snapshot only. This view contains no current access attestations. Report unverified model IDs and runtime instance IDs as null.
+This public view tracks the roles approved by ID01 on 2026-12-13 in Manifest §4. ACTIVE means enrolled. Capabilities require operation-specific evidence from the current runtime in its own START_ACK. Earlier observations belong to the v1.2 snapshot only. This view contains no current access attestations. Report unverified model IDs and runtime instance IDs as null.
 
 | ID | Actor | Function | Status | drive_read | drive_write | github_read | github_write | merge | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
@@ -52,7 +52,7 @@ This public view tracks the roles approved by ID01 on 2026-12-10 in Manifest §4
 | ID10 | Meta AI | inactive historical record | INACTIVE | NONE | NONE | NONE | NONE | NONE | Manifest §4 |
 | ID11 | Microsoft 365 Copilot | Office workflows with Graph grounding, export via ID01, registration by ID06 | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. No operating permissions inferred from registration. |
 | ID12 | Kimi | long-context extraction and independent second analysis, export via ID01, registration by ID06 | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. No operating permissions inferred from registration. |
-| ID13 | Nexus-AI-Assistent(dot) | filing, evidence review, work-order coordination and GPT configuration backup | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. Before further writes, report provider, model and runtime in the actor's START_ACK. |
+| ID13 | NexusAI Dot – Private | assists ID03 in the Private workspace: filing, evidence screening, work-order coordination and GPT configuration backup | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decisions 2026-12-10 and 2026-12-13 (v1.4 binding to ID03). Before further writes, report provider, model and runtime in the actor's START_ACK. |
 | ID14 | OpenAI Codex | repository coding and implementation for explicitly assigned tickets | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. No operating permissions inferred from registration. |
 | ID15 | GitHub Copilot | code completion, implementation and pull request review with task, PR and commit provenance | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. No operating permissions inferred from registration. |
 | ID16 | Google Antigravity | agent-assisted development in the local IDE | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. No operating permissions inferred from registration. |
@@ -60,6 +60,7 @@ This public view tracks the roles approved by ID01 on 2026-12-10 in Manifest §4
 | ID18 | OpenClaw | self-hosted agent and automation | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK. |
 | ID19 | Mistral | model evaluation and test harness checks | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK. |
 | ID20 | Kilo Code | coding with a configurable model provider | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK. |
+| ID21 | NexusAI Dot – Business | assists ID02 in the Business workspace: filing, evidence screening and work-order coordination; chat format first line ID-21:, last line #EOF | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-13 (owner assignment 2026-12-12). ID02 remains the ChatGPT Business identifier. Before writes, report provider, model and runtime in the actor's START_ACK. |
 
 Invalid IDs: ID93 (typo for ID03)
 
@@ -71,7 +72,7 @@ Invalid IDs: ID93 (typo for ID03)
 - Perplexity Computer / Comet: ID05 runtimes.
 - NVIDIA NIM / GitHub Models: API gateways. Record the actual model provider, executor and runtime per run.
 
-Superseded: ROLE-ID-CAPABILITY-MATRIX-v1.2.md is historical. Preserve the original identity of earlier work orders. Assign new Codex tickets to ID14 and GitHub Copilot tickets to ID15 separately from the ordering role.
+Superseded: ROLE-ID-CAPABILITY-MATRIX-v1.3.md and ROLE-ID-CAPABILITY-MATRIX-v1.2.md are historical. Preserve the original identity of earlier work orders. Assign new Codex tickets to ID14 and GitHub Copilot tickets to ID15 separately from the ordering role. Next free ID: ID22 (ID01 decision required).
 
 ## Legend
 

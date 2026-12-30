@@ -60,7 +60,7 @@ def test_allocation_separates_legacy_from_current_roles() -> None:
     with TemporaryDirectory() as root, patch.object(rl, "LEDGER", Path(root) / "test.jsonl"):
         for actor in ("ID09", "ID10"):
             assert not rl.entry_errors(1, entry("0001", role=actor), rl.role_ids())
-        for actor in ("ID09", "ID10", "ID21", "ID93"):
+        for actor in ("ID09", "ID10", "ID22", "ID93"):
             for role, by in [(actor, "ID06"), ("ID06", actor)]:
                 try:
                     rl.allocate(role, "TEST", "AGENTS.md", by)

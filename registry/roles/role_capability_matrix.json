@@ -1,18 +1,18 @@
 {
  "name": "NEXUS_ROLE_CAPABILITY_MATRIX",
- "version": "1.3.0",
+ "version": "1.4.0",
  "status": "CURRENT",
- "as_of": "2026-12-10T14:07:36+01:00",
- "author": "ID03",
- "executor": "OpenAI ChatGPT, implementation of ID01 decision dated 2026-12-10",
- "role_register_version": "NEXUS-ROLES-v1.3",
+ "as_of": "2026-12-13T12:18:00+01:00",
+ "author": "ID06",
+ "executor": "Claude Code (ID06 runtime), public projection of the ID01 decision dated 2026-12-13, prepared 2026-12-30",
+ "role_register_version": "NEXUS-ROLES-v1.4",
  "role_authority": {
   "source": "Canonical Drive Manifest §4",
-  "repo_path": "governance/current/ROLE-ADOPTION-v1.3.md",
-  "source_sha256": "81f8b9017c687e0071c309ad69a6cd740324af6732ae0dd5f974674990919ddf",
+  "repo_path": "governance/current/ROLE-ADOPTION-v1.4.md",
+  "source_sha256": "10ed939b59bda4d106b6388312a09bdec725a72f440774567cf639cad4557ba1",
   "hash_scope": "full_manifest_bytes"
  },
- "note": "This public view tracks the roles approved by ID01 on 2026-12-10 in Manifest §4. ACTIVE means enrolled. Capabilities require operation-specific evidence from the current runtime in its own START_ACK. Earlier observations belong to the v1.2 snapshot only. This view contains no current access attestations. Report unverified model IDs and runtime instance IDs as null.",
+ "note": "This public view tracks the roles approved by ID01 on 2026-12-13 in Manifest §4. ACTIVE means enrolled. Capabilities require operation-specific evidence from the current runtime in its own START_ACK. Earlier observations belong to the v1.2 snapshot only. This view contains no current access attestations. Report unverified model IDs and runtime instance IDs as null.",
  "legend": {
   "VERIFIED": "operation succeeded in a run whose evidence the author checked",
   "OBSERVED": "artifacts attributed to this role exist; executing run not checked by the author",
@@ -222,9 +222,9 @@
   },
   {
    "id": "ID13",
-   "actor": "Nexus-AI-Assistent(dot)",
-   "manifest_key": "Nexus-AI-Assistent(dot)",
-   "function": "filing, evidence review, work-order coordination and GPT configuration backup",
+   "actor": "NexusAI Dot – Private",
+   "manifest_key": "NexusAI Dot – Private",
+   "function": "assists ID03 in the Private workspace: filing, evidence screening, work-order coordination and GPT configuration backup",
    "status": "ACTIVE",
    "drive_read": "NOT_TESTED",
    "drive_write": "NOT_TESTED",
@@ -234,7 +234,7 @@
    "runtimes": [
     "OpenAI ChatGPT Dot"
    ],
-   "evidence": "ID01 decision 2026-12-10. Before further writes, report provider, model and runtime in the actor's START_ACK."
+   "evidence": "ID01 decisions 2026-12-10 and 2026-12-13 (v1.4 binding to ID03). Before further writes, report provider, model and runtime in the actor's START_ACK."
   },
   {
    "id": "ID14",
@@ -350,6 +350,22 @@
     "Kilo Code CLI"
    ],
    "evidence": "ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK."
+  },
+  {
+   "id": "ID21",
+   "actor": "NexusAI Dot – Business",
+   "manifest_key": "NexusAI Dot",
+   "function": "assists ID02 in the Business workspace: filing, evidence screening and work-order coordination; chat format first line ID-21:, last line #EOF",
+   "status": "ACTIVE",
+   "drive_read": "NOT_TESTED",
+   "drive_write": "NOT_TESTED",
+   "github_read": "NOT_TESTED",
+   "github_write": "NOT_TESTED",
+   "merge": "NOT_TESTED",
+   "runtimes": [
+    "OpenAI ChatGPT Dot"
+   ],
+   "evidence": "ID01 decision 2026-12-13 (owner assignment 2026-12-12). ID02 remains the ChatGPT Business identifier. Before writes, report provider, model and runtime in the actor's START_ACK."
   }
  ],
  "invalid_ids": {
@@ -377,5 +393,5 @@
    "rule": "API gateways. Record the actual model provider, executor and runtime per run."
   }
  ],
- "superseded": "ROLE-ID-CAPABILITY-MATRIX-v1.2.md is historical. Preserve the original identity of earlier work orders. Assign new Codex tickets to ID14 and GitHub Copilot tickets to ID15 separately from the ordering role."
+ "superseded": "ROLE-ID-CAPABILITY-MATRIX-v1.3.md and ROLE-ID-CAPABILITY-MATRIX-v1.2.md are historical. Preserve the original identity of earlier work orders. Assign new Codex tickets to ID14 and GitHub Copilot tickets to ID15 separately from the ordering role. Next free ID: ID22 (ID01 decision required)."
 }

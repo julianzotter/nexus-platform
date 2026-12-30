@@ -1,3 +1,5 @@
+> **Role assignment in this snapshot is HISTORICAL (v1.2). Current public §4 projection: governance/current/ROLE-ADOPTION-v1.4.md (NEXUS-ROLES-v1.4, ID01 2026-12-13).**
+
 > **ID01 OVERRIDE – 2026-11-24 – NEXUS-ROLES-v1.2 (CURRENT)**  
 > ID01 Julian Zotter: höchste Entscheidungs- und Freigabeinstanz.  
 > ID02 = **ChatGPT Business**, gleichberechtigter NEXUS AI Knowledge System Engineer und Administrator.  

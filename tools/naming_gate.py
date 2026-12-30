@@ -2,7 +2,7 @@
 """CI gate for the report file rule YY_MM_DD_HHMM_ID##_THEMA_### (_AGBS.md, AGENTS.md item 4).
 
 Reuses name_check() from local_stack/nexus_local/naming.py and adds a role-ID check against
-registry/roles/role_capability_matrix.json (NEXUS-ROLES-v1.3: ACTIVE or OPTIONAL).
+registry/roles/role_capability_matrix.json (NEXUS-ROLES-v1.4: ACTIVE or OPTIONAL).
 
 Usage:
   python tools/naming_gate.py --base origin/main        # gate: files added/renamed since base

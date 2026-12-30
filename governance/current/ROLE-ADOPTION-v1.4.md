@@ -1,13 +1,13 @@
-# NEXUS-ROLES-v1.3 · Role adoption, 2026-12-10
+# NEXUS-ROLES-v1.4 · Role adoption, 2026-12-13
 
-Approved by ID01, effective immediately. This public projection covers §4 of the canonical source. It supersedes the v1.2 mapping in the retained repository snapshot for new work. The source and its earlier snapshots are unchanged. Names, account details and private locations are omitted.
+Approved by ID01 on 2026-12-13 12:18 Europe/Vienna, effective immediately. This public projection covers §4 of the canonical source. It supersedes NEXUS-ROLES-v1.3 (2026-12-10, retained in governance/roles-v1.3/) for new work. The source and its earlier snapshots are unchanged. Names, account details and private locations are omitted.
 
 SHA-256 of the complete canonical source at adoption
-81f8b9017c687e0071c309ad69a6cd740324af6732ae0dd5f974674990919ddf
+10ed939b59bda4d106b6388312a09bdec725a72f440774567cf639cad4557ba1
 
 ## 4. AUTHORITY AND ROLES
 
-Canonical role register: NEXUS-ROLES-v1.3, adopted 2026-12-10 by ID01 (supersedes NEXUS-ROLES-v1.2 of 2026-11-24). This section is the authoritative register. Every LLM actor used in NEXUS with access carries a NEXUS-ID (ID01 decision 2026-12-10).
+Canonical role register: NEXUS-ROLES-v1.4, adopted 2026-12-13 by ID01 (supersedes NEXUS-ROLES-v1.3 of 2026-12-10). This section is the authoritative register. Every LLM actor used in NEXUS with access carries a NEXUS-ID (ID01 decision 2026-12-10).
 
 ID01 — Human-AI: strategic authority, priorities, final decisions and approvals. Human, not an LLM.
 
@@ -35,7 +35,7 @@ ID11 — Microsoft 365 Copilot (Business add-on, Copilot Chat, M365 Family Copil
 
 ID12 — Kimi (Moonshot: Chat, Kimi Code, Kimi Work): long-context harvest and independent second analysis. Delivers via export/ID01 · registration by ID06.
 
-ID13 — Nexus-AI-Assistent(dot): filing, evidence screening, workorder coordination, GPT config backup · in use since 2026-12-05. Provider, model and runtime must be stated in its START_ACK before further write operations.
+ID13 — NexusAI Dot – Private (assists ID03, Private workspace): filing, evidence screening, workorder coordination, GPT config backup · in use since 2026-12-05. Provider, model and runtime must be stated in its START_ACK before further write operations.
 
 ID14 — OpenAI Codex (CLI/Cloud): coding agent for explicitly assigned repository tickets.
 
@@ -51,9 +51,18 @@ ID19 — Mistral: EU model, harness checks. Access to be confirmed by START_ACK.
 
 ID20 — Kilo Code: agentic coding CLI with bring-your-own models · record the model actually used. Access to be confirmed by START_ACK.
 
-No own ID (record as executor/runtime of the owning ID): ChatGPT Work/Cowork/cloud computer (ID02/ID03), Claude Code (ID06), Google AI Studio/Colab/NotebookLM (ID04), Perplexity Computer/Comet (ID05), API gateways (NVIDIA NIM, GitHub Models · record the model provider). MCP tools (ElevenLabs, Gamma, Canva, Wolfram, Hugging Face, Notion AI) are tools, not NEXUS actors. Further actors from ID21 by ID01 decision. Historical numbering drafts (e.g. 2026-09-28 proposal ID09-ID16) were never adopted · no global numeric replacement in historical documents.
+ID21 — NexusAI Dot – Business (assists ID02, Business workspace): filing, evidence screening and workorder coordination for the Business workspace. Chat format: first line `ID-21:`, last line `#EOF`. Provider, model and runtime must be stated in its START_ACK before write operations. ID02 remains the ChatGPT Business identifier.
+
+No own ID (record as executor/runtime of the owning ID): ChatGPT Work/Cowork/cloud computer (ID02/ID03), Claude Code (ID06), Google AI Studio/Colab/NotebookLM (ID04), Perplexity Computer/Comet (ID05), API gateways (NVIDIA NIM, GitHub Models · record the model provider). MCP tools (ElevenLabs, Gamma, Canva, Wolfram, Hugging Face, Notion AI) are tools, not NEXUS actors. Further actors from ID22 by ID01 decision. Historical numbering drafts (e.g. 2026-09-28 proposal ID09-ID16) were never adopted · no global numeric replacement in historical documents.
 
 Role, model, runtime and permission are distinct. Before execution record actual executor, provider, model_id/version, runtime_instance, tool/filesystem scope and capability check. Independent review requires a separate reviewing instance · two role labels do not establish independence.
+
+## Changes from v1.3
+
+- ID13 is bound to the Private workspace and assists ID03.
+- ID21 is added for the Business workspace and assists ID02.
+- The next free identifier is ID22.
+- Related rule in _AGBS v007.4 §9: files whose name carries `_ID01_` belong to ID01 personally and are assigned to no other role.
 
 ## Applying the decision
 
