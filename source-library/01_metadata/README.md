@@ -1,0 +1,1 @@
+Provider/path/version/hash/runtime/license/identity metadata.
