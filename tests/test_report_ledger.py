@@ -60,7 +60,7 @@ def test_allocation_separates_legacy_from_current_roles() -> None:
     with TemporaryDirectory() as root, patch.object(rl, "LEDGER", Path(root) / "test.jsonl"):
         for actor in ("ID09", "ID10"):
             assert not rl.entry_errors(1, entry("0001", role=actor), rl.role_ids())
-        for actor in ("ID09", "ID10", "ID21", "ID93"):
+        for actor in ("ID09", "ID10", "ID22", "ID93"):
             for role, by in [(actor, "ID06"), ("ID06", actor)]:
                 try:
                     rl.allocate(role, "TEST", "AGENTS.md", by)
@@ -114,3 +114,43 @@ def test_ledger_lock_is_exclusive(tmp_path) -> None:
             except BlockingIOError:
                 acquired = False
     assert acquired is False
+
+
+
+def test_r3_allocate_refreshes_pr_heads_and_sees_their_numbers() -> None:
+    """R3: a number reserved on an open PR head must not be reallocated (2026-12-07 collision)."""
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    calls: list[list[str]] = []
+
+    def fake_run(cmd, **_kw):
+        calls.append(cmd)
+        out = ""
+        if cmd[:2] == ["git", "for-each-ref"]:
+            out = "refs/remotes/origin/main\nrefs/remotes/pr/223\n"
+        elif cmd[:2] == ["git", "show"] and cmd[2].startswith("refs/remotes/pr/223:"):
+            out = '{"nr": "0282"}\n'
+        return SimpleNamespace(returncode=0, stdout=out, stderr="")
+
+    with patch.object(rl.subprocess, "run", side_effect=fake_run):
+        ok, _ = rl.refresh_remote_refs()
+        assert ok
+        assert calls[0][:3] == ["git", "fetch", "--quiet"]
+        assert "+refs/pull/*/head:refs/remotes/pr/*" in calls[0]
+        assert rl.next_number([{"nr": "0281"}], rl.remote_numbers()) == "0283"
+    with patch.object(rl, "refresh_remote_refs", return_value=(True, "ok")), \
+            patch.object(rl, "allocate", return_value={"nr": "0283"}) as alloc:
+        assert rl.main(["allocate", "--id", "ID06", "--thema", "T", "--path", "AGENTS.md", "--by", "ID06"]) == 0
+        assert alloc.call_args.args[-1].endswith("(branch+PR heads refreshed)")
+
+
+def test_r3_allocate_fails_closed_without_network_unless_offline() -> None:
+    from unittest.mock import patch
+
+    with patch.object(rl, "refresh_remote_refs", return_value=(False, "TimeoutExpired")), \
+            patch.object(rl, "allocate", return_value={"nr": "0999"}) as alloc:
+        assert rl.main(["allocate", "--id", "ID06", "--thema", "T", "--path", "AGENTS.md"]) == 2
+        alloc.assert_not_called()
+        assert rl.main(["allocate", "--id", "ID06", "--thema", "T", "--path", "AGENTS.md", "--offline"]) == 0
+        assert "--offline" in alloc.call_args.args[-1]

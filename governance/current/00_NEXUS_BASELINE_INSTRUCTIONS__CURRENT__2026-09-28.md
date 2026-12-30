@@ -1,6 +1,6 @@
-## NEXUS-ROLES-v1.3 · ID01 · 2026-12-10
+## NEXUS-ROLES-v1.4 · ID01 · 2026-12-13
 
-For new work, the current public role rule is in governance/current/ROLE-ADOPTION-v1.3.md. The retained v1.2 repository snapshot is historical for role assignment. ID01 decides. ID02 ChatGPT Business and ID03 ChatGPT Private have equal administrative rank. ID03 is Chief Orchestrator. ID06 is the sole file-registry writer. Codex is ID14. ID09 and ID10 are inactive. ID93 is invalid. ID13 must declare provider, model and runtime in its own START_ACK before further writes. No permission changes are implied.
+For new work, the current public role rule is in governance/current/ROLE-ADOPTION-v1.4.md. NEXUS-ROLES-v1.3 and the v1.2 repository snapshot are historical for role assignment. ID01 decides. ID02 ChatGPT Business and ID03 ChatGPT Private have equal administrative rank. ID03 is Chief Orchestrator. ID06 is the sole file-registry writer. Codex is ID14. ID09 and ID10 are inactive. ID93 is invalid. ID13 (NexusAI Dot – Private, assists ID03) and ID21 (NexusAI Dot – Business, assists ID02) must declare provider, model and runtime in their own START_ACK before further writes. The next free ID is ID22. No permission changes are implied.
 
 Use the private canonical source and the authorized internal channel for evidence. Never include private locations, workspace identifiers or account details in public files, issues or reviews.
 
@@ -165,8 +165,8 @@ MUST-143. Agent bootstrap instructions SHOULD point first to CURRENT Manifest, t
 MUST-144. If a mirror differs from the canonical source, the canonical source wins.
 
 17\. CURRENT ROLE IDS  
-Single canonical role register: Manifest section 4, NEXUS-ROLES-v1.3 (ID01 adopted 2026-12-10).
-The public projection is ROLE-ADOPTION-v1.3.md.
+Single canonical role register: Manifest section 4, current version per the control-file TOC (NEXUS-ROLES-v1.4, ID01 adopted 2026-12-13).
+The public projection is ROLE-ADOPTION-v1.4.md.
 Do not reproduce an independent role table here.
 
 18\. CANONICAL ENTRY POINTS  

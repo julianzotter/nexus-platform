@@ -1,11 +1,11 @@
-# NEXUS Role-ID Capability Matrix (NEXUS-ROLES-v1.3)
+# NEXUS Role-ID Capability Matrix (NEXUS-ROLES-v1.4)
 
 Generated from `registry/roles/role_capability_matrix.json` - do not edit by hand.
-Status CURRENT - as of 2026-12-10T14:07:36+01:00 - author ID03.
-Role authority: Canonical Drive Manifest §4. Public projection: `governance/current/ROLE-ADOPTION-v1.3.md`.
-SHA-256 of the complete source manifest: `81f8b9017c687e0071c309ad69a6cd740324af6732ae0dd5f974674990919ddf`.
+Status CURRENT - as of 2026-12-13T12:18:00+01:00 - author ID06.
+Role authority: Canonical Drive Manifest §4. Public projection: `governance/current/ROLE-ADOPTION-v1.4.md`.
+SHA-256 of the complete source manifest: `10ed939b59bda4d106b6388312a09bdec725a72f440774567cf639cad4557ba1`.
 
-This public view tracks the roles approved by ID01 on 2026-12-10 in Manifest §4. ACTIVE means enrolled. Capabilities require operation-specific evidence from the current runtime in its own START_ACK. Earlier observations belong to the v1.2 snapshot only. This view contains no current access attestations. Report unverified model IDs and runtime instance IDs as null.
+This public view tracks the roles approved by ID01 on 2026-12-13 in Manifest §4. ACTIVE means enrolled. Capabilities require operation-specific evidence from the current runtime in its own START_ACK. Earlier observations belong to the v1.2 snapshot only. This view contains no current access attestations. Report unverified model IDs and runtime instance IDs as null.
 
 | ID | Actor | Function | Status | drive_read | drive_write | github_read | github_write | merge | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@ This public view tracks the roles approved by ID01 on 2026-12-10 in Manifest §4
 | ID10 | Meta AI | inactive historical record | INACTIVE | NONE | NONE | NONE | NONE | NONE | Manifest §4 |
 | ID11 | Microsoft 365 Copilot | Office workflows with Graph grounding, export via ID01, registration by ID06 | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. No operating permissions inferred from registration. |
 | ID12 | Kimi | long-context extraction and independent second analysis, export via ID01, registration by ID06 | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. No operating permissions inferred from registration. |
-| ID13 | Nexus-AI-Assistent(dot) | filing, evidence review, work-order coordination and GPT configuration backup | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. Before further writes, report provider, model and runtime in the actor's START_ACK. |
+| ID13 | NexusAI Dot – Private | assists ID03 in the Private workspace: filing, evidence screening, work-order coordination and GPT configuration backup | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decisions 2026-12-10 and 2026-12-13 (v1.4 binding to ID03). Before further writes, report provider, model and runtime in the actor's START_ACK. |
 | ID14 | OpenAI Codex | repository coding and implementation for explicitly assigned tickets | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. No operating permissions inferred from registration. |
 | ID15 | GitHub Copilot | code completion, implementation and pull request review with task, PR and commit provenance | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. No operating permissions inferred from registration. |
 | ID16 | Google Antigravity | agent-assisted development in the local IDE | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. No operating permissions inferred from registration. |
@@ -29,6 +29,7 @@ This public view tracks the roles approved by ID01 on 2026-12-10 in Manifest §4
 | ID18 | OpenClaw | self-hosted agent and automation | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK. |
 | ID19 | Mistral | model evaluation and test harness checks | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK. |
 | ID20 | Kilo Code | coding with a configurable model provider | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-10. Access requires confirmation in the actor’s START_ACK. |
+| ID21 | NexusAI Dot – Business | assists ID02 in the Business workspace: filing, evidence screening and work-order coordination; chat format first line ID-21:, last line #EOF | ACTIVE | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | NOT_TESTED | ID01 decision 2026-12-13 (owner assignment 2026-12-12). ID02 remains the ChatGPT Business identifier. Before writes, report provider, model and runtime in the actor's START_ACK. |
 
 Invalid IDs: ID93 (typo for ID03)
 
@@ -40,7 +41,7 @@ Invalid IDs: ID93 (typo for ID03)
 - Perplexity Computer / Comet: ID05 runtimes.
 - NVIDIA NIM / GitHub Models: API gateways. Record the actual model provider, executor and runtime per run.
 
-Superseded: ROLE-ID-CAPABILITY-MATRIX-v1.2.md is historical. Preserve the original identity of earlier work orders. Assign new Codex tickets to ID14 and GitHub Copilot tickets to ID15 separately from the ordering role.
+Superseded: ROLE-ID-CAPABILITY-MATRIX-v1.3.md and ROLE-ID-CAPABILITY-MATRIX-v1.2.md are historical. Preserve the original identity of earlier work orders. Assign new Codex tickets to ID14 and GitHub Copilot tickets to ID15 separately from the ordering role. Next free ID: ID22 (ID01 decision required).
 
 ## Legend
 

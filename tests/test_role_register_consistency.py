@@ -1,4 +1,4 @@
-"""NEXUS-ROLES v1.3 consistency: governance entrypoints, public projection of Manifest §4 and the capability matrix."""
+"""NEXUS-ROLES v1.4 consistency: governance entrypoints, public projection of Manifest §4 and the capability matrix."""
 from __future__ import annotations
 
 import json
@@ -10,10 +10,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GOV = ROOT / "governance" / "current"
-ADOPTION = GOV / "ROLE-ADOPTION-v1.3.md"
-SOURCE_SHA256 = "81f8b9017c687e0071c309ad69a6cd740324af6732ae0dd5f974674990919ddf"
+ADOPTION = GOV / "ROLE-ADOPTION-v1.4.md"
+SOURCE_SHA256 = "10ed939b59bda4d106b6388312a09bdec725a72f440774567cf639cad4557ba1"
 MATRIX = ROOT / "registry" / "roles" / "role_capability_matrix.json"
-VERSION = "NEXUS-ROLES-v1.3"
+VERSION = "NEXUS-ROLES-v1.4"
 CAP_COLS = ("drive_read", "drive_write", "github_read", "github_write", "merge")
 STALE = [
     re.compile(r"ChatGPT Private\s*\\?=\s*ID02"),
@@ -44,7 +44,7 @@ class RoleRegisterConsistency(unittest.TestCase):
     def setUp(self) -> None:
         self.matrix = json.loads(MATRIX.read_text(encoding="utf-8"))
 
-    def test_entrypoints_declare_v13(self) -> None:
+    def test_entrypoints_declare_v14(self) -> None:
         for path in [ROOT / "AGENTS.md", ADOPTION]:
             self.assertIn(VERSION, path.read_text(encoding="utf-8"), path.name)
 
@@ -72,14 +72,15 @@ class RoleRegisterConsistency(unittest.TestCase):
         self.assertRegex(sec, r"ID08\b[^\n]*LM Studio")
         self.assertIn("ID93", sec)
 
-    def test_v13_assignments(self) -> None:
+    def test_v14_assignments(self) -> None:
         roles = {r["id"]: r for r in self.matrix["roles"]}
-        self.assertEqual([r["id"] for r in self.matrix["roles"]], [f"ID{n:02d}" for n in range(1, 21)])
+        self.assertEqual([r["id"] for r in self.matrix["roles"]], [f"ID{n:02d}" for n in range(1, 22)])
         expected_actors = [
             "Human-AI", "ChatGPT Business", "ChatGPT Private", "Gemini", "Perplexity",
             "Claude", "DeepSeek", "Ollama + LM Studio", "legacy DeepSeek alias", "Meta AI",
-            "Microsoft 365 Copilot", "Kimi", "Nexus-AI-Assistent(dot)", "OpenAI Codex",
+            "Microsoft 365 Copilot", "Kimi", "NexusAI Dot – Private", "OpenAI Codex",
             "GitHub Copilot", "Google Antigravity", "Augment Code", "OpenClaw", "Mistral", "Kilo Code",
+            "NexusAI Dot – Business",
         ]
         self.assertEqual([r["actor"] for r in self.matrix["roles"]], expected_actors)
         for key, role in roles.items():
@@ -116,10 +117,19 @@ class RoleRegisterConsistency(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Canonical manifest SHA-256 mismatch", result.stderr)
 
+    def test_v14_dot_assistants_and_next_free_id(self) -> None:
+        roles = {r["id"]: r for r in self.matrix["roles"]}
+        self.assertIn("ID03", roles["ID13"]["function"])
+        self.assertIn("ID02", roles["ID21"]["function"])
+        self.assertNotIn("ID22", roles)
+        sec = current_text(ADOPTION.read_text(encoding="utf-8"))
+        self.assertIn("ID22", sec)
+        self.assertEqual(sorted(p.name for p in GOV.glob("ROLE-ADOPTION-*.md")), [ADOPTION.name])
+
     def test_public_matrix_omits_private_references(self) -> None:
         self.assertNotIn("drive_id", self.matrix["role_authority"])
         for path in (ADOPTION, MATRIX, MATRIX.parent / "panel_roles.json",
-                     ROOT / "governance" / "ROLE-ID-CAPABILITY-MATRIX-v1.3.md"):
+                     ROOT / "governance" / "ROLE-ID-CAPABILITY-MATRIX-v1.4.md"):
             self.assertNotRegex(path.read_text(encoding="utf-8"),
                                 r"(?i)(?:gdrive:|(?:drive|docs)\.google\.com/|[\w.+-]+@[\w.-]+\.[a-z]{2,})", path.name)
 

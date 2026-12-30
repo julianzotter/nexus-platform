@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "registry" / "roles" / "role_capability_matrix.json"
-OUT = ROOT / "governance" / "ROLE-ID-CAPABILITY-MATRIX-v1.3.md"
+OUT = ROOT / "governance" / "ROLE-ID-CAPABILITY-MATRIX-v1.4.md"
 PANEL_OUT = ROOT / "registry" / "roles" / "panel_roles.json"
 COLS = ["drive_read", "drive_write", "github_read", "github_write", "merge"]
 PANEL_STATUS = {"ACTIVE": "ACTIVE", "OPTIONAL": "AVAILABLE", "INACTIVE": "UNASSIGNED"}

@@ -50,7 +50,7 @@ class TestC2(unittest.TestCase):
             self.assertEqual(self.runp()["state"], "READY_FOR_ID01_DECISION_PREVIEW")
 
     def test_legacy_and_unknown_roles_remain_blocked(self):
-        for actor in ("ID09", "ID10", "ID21", "ID93"):
+        for actor in ("ID09", "ID10", "ID22", "ID93"):
             self.subject["author_roles"] = [actor]
             self.v[0]["reviewer_role"] = "ID02"
             self.blocked()

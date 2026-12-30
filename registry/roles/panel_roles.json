@@ -1,8 +1,8 @@
 {
   "generated_from": "registry/roles/role_capability_matrix.json",
-  "matrix_version": "1.3.0",
-  "role_register_version": "NEXUS-ROLES-v1.3",
-  "as_of": "2026-12-10T14:07:36+01:00",
+  "matrix_version": "1.4.0",
+  "role_register_version": "NEXUS-ROLES-v1.4",
+  "as_of": "2026-12-13T12:18:00+01:00",
   "columns": [
     "id",
     "actor",
@@ -97,8 +97,8 @@
     ],
     [
       "ID13",
-      "Nexus-AI-Assistent(dot)",
-      "filing, evidence review, work-order coordination and GPT configuration backup",
+      "NexusAI Dot – Private",
+      "assists ID03 in the Private workspace: filing, evidence screening, work-order coordination and GPT configuration backup",
       "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
       "ACTIVE"
     ],
@@ -148,6 +148,13 @@
       "ID20",
       "Kilo Code",
       "coding with a configurable model provider",
+      "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
+      "ACTIVE"
+    ],
+    [
+      "ID21",
+      "NexusAI Dot – Business",
+      "assists ID02 in the Business workspace: filing, evidence screening and work-order coordination; chat format first line ID-21:, last line #EOF",
       "drive_read=NOT_TESTED · drive_write=NOT_TESTED · github_read=NOT_TESTED · github_write=NOT_TESTED · merge=NOT_TESTED",
       "ACTIVE"
     ],

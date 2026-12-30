@@ -1,6 +1,6 @@
-## NEXUS-ROLES-v1.3 · ID01 · 2026-12-10
+## NEXUS-ROLES-v1.4 · ID01 · 2026-12-13
 
-For new work, the current public role rule is in governance/current/ROLE-ADOPTION-v1.3.md. The retained v1.2 repository snapshot is historical for role assignment. ID01 decides. ID02 ChatGPT Business and ID03 ChatGPT Private have equal administrative rank. ID03 is Chief Orchestrator. ID06 is the sole file-registry writer. Codex is ID14. ID09 and ID10 are inactive. ID93 is invalid. ID13 must declare provider, model and runtime in its own START_ACK before further writes. No permission changes are implied.
+For new work, the current public role rule is in governance/current/ROLE-ADOPTION-v1.4.md. NEXUS-ROLES-v1.3 and the v1.2 repository snapshot are historical for role assignment. ID01 decides. ID02 ChatGPT Business and ID03 ChatGPT Private have equal administrative rank. ID03 is Chief Orchestrator. ID06 is the sole file-registry writer. Codex is ID14. ID09 and ID10 are inactive. ID93 is invalid. ID13 (NexusAI Dot – Private, assists ID03) and ID21 (NexusAI Dot – Business, assists ID02) must declare provider, model and runtime in their own START_ACK before further writes. The next free ID is ID22. No permission changes are implied.
 
 Use the private canonical source and the authorized internal channel for evidence. Never include private locations, workspace identifiers or account details in public files, issues or reviews.
 
@@ -23,7 +23,7 @@ These instructions do not authenticate agents or constrain tools outside this re
 11. Before local bridge writes, require the complete `_AGBS.md` from WORK, Manifest, Baseline and WORK/Folder.md; missing/native/unreadable/oversized policies block the write. Local hashes prove bytes, not authorization. Stable source-code, host-entry and runtime-state filenames retain their contracts.
 
 ## Historical role designation 2026-11-11 — SUPERSEDED
-The 2026-11-11 mapping (NEXUS-ROLES-v1.1) is historical and replaced by NEXUS-ROLES-v1.3 above; original text kept in `governance/roles-v1.1/`. Capability view: `governance/ROLE-ID-CAPABILITY-MATRIX-v1.3.md`.
+The 2026-11-11 mapping (NEXUS-ROLES-v1.1) is historical and replaced by NEXUS-ROLES-v1.4 above; original text kept in `governance/roles-v1.1/`, v1.3 in `governance/roles-v1.3/`. Capability view: `governance/ROLE-ID-CAPABILITY-MATRIX-v1.4.md`.
 
 ## NEXUS Control Panel / WORK startup gate — ID01 2026-11-23
 

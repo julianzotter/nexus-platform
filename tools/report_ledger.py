@@ -9,8 +9,12 @@ Usage:
   python tools/report_ledger.py check --names F     # also check file names listed in F (one per line,
                                                     #   e.g. a WORK folder listing) for numbers outside the ledger
   python tools/report_ledger.py next                # print next free number (read-only)
-  python tools/report_ledger.py allocate --id ID06 --thema STATUSREPORT_X --path <repo path> [--by ID01]
-      appends one ALLOCATED entry and prints the number; the caller then names the file with it.
+  python tools/report_ledger.py allocate --id ID06 --thema STATUSREPORT_X --path <repo path> [--by ID01] [--offline]
+      fetches all branch and PR heads first (R3: numbers on open PRs are seen), then appends one
+      ALLOCATED entry and prints the number; the caller then names the file with it. Without network
+      the call fails closed; --offline allocates anyway and records that in the entry's source.
+      Residual risk: a parallel allocation not yet pushed stays invisible, so push the ledger line
+      right after allocating.
   python tools/report_ledger.py retire --nr 0283 --id ID06 --thema X --path <name outside repo> --why TEXT [--by ID06]
       appends one RETIRED entry that blocks a number already used outside the ledger (never reused).
 
@@ -76,6 +80,20 @@ def remote_numbers() -> set[int]:
                               capture_output=True, text=True)
         found |= {int(m) for m in re.findall(r'"nr": "(\d{4})"', blob.stdout)}
     return found
+
+
+FETCH_REFSPECS = ["+refs/heads/*:refs/remotes/origin/*", "+refs/pull/*/head:refs/remotes/pr/*"]
+
+
+def refresh_remote_refs(timeout: int = 90) -> tuple[bool, str]:
+    """Fetch every branch and PR head so remote_numbers() sees numbers on unmerged PRs (R3)."""
+    try:
+        res = subprocess.run(["git", "fetch", "--quiet", "--no-tags", "origin", *FETCH_REFSPECS],
+                             cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, type(exc).__name__
+    # Never echo git stderr verbatim beyond its first line (may contain remote URLs).
+    return res.returncode == 0, (res.stderr.strip().splitlines() or ["ok"])[0][:200]
 
 
 def next_number(entries: list[dict], extra: set[int] = frozenset()) -> str:
@@ -146,7 +164,8 @@ def check(entries: list[dict]) -> list[str]:
     return errs
 
 
-def allocate(role: str, thema: str, path: str, by: str) -> dict:
+def allocate(role: str, thema: str, path: str, by: str,
+             source: str = "report_ledger.py allocate") -> dict:
     current = role_ids(assignable=True)
     for field, actor in (("id", role), ("registered_by", by)):
         if actor not in current:
@@ -154,7 +173,7 @@ def allocate(role: str, thema: str, path: str, by: str) -> dict:
     with ledger_lock():
         entries = load(LEDGER)
         e = dict(zip(KEYS, [next_number(entries, remote_numbers()), role, thema, path, "ALLOCATED",
-                            datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), by, "report_ledger.py allocate"]))
+                            datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), by, source]))
         with LEDGER.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(e, ensure_ascii=False) + "\n")
     return e
@@ -192,7 +211,18 @@ def main(argv: list[str]) -> int:
         print(next_number(load(), remote_numbers()))
         return 0
     if cmd == "allocate":
-        print(allocate(arg(argv, "--id"), arg(argv, "--thema"), arg(argv, "--path"), arg(argv, "--by", "ID01"))["nr"])
+        source = "report_ledger.py allocate"
+        if "--offline" in argv:
+            source += " --offline (open PRs not refreshed)"
+        else:
+            ok, detail = refresh_remote_refs()
+            if not ok:
+                print(f"allocate blocked: cannot refresh branch/PR heads ({detail}); "
+                      "retry with network or pass --offline", file=sys.stderr)
+                return 2
+            source += " (branch+PR heads refreshed)"
+        print(allocate(arg(argv, "--id"), arg(argv, "--thema"), arg(argv, "--path"),
+                       arg(argv, "--by", "ID01"), source)["nr"])
         return 0
     if cmd == "retire":
         print(retire(arg(argv, "--nr"), arg(argv, "--id"), arg(argv, "--thema"), arg(argv, "--path"),

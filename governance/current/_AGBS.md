@@ -1,22 +1,22 @@
 ---
 name: _AGBS
-version: v007.3
-role_register_version: NEXUS-ROLES-v1.3
+version: v007.4
+role_register_version: NEXUS-ROLES-v1.4
 amendment_author: ID06
-amendment_ticket: "ID01-ENTSCHEID 2026-12-06 Bericht 0274 (Claude = ID06)"
+amendment_ticket: "ID01-FREIGABE NEXUS-ROLES-v1.4 2026-12-13 12:18 (ID13/ID21 Dot-Assistenten)"
 status: FREIGEGEBEN_ID01
-freigabe_durch: "ID01, v007/v007.1 am 17.11.2026, Rollennachtrag 24.11.2026, v007.3 (Claude = ID06) im Chat am 06.12.2026 14:44"
+freigabe_durch: "ID01, v007/v007.1 am 17.11.2026, Rollennachtrag 24.11.2026, v007.3 (Claude = ID06) im Chat am 06.12.2026 14:44, v007.4 (Rollen v1.4) im Chat am 13.12.2026 12:18"
 beauftragt_durch: ID01
-vorgaenger: "_AGBS v007.2, intern archiviert"
+vorgaenger: "_AGBS v007.3, intern archiviert"
 konsolidiert_aus: [_AGBS v006, _FRONTMATTER v006-ID02-ROLE-ADOPTED]
 verfasser: "ID06 Claude (Opus 5.5, claude.ai Cloud-Session); Rollen-ID bestaetigt durch ID01 2026-12-06"
 runtime: "claude.ai Chat + Google-Drive-Connector"
 timestamp: "2026-12-06T14:44:00+01:00"
 registration_status: REGISTRATION_PENDING
-role_projection: "ID01 2026-12-10, ID03, ROLE-ADOPTION-v1.3.md"
+role_projection: "ID01 2026-12-13, ID06, ROLE-ADOPTION-v1.4.md"
 drive_id_regel: "_AGBS.md behaelt dieselbe Drive-ID (v003). Inhalt dieser Datei ist per ID06 (Skript auf G:, siehe _TROUBLESHOOTING T01) in _AGBS.md zu uebernehmen, siehe Abschnitt 12."
 ---
-# NEXUS-AGBs v007.3 · öffentlicher Rollenstand v1.3
+# NEXUS-AGBs v007.4 · öffentlicher Rollenstand v1.4
 
 ## 0 Kurzfassung
 - Diese Datei ist die EINE Hauptsteuerdatei. Jeder Agent liest sie zuerst, bei jedem Start.
@@ -103,11 +103,12 @@ Abweichende Fachablagen im Bericht verlinken. Kein neuer Masterindex: vorhandene
 4. Das Troubleshooting ist eine Steuerdatei (Underscore, kein Timestamp). Es hat keine eigene Freigabepflicht fuer neue Eintraege; die Loesungen sind Hinweise, keine technische Freigabe.
 
 ## 9 Rollen und Runtime
-- Rollenautorität ist das am 10.12.2026 freigegebene Manifest §4, NEXUS-ROLES-v1.3. Öffentlicher Stand in ROLE-ADOPTION-v1.3.md.
+- Rollenautorität ist das am 13.12.2026 freigegebene Manifest §4, NEXUS-ROLES-v1.4. Öffentlicher Stand in ROLE-ADOPTION-v1.4.md.
 - ID01 entscheidet und gibt frei. ID02 = ChatGPT Business und ID03 = ChatGPT Private. Beide unterstützen ID01 als gleichrangige NEXUS AI Knowledge System Engineers und Administratoren. ID03 führt zusätzlich die Chef-Orchestrierung. ID93 ist ein Tippfehler für ID03 und ungültig.
 - Rolle, tatsaechliche Instanz, Provider, Modell, Runtime und Rechte getrennt angeben. Codex ist nicht Claude oder DeepSeek.
 - ID06 = Claude und einziger Schreiber für file-registry.jsonl. ID14 = OpenAI Codex. ID15 = GitHub Copilot. Instanz, Modell und Runtime je Lauf im START_ACK. ID04 = Gemini.
-- Verbindliche Zuordnung gemäß ROLE-ADOPTION-v1.3.md. Aktuelle Zugriffe je Lauf belegen. Alte Fähigkeitsangaben sind historische Beobachtungen.
+- Dot-Assistenten (v1.4): ID13 = NexusAI Dot – Private (unterstützt ID03), ID21 = NexusAI Dot – Business (unterstützt ID02; Chatformat erste Zeile `ID-21:`, letzte Zeile `#EOF`). Beide melden Provider, Modell und Runtime im START_ACK vor Schreibvorgängen. Dateien mit `_ID01_` gehören ID01 persönlich und werden keiner anderen Rolle zugeordnet. Nächste freie ID: ID22.
+- Verbindliche Zuordnung gemäß ROLE-ADOPTION-v1.4.md. Aktuelle Zugriffe je Lauf belegen. Alte Fähigkeitsangaben sind historische Beobachtungen.
 
 ## 9a GitHub-Copilot-Aufträge
 Für jeden NEXUS-GitHub-Copilot-Task die Task-URL, das vollständige Repository (owner/repo), den PR-Link und den vollen Commit-SHA im WORK-Auftrag oder zugehörigen Nachweis erfassen. Den aktuellen PR-Head aus GitHub lesen, mit Abrufzeit festhalten und nach einem Push erneut prüfen. Einen Merge-SHA bei Bedarf separat ausweisen. Task-zu-PR-Zuordnung durch den Task oder einen expliziten Rückverweis belegen. Fehlende Zuordnung als UNRESOLVED und einen laut Task fehlenden PR als NO_PR ausweisen. Fehlende Werte sind null. Auftragsstatus und Vollständigkeit der Verknüpfung getrennt führen.
@@ -148,3 +149,7 @@ ID01 beschloss NEXUS-ROLES-v1.2 am 24.11.2026. Diese frühere Zuordnung bleibt f
 ## Rollenänderung vom 10.12.2026
 
 ID01 hat v1.3 freigegeben. Diese öffentliche Fassung aktualisiert die Rollenzuordnung und lässt interne Fundstellen aus. Die operative Steuerdatei bleibt im internen System.
+
+## Änderungsnachweis vom 13.12.2026 (v007.4)
+- Nur Abschnitt 9 (Rollenregister v1.4, Dot-Assistenten ID13/ID21, ID01-Dateien) und Frontmatter geändert. Sonst identisch mit v007.3.
+- Freigabe: ID01 im Chat 2026-12-13 12:18 ("NEXUS-ROLES-v1.4 freigegeben von ID01"). Öffentlicher Spiegel nachgezogen am 30.12.2026 durch ID06; interne Fundstellen, Namen und Arbeitsbereichskennungen ausgelassen.

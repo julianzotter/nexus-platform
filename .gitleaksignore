@@ -1,0 +1,8 @@
+# gitleaks false positives, triaged by ID06 on 2026-12-30 (values never printed; see report 0309)
+# TF-IDF vocabulary tokens in a generated vector index (no credentials):
+3caf8135a9c27a2733014138e4d6630ccd55b382:reports/2026-10-13_parsing-pipeline/NEXUS_VECTOR_INDEX_v1.0.json:generic-api-key:1
+3caf8135a9c27a2733014138e4d6630ccd55b382:reports/2026-10-13_parsing-pipeline/NEXUS_VECTOR_INDEX_v1.0.json:linkedin-client-id:1
+reports/2026-10-13_parsing-pipeline/NEXUS_VECTOR_INDEX_v1.0.json:generic-api-key:1
+reports/2026-10-13_parsing-pipeline/NEXUS_VECTOR_INDEX_v1.0.json:linkedin-client-id:1
+# sha256 file hash keyed by the filename "credentials.py" (64 hex chars, not a key):
+e4e18d8c28e2d99e59f8539265a7e65845b81daa:docs/DEEPSEEK-RFEM-EVIDENCE.json:generic-api-key:21

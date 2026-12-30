@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from scheduler_runtime import inspect_runtime
+from scheduler_runtime import delivery_outage, inspect_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -278,10 +278,17 @@ def write_report(report: dict[str, Any], directory: Path) -> None:
     runtime = report.get("scheduler_runtime", {})
     lines += ["", "## Scheduler runtime metadata", "",
               f"Metadata state: **{runtime.get('status', 'UNVERIFIED')}**; end-to-end: **UNVERIFIED**.",
-              "Historical run health is observed separately to avoid a self-blocking monitor gate.", "",
+              "Run health is observed here; only the delivery alarm below enters the gate (never the monitor itself).", "",
               "| Workflow | State | Evidence |", "|---|---|---|"]
     lines += [f"| {item['file']} | {item['status']} | {item['reason']} |"
               for item in runtime.get("workflows", [])]
+    alarm = report.get("delivery_alarm", {})
+    lines += ["", "## Delivery alarm (end-to-end, > 24 h without success)", "",
+              f"State: **{alarm.get('status', 'UNVERIFIED')}** ({alarm.get('reason', 'not evaluated')})", "",
+              "| Workflow | Last success (UTC) | Age h |", "|---|---|---|"]
+    lines += [f"| {row['file']} | {row.get('last_success_at') or 'none observed'} | "
+              f"{row.get('age_hours') if row.get('age_hours') is not None else 'n/a'} |"
+              for row in alarm.get("workflows", [])]
     lines += ["", f"Commit: `{report['commit']}`", f"Observed UTC: {report['observed_at']}", "",
               "A successful workflow is not proof of complete knowledge coverage or engineering approval.",
               "Reports are GitHub artifacts. A separate WORK delivery workflow exists; only its verified receipts prove delivery. No automated merge is authorized."]
@@ -300,14 +307,23 @@ def main() -> int:
     args = parser.parse_args()
     checks = validation_checks()
     checks["pull_requests"] = inspect_prs(args.repository)
-    report = {"schema_version": "1.0.0", "observed_at": datetime.now(timezone.utc).isoformat(),
+    now = datetime.now(timezone.utc)
+    runtime = inspect_runtime(args.repository, github_runtime_json)
+    alarm = delivery_outage(runtime, now)
+    if alarm["status"] in ("PASS", "FAIL"):
+        # Only conclusive evidence enters the gate; UNVERIFIED stays visible in the report.
+        checks["delivery_e2e"] = alarm
+    report = {"schema_version": "1.0.0", "observed_at": now.isoformat(),
               "commit": os.environ.get("GITHUB_SHA", "UNKNOWN"),
               "run_id": os.environ.get("GITHUB_RUN_ID", "LOCAL"),
               "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "1"),
               "automation_configuration": inspect_workflow_configuration(),
-              "scheduler_runtime": inspect_runtime(args.repository, github_runtime_json),
+              "scheduler_runtime": runtime, "delivery_alarm": alarm,
               "status": overall_status(checks), "checks": checks}
     write_report(report, args.report_dir)
+    if alarm["status"] == "FAIL":
+        # GitHub annotation: visible on the run page and in failure notifications.
+        print(f"::error title=NEXUS delivery outage::{alarm['reason']}")
     print(f"NEXUS monitor: {report['status']}")
     for name, check in checks.items():
         if check["status"] != "PASS":
