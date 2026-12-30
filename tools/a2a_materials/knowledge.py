@@ -9,6 +9,10 @@ from pathlib import Path
 PACK = Path(__file__).resolve().parent / "knowledge" / "experts.json"
 STATUSES = {"NORM_REFERENCE", "USER_PROVIDED", "TO_VERIFY", "SOURCE_POINTER"}
 FACT_STATUSES = {"NORM_REFERENCE"}
+# Evidence classes (vocabulary of the Drive A2A PoC): VER = bytes of the source verified (sha256 + locator),
+# CHK = source identified but not hash-verified, HYP = unverified/user statement, BLK = missing or blocked.
+EVIDENCE_BY_STATUS = {"NORM_REFERENCE": "CHK", "SOURCE_POINTER": "CHK", "USER_PROVIDED": "HYP", "TO_VERIFY": "HYP"}
+SHA256 = re.compile(r"[0-9a-f]{64}")
 SCENARIO_ALWAYS = {"außenwand": ("BAUPHYSIK", "LCA"), "aussenwand": ("BAUPHYSIK", "LCA"),
                    "curtain": ("BAUPHYSIK", "LCA", "PREFAB")}
 
@@ -41,6 +45,16 @@ def validate(pack: dict) -> None:
                 raise KnowledgeError(f"{cid}: unknown status {c.get('status')}")
             if not str(c.get("text", "")).strip() or not str(c.get("source", "")).strip():
                 raise KnowledgeError(f"{cid}: NO_SOURCE_NO_CLAIM")
+            if ("source_sha256" in c or "locator" in c) and not (
+                    SHA256.fullmatch(str(c.get("source_sha256", ""))) and str(c.get("locator", "")).strip()):
+                raise KnowledgeError(f"{cid}: VER needs source_sha256 (64 hex) and locator")
+
+
+def evidence(claim: dict) -> str:
+    """VER only with a verified byte hash and locator; otherwise derived from the claim status."""
+    if SHA256.fullmatch(str(claim.get("source_sha256", ""))) and str(claim.get("locator", "")).strip():
+        return "VER"
+    return EVIDENCE_BY_STATUS[claim["status"]]
 
 
 def load(path: Path = PACK) -> dict[str, Expert]:
@@ -75,4 +89,5 @@ def select_claims(expert: Expert, query: str) -> list[dict]:
     q = tokens(query)
     def hits(c: dict) -> int:
         return sum(1 for t in c["tags"] if t.casefold() in q)
-    return sorted(expert.claims, key=lambda c: (-hits(c), c["id"]))
+    ordered = sorted(expert.claims, key=lambda c: (-hits(c), c["id"]))
+    return [{**c, "evidence": evidence(c)} for c in ordered]

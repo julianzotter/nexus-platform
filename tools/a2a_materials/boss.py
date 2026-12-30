@@ -6,6 +6,7 @@ import asyncio
 from a2a.helpers.proto_helpers import new_data_part, new_text_part
 from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.tasks import TaskUpdater
+from a2a.types import TaskState
 
 from .agents import FACT_STATUSES, _start, ask_expert
 from .knowledge import Expert, route
@@ -22,11 +23,11 @@ def compose(query: str, routing: list[dict], trace: list[dict]) -> str:
     for row in trace:
         out.append(f"### {row['expert']}-Experte")
         if row["state"] != "TASK_STATE_COMPLETED":
-            out += [f"- Keine Antwort (A2A-Status {row['state']}). Diese Disziplin ist eine Lücke.", ""]
+            out += [f"- [BLK] Keine Antwort (A2A-Status {row['state']}). Diese Disziplin ist eine Lücke.", ""]
             continue
         for c in row["claims"]:
             sources.add(c["source"])
-            line = f"- [{c['id']}] {c['text']} — Quelle: {c['source']}"
+            line = f"- [{c['id']}] {c['text']} — Quelle: {c['source']} · Evidenz {c.get('evidence', 'HYP')}"
             if c["status"] in FACT_STATUSES:
                 out.append(line)
             else:
@@ -54,8 +55,17 @@ class BossExecutor(AgentExecutor):
             await updater.add_artifact([new_text_part(f"{HEADER}\n\nKein zuständiger Experte gefunden.")], name="boss-answer")
             await updater.requires_input(updater.new_agent_message([new_text_part("Bitte Material oder Bauteil nennen.")]))
             return
-        calls = [ask_expert(self.urls[r["expert"]], r["expert"], query, updater.context_id, updater.task_id) for r in routing]
-        trace = list(await asyncio.gather(*calls))
+        keys = [r["expert"] for r in routing]
+        await updater.update_status(TaskState.TASK_STATE_WORKING, updater.new_agent_message(
+            [new_text_part("Experten angefragt: " + ", ".join(keys))]))
+        calls = [ask_expert(self.urls[k], k, query, updater.context_id, updater.task_id) for k in keys]
+        done: dict[str, dict] = {}
+        for fut in asyncio.as_completed(calls):  # stream one progress event per finished expert
+            row = await fut
+            done[row["expert"]] = row
+            await updater.update_status(TaskState.TASK_STATE_WORKING, updater.new_agent_message(
+                [new_text_part(f"{row['expert']}: {row['state']} ({len(done)}/{len(keys)})")]))
+        trace = [done[k] for k in keys]
         markdown = compose(query, routing, trace)
         data = {"query": query, "routing": routing, "trace": trace}
         await updater.add_artifact([new_text_part(markdown), new_data_part(data)], name="boss-answer")

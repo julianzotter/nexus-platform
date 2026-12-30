@@ -120,7 +120,7 @@ def test_unreachable_expert_is_reported_not_invented() -> None:
     rows = {t["expert"]: t for t in result["data"]["trace"]}
     assert rows["STROH"]["state"] == "UNREACHABLE" and not rows["STROH"]["claims"]
     assert all(r["state"] == "TASK_STATE_COMPLETED" for k, r in rows.items() if k != "STROH")
-    assert "Diese Disziplin ist eine Lücke" in result["markdown"] and "[ST-" not in result["markdown"]
+    assert "[BLK] Keine Antwort" in result["markdown"] and "[ST-" not in result["markdown"]
 
 
 def test_markdown_download_upload_roundtrip_continues_context(cluster: dict, curtain: dict) -> None:
@@ -133,6 +133,52 @@ def test_markdown_download_upload_roundtrip_continues_context(cluster: dict, cur
     assert restored["contextId"] == cid and [t["role"] for t in restored["turns"]][:2] == ["user", "boss"]
     follow = chat(gw, "Und welche EPD-Daten braucht die Ökobilanz?", cid)
     assert follow["contextId"] == cid and "LCA" in {t["expert"] for t in follow["data"]["trace"]}
+
+
+def sse_events(url: str, method: str, params: dict) -> list[dict]:
+    body = {"jsonrpc": "2.0", "id": str(uuid.uuid4()), "method": method, "params": params}
+    hdr = {**HEADERS, "Accept": "text/event-stream"}
+    with httpx.stream("POST", url + "/a2a", json=body, headers=hdr, timeout=60) as resp:
+        assert resp.headers["content-type"].startswith("text/event-stream")
+        return [json.loads(line[5:])["result"] for line in resp.iter_lines() if line.startswith("data:")]
+
+
+def test_streaming_reports_live_progress_per_expert(cluster: dict) -> None:
+    msg = {"role": "ROLE_USER", "messageId": str(uuid.uuid4()), "parts": [{"text": CURTAIN}]}
+    events = sse_events(cluster["boss"], "SendStreamingMessage", {"message": msg})
+    assert "task" in events[0]
+    status = [e["statusUpdate"]["status"] for e in events if "statusUpdate" in e]
+    texts = [s.get("message", {}).get("parts", [{}])[0].get("text", "") for s in status]
+    assert any(t.startswith("Experten angefragt:") for t in texts)
+    assert sorted(t.split(":")[0] for t in texts if re.search(r"\(\d/6\)$", t)) == sorted(EXPECTED)
+    assert [e["artifactUpdate"]["artifact"]["name"] for e in events if "artifactUpdate" in e] == ["boss-answer"]
+    assert status[-1]["state"] == "TASK_STATE_COMPLETED" and "statusUpdate" in events[-1]
+
+
+def test_v03_clients_are_served_on_the_same_endpoint(cluster: dict) -> None:
+    msg = {"kind": "message", "role": "user", "messageId": str(uuid.uuid4()), "parts": [{"kind": "text", "text": "Lehmputz"}]}
+    body = {"jsonrpc": "2.0", "id": 1, "method": "message/send", "params": {"message": msg}}
+    task = httpx.post(cluster["experts"]["LEHM"] + "/a2a", json=body, timeout=30).json()["result"]
+    assert (task["kind"], task["status"]["state"]) == ("task", "completed")
+
+
+def test_cancel_and_unknown_task_are_protocol_errors(cluster: dict) -> None:
+    lehm = cluster["experts"]["LEHM"]
+    msg = {"role": "ROLE_USER", "messageId": str(uuid.uuid4()), "parts": [{"text": "Lehm"}]}
+    tid = rpc(lehm, "SendMessage", {"message": msg})["result"]["task"]["id"]
+    assert rpc(lehm, "CancelTask", {"id": tid})["error"]["code"] == -32002  # completed is terminal
+    assert rpc(lehm, "GetTask", {"id": "no-such-task"})["error"]["code"] == -32001
+
+
+def test_evidence_classes_are_derived_never_claimed(curtain: dict) -> None:
+    claims = [c for row in curtain["data"]["trace"] for c in row["claims"]]
+    assert {c["evidence"] for c in claims} <= {"CHK", "HYP"}  # no byte-verified source linked yet
+    assert all(c["evidence"] == knowledge.EVIDENCE_BY_STATUS[c["status"]] for c in claims)
+    assert "Evidenz VER" not in curtain["markdown"] and "Evidenz CHK" in curtain["markdown"]
+    base = {"id": "X-1", "status": "NORM_REFERENCE", "tags": [], "text": "t", "source": "EN 1"}
+    assert knowledge.evidence({**base, "source_sha256": "a" * 64, "locator": "S. 3, Tab. 2"}) == "VER"
+    with pytest.raises(knowledge.KnowledgeError, match="VER needs"):
+        knowledge.validate({"experts": {"X": {"signals": ["x"], "claims": [{**base, "locator": "S. 3"}]}}})
 
 
 def test_browser_ui_end_to_end(cluster: dict, tmp_path: Path) -> None:

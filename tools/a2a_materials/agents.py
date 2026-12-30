@@ -21,7 +21,7 @@ def card(name: str, description: str, url: str, skill_id: str, tags: list[str]) 
     return AgentCard(
         name=name, description=description, version="0.1.0",
         supported_interfaces=[AgentInterface(url=url + "/a2a", protocol_binding="JSONRPC", protocol_version=PROTOCOL)],
-        capabilities=AgentCapabilities(streaming=False, push_notifications=False),
+        capabilities=AgentCapabilities(streaming=True, push_notifications=False),
         default_input_modes=["text/plain"], default_output_modes=["application/json", "text/markdown"],
         skills=[AgentSkill(id=skill_id, name=name, description=description, tags=tags)])
 
@@ -46,7 +46,7 @@ class ExpertExecutor(AgentExecutor):
         query = context.get_user_input()
         claims = select_claims(self.expert, query)
         payload = {"expert": self.expert.key, "name": self.expert.name, "query": query, "claims": claims}
-        lines = [f"- [{c['id']}] {c['text']} (Quelle: {c['source']}; Status: {c['status']})" for c in claims]
+        lines = [f"- [{c['id']}] {c['text']} (Quelle: {c['source']}; Status: {c['status']}; Evidenz: {c['evidence']})" for c in claims]
         await updater.add_artifact([new_data_part(payload), new_text_part("\n".join(lines))], name=f"{self.expert.key}-answer")
         await updater.complete()
 

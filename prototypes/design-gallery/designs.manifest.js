@@ -1,6 +1,6 @@
 window.NEXUS_DESIGNS = {
  "schema": "nexus-design-gallery/1",
- "commit": "a1a41d6de0e412d640530df3dcc2e1268e5cbfd3",
+ "commit": "4f0edf6eeb4ccfeaad6135241d4528a87d03f3c2",
  "designs": [
   {
    "id": "HTML-EED3E925",
@@ -383,6 +383,22 @@ window.NEXUS_DESIGNS = {
    "tags": [
     "reports",
     "2026-10-13_parsing-pipeline"
+   ]
+  },
+  {
+   "id": "HTML-732F4F2D",
+   "title": "NEXUS · MATERIAL-BOSS (A2A)",
+   "kind": "html",
+   "path": "tools/a2a_materials/static/index.html",
+   "preview": "../../tools/a2a_materials/static/index.html",
+   "sha256": "7a92c0f114bd826b81ad127e0282d4683da05e12d6536cd702aa3cdc620cf0e7",
+   "bytes": 6604,
+   "status": "prototype_unreviewed",
+   "summary": "",
+   "tags": [
+    "tools",
+    "a2a_materials",
+    "static"
    ]
   },
   {

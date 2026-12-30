@@ -37,7 +37,7 @@ def free_port() -> int:
 
 def agent_app(executor, agent_card) -> Starlette:
     handler = DefaultRequestHandler(agent_executor=executor, task_store=InMemoryTaskStore(), agent_card=agent_card)
-    return Starlette(routes=create_agent_card_routes(agent_card) + create_jsonrpc_routes(handler, "/a2a"))
+    return Starlette(routes=create_agent_card_routes(agent_card) + create_jsonrpc_routes(handler, "/a2a", enable_v0_3_compat=True))
 
 
 def serve(app: Starlette, port: int) -> uvicorn.Server:
