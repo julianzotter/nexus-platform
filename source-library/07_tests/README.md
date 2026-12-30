@@ -1,0 +1,1 @@
+Golden fixtures, negative cases, regression and replay tests.
