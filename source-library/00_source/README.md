@@ -1,0 +1,1 @@
+Immutable original-source references. No normalization or overwrite.
