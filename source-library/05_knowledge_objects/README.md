@@ -1,0 +1,1 @@
+Atomic Knowledge Objects; canonical schema adoption required.
