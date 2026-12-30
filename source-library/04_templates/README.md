@@ -1,0 +1,1 @@
+Normalized wrapper/template patterns derived from verified components.
