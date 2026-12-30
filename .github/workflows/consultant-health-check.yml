@@ -1,0 +1,90 @@
+name: Consultant Health Check
+
+# Read-only observation. Repo list comes from the repository variable HEALTH_REPOS
+# (one "owner/repo" per line) so private names stay out of this public file.
+# Reports use anonymised labels (repo-N = line order in HEALTH_REPOS): output is public.
+# HEALTH_CHECK_TOKEN (secret): fine-grained PAT, read on actions/metadata/pull-requests/issues
+# and secret-scanning/code-scanning alerts for the listed repos.
+
+on:
+  schedule:
+    - cron: "0 5 * * *" # 06:00/07:00 Europe/Vienna
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: consultant-health-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.HEALTH_CHECK_TOKEN }}
+      ISSUE_TOKEN: ${{ github.token }}
+      HEALTH_REPOS: ${{ vars.HEALTH_REPOS }}
+    steps:
+      - name: Require configuration
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::HEALTH_CHECK_TOKEN missing (UNKNOWN status)"; exit 1; }
+          [ -n "$HEALTH_REPOS" ] || { echo "::error::HEALTH_REPOS variable missing (UNKNOWN status)"; exit 1; }
+
+      - name: Collect findings
+        run: |
+          : > report.md
+          echo "# Health report $(date -u +%F) (UTC)" >> report.md
+          echo "| Repo | Status | Finding |" >> report.md
+          echo "|---|---|---|" >> report.md
+          red=0; n=0
+          while read -r repo; do
+            [ -z "$repo" ] && continue
+            n=$((n+1)); label="repo-$n"
+            status=GREEN; notes=""
+            branch=$(gh api "repos/$repo" --jq .default_branch 2>/dev/null) || { echo "| $label | UNKNOWN | repo not readable |" >> report.md; continue; }
+
+            fails=$(gh run list -R "$repo" --branch "$branch" --limit 10 --json conclusion,name \
+              --jq '[.[]|select(.conclusion=="failure")|.name]|unique|join(", ")' 2>/dev/null)
+            [ -n "$fails" ] && { status=RED; red=1; notes="$notes failing on $branch: $fails;"; }
+
+            sec=$(gh api "repos/$repo/secret-scanning/alerts?state=open" --jq length 2>/dev/null) || sec=UNKNOWN
+            [ "$sec" = UNKNOWN ] && { [ "$status" = GREEN ] && status=YELLOW; notes="$notes secret scanning not readable/disabled;"; }
+            [ "$sec" != UNKNOWN ] && [ "$sec" -gt 0 ] && { status=RED; red=1; notes="$notes $sec open secret alert(s);"; }
+
+            cs=$(gh api "repos/$repo/code-scanning/alerts?state=open" --jq length 2>/dev/null) || cs=0
+            [ "$cs" -gt 0 ] && { status=RED; red=1; notes="$notes $cs open code-scanning alert(s);"; }
+
+            stale=$(gh pr list -R "$repo" --state open --json number,createdAt,isDraft \
+              --jq '[.[]|select(.isDraft==false and (now - (.createdAt|fromdateiso8601)) > 604800)]|length' 2>/dev/null) || stale=0
+            [ "$stale" -gt 0 ] && { [ "$status" = GREEN ] && status=YELLOW; notes="$notes $stale PR(s) open >7d;"; }
+
+            p0=$(gh issue list -R "$repo" --label P0 --state open --json updatedAt \
+              --jq '[.[]|select((now - (.updatedAt|fromdateiso8601)) > 604800)]|length' 2>/dev/null) || p0=0
+            [ "$p0" -gt 0 ] && { [ "$status" = GREEN ] && status=YELLOW; notes="$notes $p0 P0 issue(s) without update >7d;"; }
+
+            echo "| $label | $status | ${notes:-ok} |" >> report.md
+          done <<< "$HEALTH_REPOS"
+          echo "red=$red" >> "$GITHUB_ENV"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: health-report
+          path: report.md
+
+      - name: Open issue on RED (deduplicated)
+        if: env.red == '1'
+        env:
+          GH_TOKEN: ${{ env.ISSUE_TOKEN }}
+        run: |
+          title="[RED] Consultant health check $(date -u +%G-W%V)"
+          existing=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --label health-red --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" -R "$GITHUB_REPOSITORY" --body-file report.md
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --label health-red --title "$title" --body-file report.md
+          fi
