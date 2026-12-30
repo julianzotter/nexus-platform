@@ -38,11 +38,13 @@ status: DONE_SLICE · NOT_RELEASED · REVIEW_REQUIRED
 - `boss.py`: Statusmeldungen „Experten angefragt: …“ und „<EXPERTE>: <Status> (n/6)“ über `asyncio.as_completed`; ausgefallene Disziplin wird als `[BLK]` markiert; jede Aussage trägt „Evidenz CHK/HYP“.
 - `server.py`: v0.3-Kompatibilität auf `/a2a`.
 - Tests: 4 neue Tests (Streaming, v0.3, Cancel/NotFound, Evidenz); BLK-Assertion verschärft.
+- `.gitattributes`: `tools/a2a_materials/static/index.html -text` (Hash-Stabilität unter Windows).
 - `prototypes/design-gallery/designs.manifest.js` neu gebaut: Die Chat-UI ist seit 4f0edf6 von git erfasst, ohne Neubau wäre `test_design_gallery` rot.
 
 ## Tests
 - `tests/test_a2a_materials_e2e.py`: 14 bestanden (lokal, inkl. Playwright-UI).
-- Gesamtsuite mit SDK: grün nach Manifest-Neubau und mit diesem Bericht; Zahlen im PR-CI-Lauf.
+- Gesamtsuite: mit SDK 826 bestanden, ohne SDK 813 bestanden (A2A-Modul übersprungen), 0 fehlgeschlagen.
+- Korrektur: Commit d8475f5 ging mit einem roten Test hinaus (`test_gallery_eol`: die neue UI-Datei fehlte in `.gitattributes -text`). Im Folgecommit behoben; der Befund bleibt hier dokumentiert.
 - Gegenprobe gegen 4f0edf6: Streaming, v0.3, Evidenz und BLK schlagen fehl; Cancel/NotFound besteht auch vorher (SDK-Verhalten, reiner Regressionsschutz).
 
 ## Offene Punkte / Entscheidungen für ID01
